@@ -55,6 +55,9 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 @keyframes fIn{to{opacity:1}}
 @keyframes line{to{width:260px}}
 #ui{animation:uiIn 1.1s 4.9s both ease-out}
+#welcome.long{animation-delay:9.7s}body.wlong #ui{animation-delay:9.4s}
+#welcome.long .halo{animation:fIn 2s .6s ease-out forwards,hp 3.2s 2.6s ease-in-out infinite}
+@keyframes hp{50%{transform:scale(1.08);opacity:.7}}
 body.nowel #ui{animation:none}
 @keyframes uiIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 .chip.over{background:#7a1010!important;border-color:#ff5a5a!important}.chip.over #speed{color:#fff!important;font-weight:400!important}
@@ -259,7 +262,7 @@ body.tex-leather .glass{background-image:radial-gradient(circle at 30% 20%,rgba(
 <div style="font-size:22px">الإعدادات</div>
 <div><label>الموقع (لمواعيد الصلاة والطقس)</label><div class="seg" id="locSeg"><button data-l="fixed">مدينة ثابتة</button><button data-l="auto">تلقائي من الـ GPS</button></div><select id="citySel" aria-label="المدينة"></select></div>
 <div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="night">ليلي</button></div></div>
-<div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label class="chk"><input type="checkbox" id="sndOn" checked> نغمة الترحيب</label><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
+<div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label class="chk"><input type="checkbox" id="sndOn" checked> نغمة الترحيب</label><div class="seg" id="toneSeg"><button data-n="long">نغمة طويلة (10 ثواني)</button><button data-n="short">نغمة قصيرة</button></div><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
 <div><label>الخط</label><div class="seg" id="fSeg" style="flex-wrap:wrap"></div></div>
 <div><label>خامة البطاقات</label><div class="seg" id="tSeg"><button data-t="none">بدون</button><button data-t="carbon">كربون</button><button data-t="metal">معدن</button><button data-t="leather">جلد</button></div></div>
 <div><label>شكل الساعة</label><div class="seg" id="hSeg"><button data-h="12">12 ساعة</button><button data-h="24">24 ساعة</button></div></div>
@@ -440,10 +443,25 @@ const chime=(ac,out)=>{const t0=ac.currentTime+.05,master=ac.createGain();master
   e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*g,t+.015);e.gain.exponentialRampToValueAtTime(.0001,t+len*(m>1?.55:1));o.connect(e);e.connect(master);o.start(t);o.stop(t+len+.1)})};
  bell(587.33,t0,.32,2.6);bell(880,t0+.2,.28,2.6);bell(739.99,t0+.4,.26,2.8);bell(1174.66,t0+.7,.3,3.6);bell(293.66,t0+.7,.22,3.8);
  return 4.6};
-let actx=null;const playChime=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const go=()=>chime(actx,actx.destination);
+const chimeLong=(ac,out)=>{const t0=ac.currentTime+.05,T=10,master=ac.createGain();master.gain.value=.5;
+ const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;master.connect(lp);lp.connect(out);
+ const dl=ac.createDelay(1);dl.delayTime.value=.33;const fb=ac.createGain();fb.gain.value=.38;const wet=ac.createGain();wet.gain.value=.4;master.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(lp);
+ // warm pad, same level from 1.2 s to 8.6 s
+ const padF=ac.createBiquadFilter();padF.type='lowpass';padF.frequency.value=900;padF.Q.value=.6;const padG=ac.createGain();padF.connect(padG);padG.connect(master);
+ padG.gain.setValueAtTime(0,t0);padG.gain.linearRampToValueAtTime(.16,t0+1.2);padG.gain.setValueAtTime(.16,t0+T-1.4);padG.gain.linearRampToValueAtTime(0,t0+T);
+ const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.18;lg.gain.value=260;lfo.connect(lg);lg.connect(padF.frequency);lfo.start(t0);lfo.stop(t0+T+.2);
+ [146.83,220,293.66,369.99,659.25].forEach((f,i)=>[-4,4].forEach(dt=>{const o=ac.createOscillator();o.type=i<2?'triangle':'sawtooth';o.frequency.value=f;o.detune.value=dt;const g=ac.createGain();g.gain.value=i<2?.5:.18;o.connect(g);g.connect(padF);o.start(t0);o.stop(t0+T+.2)}));
+ // soft bells on top, steady rhythm
+ const bell=(f,t,v)=>{[[1,1],[2,.22],[3.01,.06]].forEach(([m,g])=>{const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*m;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*g,t+.012);e.gain.exponentialRampToValueAtTime(.0001,t+1.6*(m>1?.5:1));o.connect(e);e.connect(master);o.start(t);o.stop(t+1.7)})};
+ const N=[587.33,739.99,880,1318.51,880,739.99,587.33,880];for(let i=0,t=1;t<T-1.2;i++,t+=.6)bell(N[i%N.length],t0+t,.11);
+ bell(1174.66,t0+T-1.4,.13);return T};
+const longTone=()=>store.get('ob_tone','long')==='long';
+let actx=null;const playChime=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const go=()=>(longTone()?chimeLong:chime)(actx,actx.destination);
  if(actx.state==='suspended'){actx.resume().then(()=>{if(actx.state==='running')go()}).catch(()=>{})}else go()}catch(e){}};
 $('sndOn').checked=store.get('ob_snd','1')==='1';$('sndOn').addEventListener('change',e=>store.set('ob_snd',e.target.checked?'1':'0'));
 $('sndTest').addEventListener('click',playChime);
+const showTone=()=>document.querySelectorAll('#toneSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.n==='long')===longTone()));
+$('toneSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_tone',b.dataset.n);showTone()});showTone();
 
 // welcome, clock format, speed limit, home, zoom, prayer list, history
 const nm=store.get('ob_name','');$('nameIn').value=nm;$('welOn').checked=store.get('ob_wel','1')==='1';
@@ -458,7 +476,7 @@ const nm=store.get('ob_name','');$('nameIn').value=nm;$('welOn').checked=store.g
  if(hm===9)ph='رمضان كريم';else if((hm===10&&hd<=3)||(hm===12&&hd>=10&&hd<=13))ph='عيدكم مبارك';else if(wd===5)ph='جمعة مباركة';
  $('wSub').textContent=ph+' · '+fmt({weekday:'long'}).format(d)}
 const endWel=()=>{$('welcome').classList.add('out')};
-if($('welOn').checked){setTimeout(endWel,5300);if($('sndOn').checked){setTimeout(playChime,550);let once=false;$('welcome').addEventListener('pointerdown',()=>{if(!once&&actx&&actx.state!=='running'){once=true;playChime()}},{once:true})}$('welcome').addEventListener('click',()=>{endWel();$('ui').style.animation='uiIn .6s both'})}
+if($('welOn').checked){const lw=$('sndOn').checked&&longTone();if(lw){$('welcome').classList.add('long');document.body.classList.add('wlong')}setTimeout(endWel,lw?10000:5300);if($('sndOn').checked){setTimeout(playChime,550);let once=false;$('welcome').addEventListener('pointerdown',()=>{if(!once&&actx&&actx.state!=='running'){once=true;playChime()}},{once:true})}$('welcome').addEventListener('click',()=>{endWel();$('ui').style.animation='uiIn .6s both'})}
 else{$('welcome').style.display='none';document.body.classList.add('nowel')}
 $('nameIn').addEventListener('input',e=>{store.set('ob_name',e.target.value.trim())});
 $('welOn').addEventListener('change',e=>store.set('ob_wel',e.target.checked?'1':'0'));
