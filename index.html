@@ -124,7 +124,7 @@ body.day #arrive b{font-weight:400}
 body.light #stage{background:#EFEDE8}
 body.light .amb,body.light .strip{display:none}
 body.light #ui{filter:invert(1) hue-rotate(180deg)}
-body.light #live .dk{filter:invert(1) hue-rotate(180deg) contrast(1.15)}
+body.light #live .dk{filter:invert(1) hue-rotate(180deg) contrast(1.45) saturate(1.2)}
 body.light .glass,body.light .dock{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 /* light performance mode for weak screens: no continuous animation, no glow filters */
 body.lite .amb,body.lite #standby .orb,body.lite #welcome .halo{animation:none!important}
@@ -597,13 +597,14 @@ const chimeCalm=(ac,out)=>{const t0=ac.currentTime+.05,T=10;
 const toneKind=()=>{const v=store.get('ob_tone','calm');return ['calm','cine','none'].includes(v)?v:'calm'};
 const longTone=()=>toneKind()!=='none';
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-let actx=null;const playChime=()=>{if(toneKind()==='none')return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const go=()=>({calm:chimeCalm,cine:chimeCine})[toneKind()](actx,actx.destination);
+let actx=null,curOut=null;const stopChime=()=>{if(!curOut||!actx)return;const o=curOut;curOut=null;try{o.gain.cancelScheduledValues(actx.currentTime);o.gain.setTargetAtTime(0,actx.currentTime,.06);setTimeout(()=>{try{o.disconnect()}catch(e){}},600)}catch(e){}};
+const playChime=()=>{if(toneKind()==='none')return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const go=()=>{stopChime();const out=actx.createGain();out.connect(actx.destination);curOut=out;({calm:chimeCalm,cine:chimeCine})[toneKind()](actx,out)};
  if(actx.state==='suspended'){actx.resume().then(()=>{if(actx.state==='running')go()}).catch(()=>{})}else go()}catch(e){}};
 
 $('sndTest').addEventListener('click',playChime);
 document.addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume()}catch(e){}},{once:true,capture:true});
 const showTone=()=>document.querySelectorAll('#toneSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===toneKind()));
-$('toneSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_tone',b.dataset.n);showTone();$('sndTest').style.display=toneKind()==='none'?'none':''});$('sndTest').style.display=toneKind()==='none'?'none':'';showTone();
+$('toneSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stopChime();store.set('ob_tone',b.dataset.n);showTone();$('sndTest').style.display=toneKind()==='none'?'none':''});$('sndTest').style.display=toneKind()==='none'?'none':'';showTone();
 
 // performance
 const weak=(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);
@@ -657,7 +658,7 @@ const TH={royal:{n:'#7A2333',d:'#E3C58A',t:'leather',f:'El Messiri'},sport:{n:'#
 $('thSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=TH[b.dataset.t];store.set('ob_g_night',t.n);store.set('ob_g_day',t.d);store.set('ob_tex',t.t);store.set('ob_font',t.f);store.set('ob_theme',b.dataset.t);setGlow();setTex();setFont();showTheme()});
 const showTheme=()=>document.querySelectorAll('#thSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===store.get('ob_theme','')));showTheme();
 // standby
-let sbOn=false,sbManual=false,stillSince=null,arrived=false;
+let sbOn=false,sbManual=false,sbDismissed=false,stillSince=null,arrived=false;
 const sbDraw=()=>{if(!sbOn)return;const d=new Date();$('sbClock').textContent=(h24?pad(d.getHours()):(d.getHours()%12||12))+':'+pad(d.getMinutes());
  $('sbDate').textContent=fmt({weekday:'long',day:'numeric',month:'long'}).format(d)+' · '+$('temp').textContent;
  $('sbPray').textContent=$('pName').textContent+' '+$('pTime').textContent+' · '+$('pLeft').textContent;
@@ -677,7 +678,7 @@ const showSB=(v,manual)=>{sbOn=v;sbManual=!!(v&&manual);if(v)setTimeout(startDia
 setInterval(sbDraw,1000);
 $('sbBtn').addEventListener('click',()=>showSB(true,true));
 const showSbSeg=()=>document.querySelectorAll('#sbSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===store.get('ob_sbstyle','classic')));showSbSeg();
-$('sbSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_sbstyle',b.dataset.s);sbStyle();showSbSeg()});$('standby').addEventListener('click',()=>showSB(false));
+$('sbSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_sbstyle',b.dataset.s);sbStyle();showSbSeg()});$('standby').addEventListener('click',()=>{showSB(false);sbDismissed=true});
 $('sbAuto').checked=store.get('ob_sbauto','1')==='1';$('sbAuto').addEventListener('change',e=>store.set('ob_sbauto',e.target.checked?'1':'0'));
 $('arOn').checked=store.get('ob_arrive','1')==='1';$('arOn').addEventListener('change',e=>store.set('ob_arrive',e.target.checked?'1':'0'));
 $('arrive').addEventListener('click',()=>$('arrive').classList.remove('on'));
@@ -685,10 +686,10 @@ const atHome=()=>{const h=store.get('ob_home','').split(',').map(Number);if(h.le
 const showArrive=()=>{$('arTitle').textContent='وصلت '+(store.get('ob_hname','').trim()||'المنزل')+' بالسلامة';const el=(trip.last-trip.start)/1000,f=fuelK();$('arD').textContent=(trip.d/1000).toFixed(1);$('arT').textContent=Math.floor(el/3600)+':'+pad(Math.floor(el%3600/60));
  $('arA').textContent=el>60?Math.round(trip.d/el*3.6):0;$('arF').textContent=f?(trip.d/1000/f).toFixed(1):'—';$('arSub').textContent='الحمد لله على السلامة · '+$('clock').textContent;
  $('arrive').classList.add('on');setTimeout(()=>$('arrive').classList.remove('on'),25000)};
-const motion=kmh=>{const now=Date.now();if(kmh>5){stillSince=null;arrived=false;if(sbOn&&!sbManual)showSB(false);return}
+const motion=kmh=>{const now=Date.now();if(kmh>5){stillSince=null;arrived=false;sbDismissed=false;if(sbOn&&!sbManual)showSB(false);return}
  if(stillSince==null)stillSince=now;const st=now-stillSince;
  if(!arrived&&st>60e3&&trip.d>1000&&$('arOn').checked&&!sbOn&&atHome()){arrived=true;showArrive()}
- if(st>120e3&&$('sbAuto').checked&&!sbOn&&!$('panel').classList.contains('open')){$('arrive').classList.remove('on');showSB(true)}};
+ if(st>120e3&&!sbDismissed&&$('sbAuto').checked&&!sbOn&&!$('adhan').classList.contains('on')&&!$('dua').classList.contains('open')&&!$('panel').classList.contains('open')){$('arrive').classList.remove('on');showSB(true)}};
 // welcome, clock format, speed limit, home, zoom, prayer list, history
 const nm=store.get('ob_name','');$('nameIn').value=nm;$('welOn').checked=store.get('ob_wel','1')==='1';
 {const d=new Date(),h=d.getHours(),wd=d.getDay();
