@@ -1,6 +1,13 @@
 package app.obsidian.screen;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.Notification;
+import android.os.Build;
+import android.service.notification.StatusBarNotification;
+import android.telecom.TelecomManager;
+import android.telephony.TelephonyManager;
+import org.json.JSONArray;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -194,6 +201,125 @@ public class MediaBridge {
             case "prev": code = KeyEvent.KEYCODE_MEDIA_PREVIOUS; break;
             default: return;
         }
+        try {
+            AudioManager am = (AudioManager) act.getSystemService(Context.AUDIO_SERVICE);
+            am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
+            am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
+        } catch (Exception ignored) { }
+    }
+
+    // ---------- incoming calls ----------
+
+    /** 1 = answer, 2 = decline / hang up, 0 = other. */
+    static int kind(String t) {
+        String s = t.toLowerCase();
+        String[] yes = {"answer", "accept", "pick", "رد", "إجابة", "اجابة", "قبول", "接听"};
+        String[] no = {"decline", "reject", "hang", "end", "refuse", "رفض", "إنهاء", "انهاء", "إغلاق", "挂断", "拒绝"};
+        for (String k : no) if (s.contains(k)) return 2;
+        for (String k : yes) if (s.contains(k)) return 1;
+        return 0;
+    }
+
+    private boolean perm(String p) {
+        return Build.VERSION.SDK_INT < 23 || act.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** 0 idle, 1 ringing, 2 in a call — from the screen's own phone service, if it uses it. */
+    private int sysState() {
+        try {
+            if (!perm(Manifest.permission.READ_PHONE_STATE)) return 0;
+            TelephonyManager tm = (TelephonyManager) act.getSystemService(Context.TELEPHONY_SERVICE);
+            int s = tm.getCallState();
+            return s == TelephonyManager.CALL_STATE_RINGING ? 1 : s == TelephonyManager.CALL_STATE_OFFHOOK ? 2 : 0;
+        } catch (Exception e) { return 0; }
+    }
+
+    @JavascriptInterface
+    public String call() {
+        JSONObject o = new JSONObject();
+        try {
+            StatusBarNotification c = MediaListener.call;
+            if (c != null) {
+                Notification n = c.getNotification();
+                o.put("on", true);
+                o.put("name", MediaListener.text(n.extras, Notification.EXTRA_TITLE));
+                o.put("text", MediaListener.text(n.extras, Notification.EXTRA_TEXT));
+                boolean ans = false, dec = false;
+                JSONArray a = new JSONArray();
+                if (n.actions != null) for (Notification.Action x : n.actions) {
+                    String t = x.title == null ? "" : x.title.toString();
+                    a.put(t);
+                    int k = kind(t);
+                    if (k == 1) ans = true;
+                    if (k == 2) dec = true;
+                }
+                o.put("actions", a);
+                o.put("canAnswer", ans);
+                o.put("canEnd", dec);
+                o.put("ringing", ans);
+                return o.toString();
+            }
+            int s = sysState();
+            if (s != 0) {
+                o.put("on", true);
+                o.put("name", "");
+                o.put("ringing", s == 1);
+                o.put("canAnswer", s == 1);
+                o.put("canEnd", true);
+            }
+        } catch (Exception ignored) { }
+        return o.toString();
+    }
+
+    private boolean fire(int want) {
+        StatusBarNotification c = MediaListener.call;
+        if (c == null || c.getNotification().actions == null) return false;
+        for (Notification.Action x : c.getNotification().actions) {
+            if (x.title != null && kind(x.title.toString()) == want && x.actionIntent != null) {
+                try { x.actionIntent.send(); return true; } catch (Exception ignored) { }
+            }
+        }
+        return false;
+    }
+
+    @JavascriptInterface
+    @SuppressWarnings("MissingPermission")
+    public void answer() {
+        if (fire(1)) return;
+        try {
+            if (Build.VERSION.SDK_INT >= 26 && perm(Manifest.permission.ANSWER_PHONE_CALLS)) {
+                ((TelecomManager) act.getSystemService(Context.TELECOM_SERVICE)).acceptRingingCall();
+                return;
+            }
+        } catch (Exception ignored) { }
+        key2(KeyEvent.KEYCODE_HEADSETHOOK);
+    }
+
+    @JavascriptInterface
+    @SuppressWarnings({"MissingPermission", "deprecation"})
+    public void decline() {
+        if (fire(2)) return;
+        try {
+            if (Build.VERSION.SDK_INT >= 28 && perm(Manifest.permission.ANSWER_PHONE_CALLS)) {
+                ((TelecomManager) act.getSystemService(Context.TELECOM_SERVICE)).endCall();
+                return;
+            }
+        } catch (Exception ignored) { }
+        key2(KeyEvent.KEYCODE_ENDCALL);
+    }
+
+    /** Brings the screen's own call app to the front (for the keypad, switching to the phone, etc.). */
+    @JavascriptInterface
+    public void openCall() {
+        StatusBarNotification c = MediaListener.call;
+        try {
+            Notification n = c == null ? null : c.getNotification();
+            if (n != null && n.contentIntent != null) { n.contentIntent.send(); return; }
+            if (n != null && n.fullScreenIntent != null) { n.fullScreenIntent.send(); }
+        } catch (Exception ignored) { }
+    }
+
+    private void key2(int code) {
         try {
             AudioManager am = (AudioManager) act.getSystemService(Context.AUDIO_SERVICE);
             am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));

@@ -96,7 +96,12 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (!hasLocation()) askLocation();
+        if (!hasLocation() || (Build.VERSION.SDK_INT >= 23
+                && checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED
+                && !getPreferences(MODE_PRIVATE).getBoolean("askedPhone", false))) {
+            getPreferences(MODE_PRIVATE).edit().putBoolean("askedPhone", true).apply();
+            askLocation();
+        }
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(HOME_URL);
     }
@@ -125,9 +130,12 @@ public class MainActivity extends Activity {
 
     private void askLocation() {
         if (Build.VERSION.SDK_INT >= 23) {
-            requestPermissions(new String[]{
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
+            java.util.List<String> p = new java.util.ArrayList<>();
+            p.add(Manifest.permission.ACCESS_FINE_LOCATION);
+            p.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+            p.add(Manifest.permission.READ_PHONE_STATE);
+            if (Build.VERSION.SDK_INT >= 26) p.add(Manifest.permission.ANSWER_PHONE_CALLS);
+            requestPermissions(p.toArray(new String[0]), REQ_LOCATION);
         }
     }
 
