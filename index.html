@@ -69,6 +69,33 @@ body.nowel #ui{animation:none}
 .hist{font-size:14px;color:var(--mute);line-height:1.9}
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;margin-top:8px}.chk input{width:24px;height:24px}
 .fld{width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px var(--ff),'Readex Pro',sans-serif;padding:0 16px}
+/* 1 speed arc */
+#spdChip{padding:6px 16px 8px!important;align-items:center!important;flex-direction:column!important;gap:0!important}
+#spdChip svg{display:block}
+#spdChip .lab{font-size:12px;color:var(--mute);margin-top:-6px}
+#arcFill{transition:stroke-dashoffset .6s ease,stroke .3s}
+#spdChip.over{background:#2a0b0b!important;border-color:#ff5a5a!important}
+/* 2 breathing light */
+.amb{animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+body.day .amb{animation:none}
+/* 3 analog clock */
+#clockBox{cursor:pointer;background:none;border:0;padding:0;height:56px;display:grid;place-items:center}
+#aclock{display:none}#clockBox.an #aclock{display:block}#clockBox.an #clock{display:none}
+/* 4 textures */
+body.tex-carbon .glass{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 4px,transparent 4px 8px),linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 60%)}
+body.tex-metal .glass{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.02))}
+body.tex-leather .glass{background-image:radial-gradient(circle at 30% 20%,rgba(122,35,51,.22),transparent 70%),linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01));outline:1.5px dashed rgba(201,150,110,.35);outline-offset:-9px}
+/* 5 rolling numbers */
+.roll{animation:roll .35s ease-out}
+@keyframes roll{from{transform:translateY(-35%);opacity:.2;filter:blur(1.5px)}to{transform:none;opacity:1;filter:none}}
+/* 6 travel dua */
+#duaBtn{width:230px;display:flex;align-items:center;justify-content:flex-end;gap:10px;background:none;border:0;padding:6px 8px;color:var(--mute);font-size:15px}
+#duaBtn svg{flex:none}
+#dua{position:absolute;inset:0;z-index:55;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center}
+#dua.open{display:flex}
+#dua .box{width:820px;padding:34px 44px;border-radius:30px;background:radial-gradient(60% 80% at 50% 0%,var(--glowS),transparent 70%),#0e0e13;border:1px solid var(--line);text-align:center}
+#dua p{font-size:26px;line-height:2.1;color:#F3E9D2;margin:14px 0 8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -103,7 +130,8 @@ body.nowel #ui{animation:none}
 <div style="font-size:17px">‏<span id="day">—</span></div>
 <div style="font-size:13px;color:var(--mute);font-weight:300"><span id="greg">—</span> · <span id="hijri">—</span></div>
 </div>
-<div id="clock" class="num">--:--</div>
+<button id="clockBox" aria-label="تبديل شكل الساعة"><div id="clock" class="num">--:--</div>
+<svg id="aclock" width="56" height="56" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#0c0c10" stroke="var(--glow)" stroke-width="3"></circle><g stroke="#E8E2D2" stroke-linecap="round"><line x1="50" y1="9" x2="50" y2="18" stroke-width="4"></line><line x1="91" y1="50" x2="82" y2="50" stroke-width="4"></line><line x1="50" y1="91" x2="50" y2="82" stroke-width="4"></line><line x1="9" y1="50" x2="18" y2="50" stroke-width="4"></line></g><line id="hH" x1="50" y1="50" x2="50" y2="28" stroke="#F6F4FA" stroke-width="5" stroke-linecap="round"></line><line id="hM" x1="50" y1="50" x2="50" y2="16" stroke="#F6F4FA" stroke-width="3" stroke-linecap="round"></line><circle cx="50" cy="50" r="4" fill="var(--glow)"></circle></svg></button>
 <div class="side" style="justify-content:flex-end">
 <span id="city" style="font-size:15px;color:var(--mute);font-weight:300">—</span>
 <span id="temp" class="num" style="font-size:22px;font-weight:300;color:#F6F4FA;direction:ltr">—</span>
@@ -172,8 +200,9 @@ body.nowel #ui{animation:none}
 <button class="mbtn chip" id="zIn" aria-label="تكبير الخريطة" style="top:84px">+</button>
 <button class="mbtn chip" id="zOut" aria-label="تصغير الخريطة" style="top:144px">−</button>
 <div class="chip" id="spdChip" style="position:absolute;bottom:18px;left:18px;z-index:5;display:flex;align-items:baseline;gap:8px;padding:10px 22px;border-radius:22px;direction:ltr">
-<span id="speed" class="num" style="font-weight:200;font-size:54px;line-height:1;color:#F6F4FA">--</span>
-<span style="font-size:14px;color:var(--mute);font-weight:300">كم/س</span>
+<svg width="190" height="112" viewBox="0 0 190 112" aria-hidden="true"><path d="M20 100 A75 75 0 0 1 170 100" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9" stroke-linecap="round"></path><path id="arcFill" d="M20 100 A75 75 0 0 1 170 100" fill="none" stroke="var(--glow)" stroke-width="9" stroke-linecap="round" stroke-dasharray="236" stroke-dashoffset="236" style="filter:drop-shadow(0 0 6px var(--glow))"></path></svg>
+<span id="speed" class="num" style="font-weight:200;font-size:50px;line-height:1;color:#F6F4FA;margin-top:-62px">--</span>
+<span class="lab">كم/س</span>
 </div>
 <a href="https://www.google.com/maps" target="_blank" rel="noopener" class="chip" style="position:absolute;bottom:18px;right:18px;width:250px;height:52px;border-radius:26px;display:flex;align-items:center;gap:10px;padding:0 20px;color:#CFCBD8;font-size:16px;font-weight:300">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CFCBD8" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>إلى أين؟</a>
@@ -205,7 +234,7 @@ body.nowel #ui{animation:none}
 <button id="fsBtn" aria-label="ملء الشاشة"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#CFCBD8" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
 <button id="setBtn" aria-label="الإعدادات"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#CFCBD8" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4"></path></svg></button>
 </nav>
-<div style="width:230px"></div>
+<button id="duaBtn" aria-haspopup="dialog">دعاء السفر<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E9D9B0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2"></path><path d="M9 8h6M9 11h4"></path></svg></button>
 </div>
 
 </div>
@@ -220,6 +249,10 @@ body.nowel #ui{animation:none}
 .sw button{width:44px;height:44px;border-radius:22px;border:2px solid transparent;flex:none}
 .sw button[aria-pressed=true]{border-color:#111117;box-shadow:0 0 0 3px #fff}
 </style>
+<div id="dua" role="dialog" aria-label="دعاء السفر"><div class="box">
+<div style="font-size:15px;color:var(--mute)">دعاء السفر</div>
+<p>اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ</p>
+<div style="font-size:13px;color:var(--dim)">رواه مسلم · اضغط في أي مكان للإغلاق</div></div></div>
 <div id="pList" role="dialog" aria-label="مواعيد الصلاة اليوم"></div>
 <div id="panel" role="dialog" aria-label="الإعدادات">
 <div class="sheet">
@@ -228,6 +261,7 @@ body.nowel #ui{animation:none}
 <div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="night">ليلي</button></div></div>
 <div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label></div>
 <div><label>الخط</label><div class="seg" id="fSeg" style="flex-wrap:wrap"></div></div>
+<div><label>خامة البطاقات</label><div class="seg" id="tSeg"><button data-t="none">بدون</button><button data-t="carbon">كربون</button><button data-t="metal">معدن</button><button data-t="leather">جلد</button></div></div>
 <div><label>شكل الساعة</label><div class="seg" id="hSeg"><button data-h="12">12 ساعة</button><button data-h="24">24 ساعة</button></div></div>
 <div><label for="limIn">تنبيه السرعة (كم/س) — 0 يوقفه</label><input id="limIn" class="fld" type="number" inputmode="numeric" min="0" max="250" step="10"></div>
 <div><label>البيت</label><button id="setHome" class="bigbtn chip" style="width:100%;margin-top:8px">احفظ موقعي الحالي كبيت</button><div id="homeInfo" class="hist"></div></div>
@@ -248,6 +282,7 @@ body.nowel #ui{animation:none}
 const $=id=>document.getElementById(id);
 let last=null,geoOK=false,coords=null,lastKmh=0,lastCity=null;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const rollTo=(id,v)=>{const e=$(id);if(e.textContent===String(v))return;e.textContent=v;e.classList.remove('roll');void e.offsetWidth;e.classList.add('roll')};
 let h24=store.get('ob_h24','0')==='1';
 
 // scale stage to any screen
@@ -336,7 +371,7 @@ if(!trip||Date.now()-trip.last>OFF)trip=newTrip();   // page opened after the ca
 let prevPt=null,resume=null;
 const fuelK=()=>{const v=parseFloat(store.get('ob_fuel',''));return v>0&&v<60?v:0};
 const showTrip=()=>{const el=(Date.now()-trip.start)/1000,h=Math.floor(el/3600),m=Math.floor(el%3600/60),f=fuelK();
- $('tDist').textContent=(trip.d/1000).toFixed(1);$('tTime').textContent=h+':'+pad(m);$('tAvg').textContent=el>60?Math.round(trip.d/el*3.6):0;
+ rollTo('tDist',(trip.d/1000).toFixed(1));rollTo('tTime',h+':'+pad(m));rollTo('tAvg',el>60?Math.round(trip.d/el*3.6):0);
  $('tFuel').textContent=f?f.toFixed(1):'—';$('tFuelL').textContent=f?'كم/لتر · ≈ '+(trip.d/1000/f).toFixed(1)+' لتر بالرحلة':'كم/لتر · حدده من الإعدادات'};
 // a gap means the screen slept (car off) or another app was in front: decide on the next GPS fix
 const beat=()=>{const now=Date.now();if(now-trip.last>OFF&&!resume)resume={at:now,gap:now-trip.last};if(!resume){trip.last=now;saveTrip()}showTrip()};
@@ -368,7 +403,7 @@ const live=(la,ln,hd)=>{if(typeof L==='undefined')return;
 try{navigator.geolocation.watchPosition(p=>{geoOK=true;const k=p.coords;let v=k.speed;
  if((v==null||isNaN(v))&&last){const dt=(p.timestamp-last.t)/1000,dx=Math.hypot((k.latitude-last.la)*111320,(k.longitude-last.ln)*111320*cos(k.latitude));v=dt>=1?dx/dt:lastKmh/3.6}
  last={t:p.timestamp,la:k.latitude,ln:k.longitude};
- let kmh=Math.max(0,Math.round((v||0)*3.6));if(kmh>250||(k.accuracy&&k.accuracy>50))kmh=lastKmh;$('speed').textContent=kmh;{const lim=+store.get('ob_lim','120');$('spdChip').classList.toggle('over',lim>0&&kmh>lim)}tripPoint(k,Math.min(kmh,lastKmh+25));lastKmh=kmh;
+ let kmh=Math.max(0,Math.round((v||0)*3.6));if(kmh>250||(k.accuracy&&k.accuracy>50))kmh=lastKmh;setSpeed(kmh);{const lim=+store.get('ob_lim','120');$('spdChip').classList.toggle('over',lim>0&&kmh>lim)}tripPoint(k,Math.min(kmh,lastKmh+25));lastKmh=kmh;
  const first=!coords;coords={latitude:k.latitude,longitude:k.longitude};
  live(k.latitude,k.longitude,k.heading);
  if(first&&locMode==='auto'){weather();tick()}
@@ -382,6 +417,19 @@ const F=[['Reem Kufi','ريم كوفي'],['El Messiri','المسيري'],['Reade
 const setFont=()=>{let f=store.get('ob_font','Reem Kufi');if(!F.some(x=>x[0]===f))f='Reem Kufi';document.documentElement.style.setProperty('--ff',"'"+f+"'");
  $('fSeg').innerHTML=F.map(([k,n])=>'<button data-f="'+k+'" aria-pressed="'+(k===f)+'" style="flex:1 1 30%;font-family:\''+k+'\',sans-serif;font-size:17px">'+n+' 12:45</button>').join('')};
 $('fSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_font',b.dataset.f);setFont()});setFont();
+
+// speed arc + rolling numbers
+const setSpeed=k=>{rollTo('speed',k);$('arcFill').style.strokeDashoffset=236*(1-Math.min(k,180)/180);const lim=+store.get('ob_lim','120'),o=lim>0&&k>lim;$('arcFill').style.stroke=o?'#ff4a4a':'var(--glow)'};
+// analog clock
+const drawA=()=>{const d=new Date(),m=d.getMinutes(),h=d.getHours()%12+m/60,r=(a,l)=>[50+l*Math.sin(a*Math.PI/180),50-l*Math.cos(a*Math.PI/180)];
+ const [hx,hy]=r(h*30,22),[mx,my]=r(m*6,34);$('hH').setAttribute('x2',hx);$('hH').setAttribute('y2',hy);$('hM').setAttribute('x2',mx);$('hM').setAttribute('y2',my)};
+if(store.get('ob_analog','0')==='1')$('clockBox').classList.add('an');drawA();setInterval(drawA,15000);
+$('clockBox').addEventListener('click',()=>{const a=$('clockBox').classList.toggle('an');store.set('ob_analog',a?'1':'0')});
+// textures
+const setTex=()=>{const t=store.get('ob_tex','none');['carbon','metal','leather'].forEach(x=>document.body.classList.toggle('tex-'+x,t===x));document.querySelectorAll('#tSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))};
+$('tSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_tex',b.dataset.t);setTex()});setTex();
+// travel dua
+$('duaBtn').addEventListener('click',()=>$('dua').classList.add('open'));$('dua').addEventListener('click',()=>$('dua').classList.remove('open'));
 
 // welcome, clock format, speed limit, home, zoom, prayer list, history
 const nm=store.get('ob_name','');$('nameIn').value=nm;$('welOn').checked=store.get('ob_wel','1')==='1';
