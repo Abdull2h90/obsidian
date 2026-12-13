@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شاشة Obsidian</title>
+<meta name="claude:search" content="واجهة سيارة فاخرة بالوضع الليلي لشاشات الأندرويد: ساعة وتاريخ ميلادي وهجري، موعد الصلاة القادمة بتقويم أم القرى، عداد سرعة، ودرجة الحرارة. أسود زجاجي مع إضاءة داخلية ملونة، خريطة ليلية وأزرار تفتح الخرائط والموسيقى. تشبه لوحة القيادة في السيارات الفارهة.">
+<meta name="theme-color" content="#050507">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@300;400;500&family=Inter:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--glow:#7A2333;--ink:#ECEAF0;--mute:#A9A5B4;--dim:#8E8A99;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{color:var(--ink);font-family:'Noto Kufi Arabic',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.num{font-family:'Inter',system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#wrap{position:fixed;inset:0;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;flex:none;overflow:hidden;background:#050507}
+.amb{position:absolute;inset:0;background:radial-gradient(55% 70% at 100% 0%,var(--glowS) 0%,transparent 70%),radial-gradient(45% 60% at 0% 100%,var(--glowS) 0%,transparent 70%);pointer-events:none}
+.strip{position:absolute;left:80px;right:80px;bottom:0;height:2px;background:linear-gradient(to right,transparent,var(--glow),transparent)}
+#ui{position:absolute;inset:0;padding:18px 22px 16px;display:flex;flex-direction:column;gap:14px}
+.top{flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+.top .side{width:300px;display:flex;align-items:center;gap:10px}
+#clock{font-weight:100;font-size:50px;letter-spacing:3px;color:#F6F4FA;direction:ltr}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 60%);border:1px solid var(--line);border-radius:28px}
+.chip{background:rgba(8,8,11,.84);border:1px solid rgba(255,255,255,.08)}
+</style>
+<div id="wrap"><div id="stage">
+<div class="amb"></div><div class="strip"></div>
+<div id="ui">
+
+<div class="top">
+<div class="side" style="flex-direction:column;align-items:flex-start;gap:0">
+<div style="font-size:17px">‏<span id="day">—</span></div>
+<div style="font-size:13px;color:var(--mute);font-weight:300"><span id="greg">—</span> · <span id="hijri">—</span></div>
+</div>
+<div id="clock" class="num">--:--</div>
+<div class="side" style="justify-content:flex-end">
+<span id="city" style="font-size:15px;color:var(--mute);font-weight:300">—</span>
+<span id="temp" class="num" style="font-size:22px;font-weight:300;color:#F6F4FA;direction:ltr">—</span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A9A5B4" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"></path></svg>
+</div>
+</div>
+
+<style>
+.mid{flex:1 1 auto;min-height:0;display:flex;gap:14px}
+.map{flex:1 1 0;position:relative;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#0B0C10}
+.music{flex:0 0 400px;padding:22px 26px;display:flex;flex-direction:column;justify-content:space-between}
+#live .leaflet-control-attribution{background:rgba(0,0,0,.5);color:#777;font-size:9px}#live .leaflet-control-attribution a{color:#999}
+.me{width:44px;height:44px;display:grid;place-items:center}
+.me i{display:block;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:30px solid #fff;filter:drop-shadow(0 0 10px var(--glow))}
+.bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:58px;border-radius:29px;font-size:17px}
+</style>
+<div class="mid">
+<div class="music glass">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="font-size:13px;color:var(--dim)">الموسيقى</div>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8E8A99" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0v5M4 12v5M3 15h3v5H3zM18 15h3v5h-3z"></path></svg>
+</div>
+<div style="align-self:center;width:200px;height:200px;border-radius:26px;background:radial-gradient(circle at 30% 25%,var(--glowS),transparent 65%),linear-gradient(145deg,#24232C,#0E0E13);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center">
+<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#6F6B7A" stroke-width="1.1" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+</div>
+<div style="text-align:center">
+<div style="font-size:22px;color:#F6F4FA">اختاري تطبيق الموسيقى</div>
+<div style="font-size:14px;color:var(--dim);font-weight:300">يفتح التطبيق وتتحكمين من أزرار الدركسون</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<a class="bigbtn" href="https://play.anghami.com" target="_blank" rel="noopener" style="background:#F2EFF8;color:#0A0A0D;font-weight:500">أنغامي</a>
+<a class="bigbtn chip" href="https://open.spotify.com" target="_blank" rel="noopener">Spotify</a>
+</div>
+</div>
+
+<div class="map">
+<svg width="100%" height="100%" viewBox="0 0 740 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0;display:block">
+<rect width="740" height="520" fill="#0B0C10"></rect>
+<path d="M0 380 C160 350 260 430 410 405 S620 330 740 360 L740 520 L0 520 Z" fill="#0A1218"></path>
+<g fill="#111219"><rect x="40" y="50" width="150" height="100" rx="10"></rect><rect x="250" y="34" width="190" height="126" rx="10"></rect><rect x="60" y="215" width="130" height="115" rx="10"></rect><rect x="490" y="225" width="210" height="105" rx="10"></rect></g>
+<rect x="500" y="60" width="200" height="110" rx="10" fill="#0E1512"></rect>
+<g stroke="#1B1D25" stroke-width="12" fill="none" stroke-linecap="round"><path d="M0 190 H740"></path><path d="M220 0 V520"></path><path d="M465 0 V520"></path><path d="M0 360 C240 340 480 350 740 335"></path></g>
+<path d="M340 500 L340 420 Q340 395 370 395 L465 395 L465 255 Q465 190 530 190 L740 190" stroke="#F2EFF8" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".95"></path>
+<circle cx="340" cy="445" r="30" class="gfill" opacity=".3"></circle>
+<path d="M340 427 L355 459 L340 451 L325 459 Z" fill="#fff"></path>
+</svg>
+<div id="live" style="position:absolute;inset:0;display:none;background:#0B0C10"></div>
+<a href="https://www.google.com/maps" target="_blank" rel="noopener" class="chip" style="position:absolute;top:18px;right:18px;display:flex;align-items:center;gap:14px;padding:14px 20px;border-radius:18px">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>
+<span><span style="display:block;font-size:19px;font-weight:500">خرائط Google</span><span style="display:block;font-size:13px;color:var(--mute);font-weight:300">اضغطي لفتح الخرائط</span></span>
+</a>
+<div class="chip" style="position:absolute;bottom:18px;left:18px;display:flex;align-items:baseline;gap:8px;padding:10px 22px;border-radius:22px;direction:ltr">
+<span id="speed" class="num" style="font-weight:200;font-size:54px;line-height:1;color:#F6F4FA">--</span>
+<span style="font-size:14px;color:var(--mute);font-weight:300">كم/س</span>
+</div>
+<a href="https://www.google.com/maps" target="_blank" rel="noopener" class="chip" style="position:absolute;bottom:18px;right:18px;width:250px;height:52px;border-radius:26px;display:flex;align-items:center;gap:10px;padding:0 20px;color:#CFCBD8;font-size:16px;font-weight:300">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CFCBD8" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>إلى أين؟</a>
+</div>
+</div>
+
+<style>
+.bot{flex:0 0 72px;display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+.dock{display:flex;gap:8px;padding:8px 14px;border-radius:36px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.dock a,.dock button{width:64px;height:52px;border-radius:26px;border:0;background:transparent;display:grid;place-items:center}
+.dock .on{background:#F2EFF8}
+</style>
+<div class="bot">
+<div style="width:230px;display:flex;align-items:center;gap:12px">
+<div style="width:48px;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);display:grid;place-items:center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E9D9B0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
+</div>
+<div>
+<div style="font-size:13px;font-weight:300;color:var(--mute)">الصلاة القادمة</div>
+<div style="display:flex;gap:8px;align-items:baseline"><span id="pName" style="font-size:18px;font-weight:500">—</span><span id="pTime" class="num" style="font-size:18px;font-weight:300;direction:ltr">--:--</span></div>
+<div id="pLeft" style="font-size:12px;font-weight:300;color:var(--dim)">—</div>
+</div>
+</div>
+<nav class="dock" aria-label="التطبيقات">
+<button class="on" aria-label="الرئيسية" id="homeBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A0A0D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg></button>
+<a href="https://www.google.com/maps" target="_blank" rel="noopener" aria-label="الخرائط"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#CFCBD8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"></path></svg></a>
+<a href="https://play.anghami.com" target="_blank" rel="noopener" aria-label="الموسيقى"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#CFCBD8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"></path></svg></a>
+<a href="https://www.youtube.com" target="_blank" rel="noopener" aria-label="يوتيوب"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#CFCBD8" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"></rect><path d="M10 9.5v5l4.5-2.5z"></path></svg></a>
+<button id="fsBtn" aria-label="ملء الشاشة"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#CFCBD8" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
+<button id="setBtn" aria-label="الإعدادات"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#CFCBD8" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4"></path></svg></button>
+</nav>
+<div style="width:230px"></div>
+</div>
+
+</div>
+
+<style>
+#panel{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}
+#panel.open{display:flex}
+.sheet{width:560px;padding:30px 34px;border-radius:30px;background:#111117;border:1px solid var(--line);display:flex;flex-direction:column;gap:22px}
+.sheet label{font-size:14px;color:var(--mute)}
+.sheet select{width:100%;height:56px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px 'Noto Kufi Arabic',sans-serif;padding:0 16px}
+.sw{display:flex;gap:14px;margin-top:10px}
+.sw button{width:56px;height:56px;border-radius:28px;border:2px solid transparent}
+.sw button[aria-pressed=true]{border-color:#fff}
+</style>
+<div id="panel" role="dialog" aria-label="الإعدادات">
+<div class="sheet">
+<div style="font-size:22px">الإعدادات</div>
+<div><label for="citySel">المدينة (لمواعيد الصلاة والطقس)</label><select id="citySel"></select></div>
+<div><label>لون الإضاءة</label><div class="sw" id="sw"></div></div>
+<div id="note" style="font-size:13px;color:var(--dim);font-weight:300;line-height:1.7"></div>
+<button id="closeBtn" class="bigbtn" style="background:#F2EFF8;color:#0A0A0D;border:0;font-weight:500">تم</button>
+</div>
+</div>
+
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+let last=null,geoOK=false,coords=null;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+// scale stage to any screen
+const fit=()=>{const w=document.documentElement.clientWidth||innerWidth,h=document.documentElement.clientHeight||innerHeight,s=Math.min(w/1280,h/720),st=$('stage').style;
+ if('zoom' in st){st.transform='';st.zoom=s}else{st.transformOrigin='center';st.transform='scale('+s+')'}};
+addEventListener('resize',fit);addEventListener('orientationchange',fit);document.addEventListener('fullscreenchange',()=>setTimeout(fit,200));fit();setTimeout(fit,500);
+
+// cities
+const C=[['الرياض',24.7136,46.6753],['جدة',21.4858,39.1925],['مكة المكرمة',21.3891,39.8579],['المدينة المنورة',24.5247,39.5692],['الدمام',26.4207,50.0888],['الخبر',26.2172,50.1971],['الأحساء',25.3833,49.5867],['الطائف',21.2703,40.4158],['أبها',18.2164,42.5053],['تبوك',28.3838,36.555],['بريدة',26.326,43.975],['حائل',27.5114,41.7208],['جازان',16.8892,42.5511],['نجران',17.4924,44.1277],['الجبيل',27.0046,49.646],['ينبع',24.0895,38.0618]];
+let ci=+store.get('ob_city',0);if(!(ci>=0&&ci<C.length))ci=0;
+$('citySel').innerHTML=C.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').join('');
+
+// glow colours
+const G=['#7A2333','#5B4BD6','#B8873A','#3F8FB8','#9AA0AA'];
+let gi=+store.get('ob_glow',0);if(!(gi>=0&&gi<G.length))gi=0;
+const setGlow=()=>{const r=document.documentElement.style;r.setProperty('--glow',G[gi]);r.setProperty('--glowS',G[gi]+'55');document.querySelectorAll('.gfill').forEach(e=>e.setAttribute('fill',G[gi]));
+ $('sw').innerHTML=G.map((g,i)=>'<button style="background:'+g+'" aria-label="لون '+(i+1)+'" aria-pressed="'+(i===gi)+'" data-i="'+i+'"></button>').join('')};
+$('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gi=+b.dataset.i;store.set('ob_glow',gi);setGlow()});
+setGlow();
+
+// date & clock
+const fmt=(o,cal)=>new Intl.DateTimeFormat('ar-SA-u-nu-latn'+(cal?'-ca-'+cal:''),o);
+const pad=n=>String(n).padStart(2,'0');
+const tick=()=>{const d=new Date();
+ $('clock').textContent=(d.getHours()%12||12)+':'+pad(d.getMinutes());
+ $('day').textContent=fmt({weekday:'long'}).format(d);
+ $('greg').textContent=fmt({day:'numeric',month:'long',year:'numeric'},'gregory').format(d);
+ try{$('hijri').textContent=fmt({day:'numeric',month:'long'},'islamic-umalqura').format(d)}catch(e){$('hijri').textContent=''}
+ prayer(d)};
+
+// prayer times — Umm al-Qura method (Fajr 18.5°, Isha 90 min after Maghrib, 120 in Ramadan)
+const R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R),tan=x=>Math.tan(x*R),asin=x=>Math.asin(x)/R,acos=x=>Math.acos(x)/R,atan2=(y,x)=>Math.atan2(y,x)/R;
+const fa=a=>a-360*Math.floor(a/360),fh=h=>h-24*Math.floor(h/24);
+const sun=jd=>{const D=jd-2451545,g=fa(357.529+.98560028*D),q=fa(280.459+.98564736*D),L=fa(q+1.915*sin(g)+.02*sin(2*g)),e=23.439-.00000036*D;
+ const RA=fh(atan2(cos(e)*sin(L),cos(L))/15);return{decl:asin(sin(e)*sin(L)),eqt:q/15-RA}};
+const times=(d,lat,lng)=>{let y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate();if(m<=2){y--;m+=12}
+ const A=Math.floor(y/100),B=2-A+Math.floor(A/4),jd=Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+dd+B-1524.5-lng/360;
+ const noon=t=>fh(12-sun(jd+t).eqt);
+ const ang=(a,t,ccw)=>{const dc=sun(jd+t).decl,T=acos((-sin(a)-sin(dc)*sin(lat))/(cos(dc)*cos(lat)))/15;return noon(t)+(ccw?-T:T)};
+ const asr=t=>{const dc=sun(jd+t).decl;return ang(-Math.atan(1/(1+tan(Math.abs(lat-dc))))/R,t)};
+ const tz=-d.getTimezoneOffset()/60,adj=h=>h+tz-lng/15;
+ const f=adj(ang(18.5,5/24,true)),z=adj(noon(.5))+1/60,a=adj(asr(13/24)),mg=adj(ang(.833,18/24));
+ let ram=false;try{ram=fmt({month:'numeric'},'islamic-umalqura').format(d).replace(/\D/g,'')==='9'}catch(e){}
+ return[['الفجر',f],['الظهر',z],['العصر',a],['المغرب',mg],['العشاء',mg+(ram?2:1.5)]]};
+const hm=h=>{let t=Math.round(h*60);const H=Math.floor(t/60)%24,M=t%60;return pad(H%12||12)+':'+pad(M)};
+const prayer=d=>{const c=coords?[0,coords.latitude,coords.longitude]:C[ci];let list=times(d,c[1],c[2]);const now=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;
+ let n=list.find(p=>p[1]>now),add=0;
+ if(!n){const t=new Date(d);t.setDate(t.getDate()+1);n=times(t,c[1],c[2])[0];add=24}
+ const left=Math.max(0,Math.round((n[1]+add-now)*60));
+ $('pName').textContent=n[0];$('pTime').textContent=hm(n[1]);
+ $('pLeft').textContent=left>=60?'بعد '+Math.floor(left/60)+' س و'+(left%60)+' د':'بعد '+left+' دقيقة'};
+
+const showCity=()=>{if(!coords)$('city').textContent=C[ci][0];$('citySel').value=ci};
+$('citySel').addEventListener('change',e=>{ci=+e.target.value;store.set('ob_city',ci);showCity();tick();weather()});
+showCity();tick();setInterval(tick,15000);
+
+// speed + weather: work when the page runs in the screen's own browser
+const weather=()=>{const c=coords||{latitude:C[ci][1],longitude:C[ci][2]};
+ fetch('https://api.open-meteo.com/v1/forecast?latitude='+c.latitude.toFixed(3)+'&longitude='+c.longitude.toFixed(3)+'&current=temperature_2m')
+ .then(r=>r.json()).then(j=>{const t=j&&j.current&&j.current.temperature_2m;if(typeof t==='number')$('temp').textContent=Math.round(t)+'°'}).catch(()=>{})};
+const near=(la,ln)=>{let b=0,bd=1e9;C.forEach((c,i)=>{const dd=(c[1]-la)**2+(c[2]-ln)**2;if(dd<bd){bd=dd;b=i}});return b};
+let map=null,me=null,follow=true;
+const cityName=(la,ln)=>fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+ln+'&localityLanguage=ar').then(r=>r.json()).then(j=>{const a=j.locality||'',b=j.city||j.principalSubdivision||'';const t=a&&b&&a!==b?a+'، '+b:(a||b);if(t)$('city').textContent=t}).catch(()=>{});
+const live=(la,ln,hd)=>{if(typeof L==='undefined')return;
+ if(!map){$('live').style.display='block';map=L.map('live',{zoomControl:false,attributionControl:true}).setView([la,ln],16);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(map);
+  me=L.marker([la,ln],{icon:L.divIcon({className:'',html:'<div class="me"><i></i></div>',iconSize:[44,44],iconAnchor:[22,22]})}).addTo(map);
+  map.on('dragstart',()=>{follow=false;setTimeout(()=>follow=true,15000)})}
+ me.setLatLng([la,ln]);const el=me.getElement&&me.getElement();if(el&&hd!=null&&!isNaN(hd)){const i=el.querySelector('i');if(i)i.style.transform='rotate('+hd+'deg)'}
+ if(follow)map.panTo([la,ln],{animate:true})};
+let lastCity=null;
+try{navigator.geolocation.watchPosition(p=>{geoOK=true;const k=p.coords;let v=k.speed;
+ if((v==null||isNaN(v))&&last){const dt=(p.timestamp-last.t)/1000,dx=Math.hypot((k.latitude-last.la)*111320,(k.longitude-last.ln)*111320*cos(k.latitude));v=dt>0?dx/dt:0}
+ last={t:p.timestamp,la:k.latitude,ln:k.longitude};
+ $('speed').textContent=Math.max(0,Math.round((v||0)*3.6));
+ const first=!coords;coords={latitude:k.latitude,longitude:k.longitude};
+ live(k.latitude,k.longitude,k.heading);
+ if(first){weather();tick()}
+ if(!lastCity||Math.hypot(k.latitude-lastCity[0],k.longitude-lastCity[1])>0.02){lastCity=[k.latitude,k.longitude];$('city').textContent=C[near(k.latitude,k.longitude)][0];cityName(k.latitude.toFixed(5),k.longitude.toFixed(5))}
+},()=>{},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}catch(e){}
+weather();setInterval(weather,15*60000);
+setTimeout(()=>{$('note').textContent=geoOK?'الموقع شغال: الخريطة والسرعة ومواعيد الصلاة على موقعك الدقيق.':'الخريطة الحية والسرعة والحرارة تحتاج الصفحة تنفتح من رابط https وتسمحين بالموقع. من ملف أو من داخل Claude ما تشتغل. مواعيد الصلاة محسوبة على تقويم أم القرى وقد تختلف دقيقة أو دقيقتين.'},4000);
+
+// wake lock, fullscreen, settings
+try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+$('fsBtn').addEventListener('click',()=>{try{const el=document.documentElement;(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen()).catch(()=>{})}catch(e){}});
+$('setBtn').addEventListener('click',()=>$('panel').classList.add('open'));
+$('closeBtn').addEventListener('click',()=>$('panel').classList.remove('open'));
+$('panel').addEventListener('click',e=>{if(e.target.id==='panel')$('panel').classList.remove('open')});
+}
+</script>
+</body>
+</html>
