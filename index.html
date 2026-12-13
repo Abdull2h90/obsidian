@@ -11,15 +11,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@200;300;400;500;600&family=Reem+Kufi:wght@400;500;600&family=El+Messiri:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@200;300;400;500&family=Tajawal:wght@200;300;400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--glow:#7A2333;--ink:#ECEAF0;--mute:#A9A5B4;--dim:#8E8A99;--line:rgba(255,255,255,.09)}
+:root{color-scheme:dark;--ff:'Reem Kufi';--glow:#7A2333;--ink:#ECEAF0;--mute:#A9A5B4;--dim:#8E8A99;--line:rgba(255,255,255,.09)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{color:var(--ink);font-family:'Readex Pro','Segoe UI',Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
-.num{font-family:'Readex Pro','Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+body{color:var(--ink);font-family:var(--ff),'Readex Pro','Segoe UI',Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+.num{font-family:var(--ff),'Readex Pro','Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
 a{color:inherit;text-decoration:none}
-button{font-family:inherit;color:inherit;cursor:pointer}
+button,input,select{font-family:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:2px}
 body.day{--mute:#DCD9E4;--dim:#C4C0CE;--line:rgba(255,255,255,.22)}
 body.day #clock{font-weight:300}
@@ -68,7 +68,7 @@ body.nowel #ui{animation:none}
 .mbtn{position:absolute;left:18px;z-index:5;width:52px;height:52px;border-radius:26px;display:grid;place-items:center;font-size:24px}
 .hist{font-size:14px;color:var(--mute);line-height:1.9}
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;margin-top:8px}.chk input{width:24px;height:24px}
-.fld{width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px 'Readex Pro',sans-serif;padding:0 16px}
+.fld{width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px var(--ff),'Readex Pro',sans-serif;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -215,7 +215,7 @@ body.nowel #ui{animation:none}
 #panel.open{display:flex}
 .sheet{width:600px;max-height:700px;overflow:auto;padding:24px 30px;border-radius:30px;background:#111117;border:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
 .sheet label{font-size:14px;color:var(--mute)}
-.sheet select{width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px 'Readex Pro',sans-serif;padding:0 16px}
+.sheet select{width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px var(--ff),'Readex Pro',sans-serif;padding:0 16px}
 .sw{display:flex;gap:8px;margin-top:8px}
 .sw button{width:44px;height:44px;border-radius:22px;border:2px solid transparent;flex:none}
 .sw button[aria-pressed=true]{border-color:#111117;box-shadow:0 0 0 3px #fff}
@@ -227,11 +227,12 @@ body.nowel #ui{animation:none}
 <div><label>الموقع (لمواعيد الصلاة والطقس)</label><div class="seg" id="locSeg"><button data-l="fixed">مدينة ثابتة</button><button data-l="auto">تلقائي من الـ GPS</button></div><select id="citySel" aria-label="المدينة"></select></div>
 <div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="night">ليلي</button></div></div>
 <div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label></div>
+<div><label>الخط</label><div class="seg" id="fSeg" style="flex-wrap:wrap"></div></div>
 <div><label>شكل الساعة</label><div class="seg" id="hSeg"><button data-h="12">12 ساعة</button><button data-h="24">24 ساعة</button></div></div>
 <div><label for="limIn">تنبيه السرعة (كم/س) — 0 يوقفه</label><input id="limIn" class="fld" type="number" inputmode="numeric" min="0" max="250" step="10"></div>
 <div><label>البيت</label><button id="setHome" class="bigbtn chip" style="width:100%;margin-top:8px">احفظ موقعي الحالي كبيت</button><div id="homeInfo" class="hist"></div></div>
 <div><label>آخر الرحلات</label><div id="histList" class="hist">ما فيه رحلات محفوظة بعد</div></div>
-<div><label for="fuelIn">متوسط صرف سيارتك (كم لكل لتر) — يبقى محفوظ</label><input id="fuelIn" type="number" inputmode="decimal" min="1" max="40" step="0.1" placeholder="مثال: 14.5" style="width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px 'Readex Pro',sans-serif;padding:0 16px"></div>
+<div><label for="fuelIn">متوسط صرف سيارتك (كم لكل لتر) — يبقى محفوظ</label><input id="fuelIn" type="number" inputmode="decimal" min="1" max="40" step="0.1" placeholder="مثال: 14.5" style="width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px var(--ff),'Readex Pro',sans-serif;padding:0 16px"></div>
 <div><label>لون النهار</label><div class="sw" id="sw_day"></div></div>
 <div><label>لون الليل</label><div class="sw" id="sw_night"></div></div>
 <div id="note" style="font-size:13px;color:var(--dim);font-weight:300;line-height:1.7"></div>
@@ -375,6 +376,12 @@ try{navigator.geolocation.watchPosition(p=>{geoOK=true;const k=p.coords;let v=k.
 },()=>{},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}catch(e){}
 weather();setInterval(weather,15*60000);
 setTimeout(()=>{$('note').textContent=geoOK?'الموقع شغال. الصلاة والساعة والعداد والرحلة تشتغل بدون نت؛ الحرارة تتحدث لما يتوفر نت وتبقى آخر قراءة محفوظة.':'الخريطة الحية والسرعة والحرارة تحتاج فتح الصفحة من رابط https والسماح بالموقع. مواعيد الصلاة محسوبة على تقويم أم القرى وقد تختلف دقيقة أو دقيقتين.'},4000);
+
+// font picker
+const F=[['Reem Kufi','ريم كوفي'],['El Messiri','المسيري'],['Readex Pro','ريدكس'],['IBM Plex Sans Arabic','بلكس'],['Tajawal','تجوال']];
+const setFont=()=>{let f=store.get('ob_font','Reem Kufi');if(!F.some(x=>x[0]===f))f='Reem Kufi';document.documentElement.style.setProperty('--ff',"'"+f+"'");
+ $('fSeg').innerHTML=F.map(([k,n])=>'<button data-f="'+k+'" aria-pressed="'+(k===f)+'" style="flex:1 1 30%;font-family:\''+k+'\',sans-serif;font-size:17px">'+n+' 12:45</button>').join('')};
+$('fSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_font',b.dataset.f);setFont()});setFont();
 
 // welcome, clock format, speed limit, home, zoom, prayer list, history
 const nm=store.get('ob_name','');$('nameIn').value=nm;$('welOn').checked=store.get('ob_wel','1')==='1';
