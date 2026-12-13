@@ -412,7 +412,7 @@ body.map-std #live .dk{filter:none}
 <div style="font-size:22px">الإعدادات</div>
 <div><label>الموقع (لمواعيد الصلاة والطقس)</label><div class="seg" id="locSeg"><button data-l="fixed">مدينة ثابتة</button><button data-l="auto">تلقائي من الـ GPS</button></div><select id="citySel" aria-label="المدينة"></select></div>
 <div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="light">فاتح</button><button data-m="night">ليلي</button></div><label class="chk"><input type="checkbox" id="autoLight"> في الوضع التلقائي: النهار يكون فاتح (أوضح تحت الشمس)</label></div>
-<div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label style="display:block;margin-top:12px">نغمة الترحيب</label><div class="seg" id="toneSeg"><button data-n="calm">سينمائية هادئة</button><button data-n="cine">سينمائية</button><button data-n="none">بدون نغمة</button></div><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
+<div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label style="display:block;margin-top:12px">نغمة الترحيب</label><div class="seg" id="toneSeg"><button data-n="soft">ناعمة</button><button data-n="calm">سينمائية هادئة</button><button data-n="none">بدون نغمة</button></div><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
 <div><label>ثيمات جاهزة</label><div class="seg" id="thSeg"><button data-t="royal">ملكي</button><button data-t="sport">رياضي</button><button data-t="classic">كلاسيكي</button></div></div>
 <div><label>وضع الانتظار</label><div class="seg" id="sbSeg"><button data-s="digital">ساعة رقمية</button><button data-s="classic">ساعة كلاسيكية</button></div><label class="chk"><input type="checkbox" id="sbAuto" checked> تطلع الساعة تلقائي إذا وقفت السيارة دقيقتين، وترجع الواجهة إذا تحركت</label><label class="chk"><input type="checkbox" id="arOn" checked> ملخص الرحلة لما توصل المنزل</label></div>
 <div><label>الأداء</label><label class="chk"><input type="checkbox" id="liteOn"> وضع خفيف للشاشات الضعيفة (يوقف الحركات والتوهج المتحرك)</label><div id="devInfo" class="hist"></div></div>
@@ -685,31 +685,24 @@ const chimeLong=(ac,out)=>{const t0=ac.currentTime+.05,T=10,master=ac.createGain
  const bell=(f,t,v)=>{[[1,1],[2,.22],[3.01,.06]].forEach(([m,g])=>{const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*m;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*g,t+.012);e.gain.exponentialRampToValueAtTime(.0001,t+1.6*(m>1?.5:1));o.connect(e);e.connect(master);o.start(t);o.stop(t+1.7)})};
  const N=[587.33,739.99,880,1318.51,880,739.99,587.33,880];for(let i=0,t=1;t<T-1.2;i++,t+=.6)bell(N[i%N.length],t0+t,.11);
  bell(1174.66,t0+T-1.4,.13);return T};
-// cinematic tone: low drone, a rising swell, then a warm arrival with a short bell motif and a lush hall reverb
-const chimeCine=(ac,out)=>{const t0=ac.currentTime+.05,T=10;
- const comp=ac.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=3;comp.connect(out);
- const dry=ac.createGain();dry.gain.value=.55;dry.connect(comp);
- const rev=ac.createConvolver(),len=ac.sampleRate*3.4,ir=ac.createBuffer(2,len,ac.sampleRate);
- for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
- rev.buffer=ir;const wet=ac.createGain();wet.gain.value=.5;rev.connect(wet);wet.connect(comp);
+// soft: pure sine pad, very slow bloom, dark filter, a few felt-piano notes, wide quiet hall
+const chimeSoft=(ac,out)=>{const t0=ac.currentTime+.05,T=10;
+ const master=ac.createGain();master.gain.value=.8;master.connect(out);
+ const comp=ac.createDynamicsCompressor();comp.threshold.value=-26;comp.ratio.value=2;comp.connect(master);
+ const dry=ac.createGain();dry.gain.value=.45;dry.connect(comp);
+ const rev=ac.createConvolver(),len=ac.sampleRate*5,ir=ac.createBuffer(2,len,ac.sampleRate);
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){lp+=.25*((Math.random()*2-1)-lp);d[i]=lp*Math.pow(1-i/len,3.2)*2}}
+ rev.buffer=ir;const wet=ac.createGain();wet.gain.value=.75;rev.connect(wet);wet.connect(comp);
  const bus=ac.createGain();bus.connect(dry);bus.connect(rev);
- const env=(g,a,b,v)=>{g.gain.setValueAtTime(0,t0+a);g.gain.linearRampToValueAtTime(v,t0+a+.9);g.gain.setValueAtTime(v,t0+b-.9);g.gain.linearRampToValueAtTime(0,t0+b)};
- // drone
- const dr=ac.createGain();env(dr,0,T,.22);dr.connect(bus);[73.42,110].forEach(f=>{const o=ac.createOscillator();o.type='sine';o.frequency.value=f;o.connect(dr);o.start(t0);o.stop(t0+T+.1)});
- // pad with chord changes and a filter that opens during the swell
- const chords=[[0,3.4,[146.83,220,277.18,369.99]],[3.2,5.8,[123.47,246.94,293.66,554.37]],[5.6,7.9,[98,246.94,293.66,440,739.99]],[7.7,T,[146.83,220,293.66,329.63,440]]];
- chords.forEach(([a,b,fs])=>{const f=ac.createBiquadFilter();f.type='lowpass';f.Q.value=.7;f.frequency.setValueAtTime(a<1?320:1500,t0+a);f.frequency.linearRampToValueAtTime(a<1?2400:1900,t0+Math.min(b,a+2.8));
-  const g=ac.createGain();env(g,a,b,.075);f.connect(g);g.connect(bus);
-  fs.forEach(fr=>[-6,6].forEach(dt=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.detune.value=dt;o.connect(f);o.start(t0+a);o.stop(t0+b+.1)}))});
- // air
- const nb=ac.createBuffer(1,ac.sampleRate*T,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
- const ns=ac.createBufferSource();ns.buffer=nb;const nf=ac.createBiquadFilter();nf.type='bandpass';nf.frequency.setValueAtTime(800,t0);nf.frequency.linearRampToValueAtTime(5000,t0+2.6);nf.Q.value=1.2;
- const ng=ac.createGain();ng.gain.setValueAtTime(0,t0);ng.gain.linearRampToValueAtTime(.05,t0+2.4);ng.gain.linearRampToValueAtTime(.012,t0+3.4);ng.gain.setValueAtTime(.012,t0+T-1);ng.gain.linearRampToValueAtTime(0,t0+T);ns.connect(nf);nf.connect(ng);ng.connect(bus);ns.start(t0);
- // bell motif
- const bell=(f,t,v,l=2.4)=>{[[1,1],[2.76,.18],[5.4,.06],[.5,.12]].forEach(([m,g])=>{const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*m;e.gain.setValueAtTime(0,t0+t);e.gain.linearRampToValueAtTime(v*g,t0+t+.01);e.gain.exponentialRampToValueAtTime(.0001,t0+t+l*(m>1?.45:1));o.connect(e);e.connect(bus);o.start(t0+t);o.stop(t0+t+l+.1)})};
- [[2.6,1174.66],[2.6,1479.98],[2.6,1760]].forEach(([t,f])=>bell(f,t,.07,3.2));
- [[3.3,880],[3.8,1174.66],[4.3,1318.51],[5.1,1479.98],[6.4,1479.98],[6.9,1318.51],[7.4,1174.66],[8.1,880]].forEach(([t,f])=>bell(f,t,.13));
- bell(587.33,8.1,.12,2);bell(1174.66,8.1,.08,2);
+ const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.18;lg.gain.value=4;lfo.connect(lg);lfo.start(t0);lfo.stop(t0+T+.2);
+ // pad
+ const pf=ac.createBiquadFilter();pf.type='lowpass';pf.Q.value=.3;pf.frequency.setValueAtTime(380,t0);pf.frequency.linearRampToValueAtTime(820,t0+5);pf.frequency.linearRampToValueAtTime(520,t0+T);
+ const pg=ac.createGain();pg.gain.setValueAtTime(0,t0);pg.gain.linearRampToValueAtTime(.1,t0+3.2);pg.gain.setValueAtTime(.1,t0+6.6);pg.gain.linearRampToValueAtTime(0,t0+T);pf.connect(pg);pg.connect(bus);
+ [[73.42,.7],[146.83,1],[220,.8],[277.18,.55],[329.63,.5],[369.99,.4]].forEach(([f,v],k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;o.detune.value=(k%2?3:-3);lg.connect(o.detune);g.gain.value=v;o.connect(g);g.connect(pf);o.start(t0);o.stop(t0+T+.1)});
+ // felt piano notes
+ const note=(f,t,v)=>{const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;lp.connect(bus);
+  [[1,1],[2,.22],[3,.05]].forEach(([m,g])=>{const o=ac.createOscillator(),e=ac.createGain();o.type='sine';o.frequency.value=f*m;e.gain.setValueAtTime(0,t0+t);e.gain.linearRampToValueAtTime(v*g,t0+t+.05);e.gain.exponentialRampToValueAtTime(.0001,t0+t+(m>1?1.4:3.4));o.connect(e);e.connect(lp);o.start(t0+t);o.stop(t0+t+3.6)})};
+ [[2.0,587.33,.09],[3.3,440,.08],[4.6,739.99,.07],[6.0,659.25,.07],[7.4,587.33,.075],[7.42,293.66,.05]].forEach(([t,f,v])=>note(f,t,v));
  return T};
 // calm cinematic: same idea, softer — sine and triangle pads, dark filter, slow sparse bells, bigger hall
 const chimeCalm=(ac,out)=>{const t0=ac.currentTime+.05,T=10;
@@ -729,11 +722,11 @@ const chimeCalm=(ac,out)=>{const t0=ac.currentTime+.05,T=10;
  [[2.4,880],[3.4,1108.73],[4.4,1318.51],[6,1108.73],[7.2,880]].forEach(([t,f])=>bell(f,t,.08));
  bell(587.33,8.2,.07,1.8);
  return T};
-const toneKind=()=>{const v=store.get('ob_tone','calm');return ['calm','cine','none'].includes(v)?v:'calm'};
+const toneKind=()=>{let v=store.get('ob_tone','calm');if(v==='cine')v='soft';return ['soft','calm','none'].includes(v)?v:'calm'};
 const longTone=()=>toneKind()!=='none';
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 let actx=null,curOut=null;const stopChime=()=>{if(!curOut||!actx)return;const o=curOut;curOut=null;try{o.gain.cancelScheduledValues(actx.currentTime);o.gain.setTargetAtTime(0,actx.currentTime,.06);setTimeout(()=>{try{o.disconnect()}catch(e){}},600)}catch(e){}};
-const playChime=()=>{if(toneKind()==='none')return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const go=()=>{stopChime();const out=actx.createGain();out.connect(actx.destination);curOut=out;({calm:chimeCalm,cine:chimeCine})[toneKind()](actx,out)};
+const playChime=()=>{if(toneKind()==='none')return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const go=()=>{stopChime();const out=actx.createGain();out.connect(actx.destination);curOut=out;({calm:chimeCalm,soft:chimeSoft})[toneKind()](actx,out)};
  if(actx.state==='suspended'){actx.resume().then(()=>{if(actx.state==='running')go()}).catch(()=>{})}else go()}catch(e){}};
 
 $('sndTest').addEventListener('click',playChime);
@@ -861,7 +854,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='38';
+const APPV='39';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
