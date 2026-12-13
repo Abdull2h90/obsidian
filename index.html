@@ -120,6 +120,12 @@ body.day #standby{background:#0b0b0e}body.day #sbClock{font-weight:300}body.day 
 #arrive .gr{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin-top:18px}
 #arrive b{display:block;font-size:40px;font-weight:200;color:#F6F4FA;direction:ltr}#arrive small{font-size:13px;color:var(--dim)}
 body.day #arrive b{font-weight:400}
+/* light mode: the day look turned into a bright screen for strong sun */
+body.light #stage{background:#EFEDE8}
+body.light .amb,body.light .strip{display:none}
+body.light #ui{filter:invert(1) hue-rotate(180deg)}
+body.light #live .dk{filter:invert(1) hue-rotate(180deg) contrast(1.15)}
+body.light .glass,body.light .dock{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -307,7 +313,7 @@ body.day #arrive b{font-weight:400}
 <div class="sheet">
 <div style="font-size:22px">الإعدادات</div>
 <div><label>الموقع (لمواعيد الصلاة والطقس)</label><div class="seg" id="locSeg"><button data-l="fixed">مدينة ثابتة</button><button data-l="auto">تلقائي من الـ GPS</button></div><select id="citySel" aria-label="المدينة"></select></div>
-<div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="night">ليلي</button></div></div>
+<div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="light">فاتح</button><button data-m="night">ليلي</button></div><label class="chk"><input type="checkbox" id="autoLight"> في الوضع التلقائي: النهار يكون فاتح (أوضح تحت الشمس)</label></div>
 <div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label style="display:block;margin-top:12px">نغمة الترحيب</label><div class="seg" id="toneSeg"><button data-n="calm">سينمائية هادئة</button><button data-n="cine">سينمائية</button><button data-n="none">بدون نغمة</button></div><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
 <div><label>ثيمات جاهزة</label><div class="seg" id="thSeg"><button data-t="royal">ملكي</button><button data-t="sport">رياضي</button><button data-t="classic">كلاسيكي</button></div></div>
 <div><label>وضع الانتظار</label><div class="seg" id="sbSeg"><button data-s="digital">ساعة رقمية</button><button data-s="classic">ساعة كلاسيكية</button></div><label class="chk"><input type="checkbox" id="sbAuto" checked> تطلع الساعة تلقائي إذا وقفت السيارة دقيقتين، وترجع الواجهة إذا تحركت</label><label class="chk"><input type="checkbox" id="arOn" checked> ملخص الرحلة لما توصل المنزل</label></div>
@@ -395,10 +401,11 @@ const prayer=d=>{const c=place();let list=times(d,c[1],c[2]);const now=d.getHour
 
 // day / night: day mode is brighter and bolder for sunlight
 let mode=store.get('ob_mode','auto');
-const applyMode=()=>{let day=mode==='day';if(mode==='auto'){const d=new Date(),c=place(),t=times(d,c[1],c[2]),now=d.getHours()+d.getMinutes()/60;day=now>t[0][1]+1.2&&now<t[3][1]}
- document.body.classList.toggle('day',day);loadGlow();setGlow();document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))};
+const applyMode=()=>{let day=mode==='day'||mode==='light';if(mode==='auto'){const d=new Date(),c=place(),t=times(d,c[1],c[2]),now=d.getHours()+d.getMinutes()/60;day=now>t[0][1]+1.2&&now<t[3][1]}
+ const light=mode==='light'||(mode==='auto'&&day&&store.get('ob_autolight','0')==='1');document.body.classList.toggle('day',day);document.body.classList.toggle('light',light);loadGlow();setGlow();document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))};
 $('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;store.set('ob_mode',mode);applyMode()});
 applyMode();setInterval(applyMode,60000);
+$('autoLight').checked=store.get('ob_autolight','0')==='1';$('autoLight').addEventListener('change',e=>{store.set('ob_autolight',e.target.checked?'1':'0');applyMode()});
 const showCity=()=>{if(locMode==='fixed'||!coords)$('city').textContent=C[ci][0];$('citySel').value=ci;$('citySel').style.display=locMode==='fixed'?'block':'none';document.querySelectorAll('#locSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===locMode))};
 $('locSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;locMode=b.dataset.l;store.set('ob_loc',locMode);lastCity=null;showCity();tick();weather();if(locMode==='auto'&&coords)updCity(coords.latitude,coords.longitude)});
 $('citySel').addEventListener('change',e=>{ci=+e.target.value;store.set('ob_city2',ci);showCity();tick();weather()});
