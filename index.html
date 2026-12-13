@@ -215,12 +215,48 @@ body.map-std #live .dk{filter:none}
 #live .leaflet-control-attribution{background:rgba(0,0,0,.5);color:#777;font-size:9px}#live .leaflet-control-attribution a{color:#999}
 .me{width:44px;height:44px;display:grid;place-items:center}
 .me i{display:block;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:30px solid #fff;filter:drop-shadow(0 0 10px var(--glow))}
+/* now playing */
+#musNow{display:flex;flex-direction:column;gap:12px;flex:1;justify-content:space-between}
+#musNow[hidden]{display:none}
+.mnTop{display:flex;align-items:center;gap:16px;cursor:pointer;min-width:0}
+.mnArt{width:84px;height:84px;flex:none;border-radius:18px;background:#1a1a20 center/cover no-repeat;border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.mnTx{min-width:0;flex:1;text-align:right;display:flex;flex-direction:column;gap:4px}
+.mnTx b{font-weight:400;font-size:19px;color:#F6F4FA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnTx span{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mnBar{height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;direction:ltr}
+.mnBar i{display:block;height:100%;width:0;background:#F2EFF8;border-radius:2px}
+.mnCtl{display:flex;align-items:center;justify-content:space-between;direction:ltr}
+.mnCtl button,.mpCtl button{background:none;border:0;color:#E8E5EE;width:56px;height:56px;border-radius:28px;display:grid;place-items:center;position:relative}
+.mnCtl button:active,.mpCtl button:active{background:rgba(255,255,255,.1)}
+.mnPP{background:#F2EFF8!important;color:#0A0A0D!important}
+.mnPP .pa{display:none}.mnPP.on .pa{display:block}.mnPP.on .pl{display:none}
+.mnPP .pl{fill:currentColor}
+#mp{position:absolute;inset:0;z-index:56;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center}
+#mp.open{display:flex}
+#mp .box{position:relative;width:1120px;height:520px;padding:44px;border-radius:32px;display:flex;gap:48px;align-items:center;background:radial-gradient(70% 90% at 20% 0%,var(--glowS),transparent 70%),#0e0e13;border:1px solid var(--line)}
+.mpArt{width:400px;height:400px;flex:none;border-radius:26px;background:#1a1a20 center/cover no-repeat;border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.mpR{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.mpApp{font-size:14px;color:var(--dim);letter-spacing:.04em}
+.mpR>b{font-weight:400;font-size:38px;color:#F6F4FA;line-height:1.3;max-height:2.6em;overflow:hidden}
+.mpR>span{font-size:20px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpBar{position:relative;height:36px;margin-top:22px;direction:ltr;cursor:pointer}
+.mpBar::before{content:"";position:absolute;left:0;right:0;top:16px;height:4px;border-radius:2px;background:rgba(255,255,255,.14)}
+.mpBar i{position:absolute;left:0;top:16px;height:4px;width:0;border-radius:2px;background:#F2EFF8}
+.mpBar em{position:absolute;top:9px;left:0;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;box-shadow:0 0 12px var(--glow)}
+.mpTm{display:flex;justify-content:space-between;direction:ltr;font-size:14px;color:var(--dim)}
+.mpCtl{display:flex;align-items:center;justify-content:space-between;direction:ltr;margin-top:18px}
+.mpCtl button{width:72px;height:72px;border-radius:36px}
+.mpCtl .big{width:96px;height:96px;border-radius:48px}
+.mpCtl .sk small{position:absolute;bottom:6px;font-size:11px;color:var(--dim)}
+#mpX{position:absolute;top:20px;left:20px;width:52px;height:52px;border-radius:26px;color:var(--mute);font-size:20px}
+.musAcc{margin-top:4px;background:none;border:1px solid var(--line);color:#E9D9B0;border-radius:16px;height:32px;padding:0 14px;font-size:13px}
 .bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:52px;border-radius:26px;font-size:16px}
 </style>
 <div class="mid">
 <div class="rcol">
-<div class="card glass">
+<div class="card glass" id="musCard">
 <div class="hd"><span>الموسيقى</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E8A99" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0v5M4 12v5M3 15h3v5H3zM18 15h3v5h-3z"></path></svg></div>
+<div id="musIdle" style="display:contents">
 <div style="display:flex;align-items:center;gap:16px">
 <div style="width:84px;height:84px;flex:none;border-radius:20px;background:radial-gradient(circle at 30% 25%,var(--glowS),transparent 65%),linear-gradient(145deg,#24232C,#0E0E13);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center">
 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#8A8695" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg></div>
@@ -229,6 +265,12 @@ body.map-std #live .dk{filter:none}
 <div style="display:flex;gap:10px">
 <a class="bigbtn" href="https://soundcloud.com" target="_blank" rel="noopener" style="flex:1;background:#F2EFF8;color:#0A0A0D;font-weight:500">SoundCloud</a>
 <a class="bigbtn chip" href="https://open.spotify.com" target="_blank" rel="noopener" style="flex:1">Spotify</a>
+</div>
+</div>
+<div id="musNow" hidden>
+<div class="mnTop" id="mnOpen"><div class="mnArt" id="mnArt"></div><div class="mnTx"><b id="mnT" dir="auto"></b><span id="mnA" dir="auto"></span></div></div>
+<div class="mnBar"><i id="mnBar"></i></div>
+<div class="mnCtl"><button id="mnPrev" aria-label="السابق"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 20L9 12l10-8zM5 19V5"></path></svg></button><button id="mnPlay" class="mnPP" aria-label="تشغيل أو إيقاف"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="pl" d="M7 4l13 8-13 8z"></path><path class="pa" d="M8 5v14M16 5v14"></path></svg></button><button id="mnNext" aria-label="التالي"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l10 8-10 8zM19 5v14"></path></svg></button><button id="mnBig" aria-label="المشغل الكبير"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"></path></svg></button></div>
 </div>
 </div>
 <div class="card glass">
@@ -340,6 +382,25 @@ body.map-std #live .dk{filter:none}
 <div style="font-size:12px;color:var(--dim);margin-top:16px">اضغط في أي مكان للإغلاق</div></div></div>
 <div id="dimmer"></div>
 <div id="adhan" role="alertdialog" aria-label="تنبيه الأذان"><div class="box"><div style="font-size:16px;color:var(--mute)">حان الآن وقت</div><div id="adName" style="font-size:46px;margin:6px 0">صلاة العصر</div><div style="font-size:24px;color:#E9D9B0">اللهُ أكبر، اللهُ أكبر</div><div class="eq" id="adEq" style="display:none"><i></i><i></i><i></i><i></i><i></i></div><div style="font-size:13px;color:var(--dim);margin-top:12px">المس للإغلاق</div></div></div>
+<div id="mp" role="dialog" aria-label="المشغل"><div class="box">
+<div class="mpArt" id="mpArt"></div>
+<div class="mpR">
+<div class="mpApp" id="mpApp"></div>
+<b id="mpT" dir="auto"></b><span id="mpA" dir="auto"></span>
+<div class="mpBar" id="mpBar"><i id="mpFill"></i><em id="mpKnob"></em></div>
+<div class="mpTm"><span id="mpPos" class="num">0:00</span><span id="mpDur" class="num">0:00</span></div>
+<div class="mpCtl">
+<button data-c="restart" aria-label="من البداية"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg></button>
+<button data-c="back" aria-label="رجوع 15 ثانية" class="sk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19l-7-7 7-7M20 19l-7-7 7-7"></path></svg><small>15</small></button>
+<button data-c="prev" aria-label="السابق"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 20L9 12l10-8zM5 19V5"></path></svg></button>
+<button data-c="toggle" id="mpPlay" class="mnPP big" aria-label="تشغيل أو إيقاف"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="pl" d="M7 4l13 8-13 8z"></path><path class="pa" d="M8 5v14M16 5v14"></path></svg></button>
+<button data-c="next" aria-label="التالي"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l10 8-10 8zM19 5v14"></path></svg></button>
+<button data-c="fwd" aria-label="تقديم 15 ثانية" class="sk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5l7 7-7 7M4 5l7 7-7 7"></path></svg><small>15</small></button>
+<button id="mpGo" aria-label="فتح التطبيق"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></button>
+</div>
+</div>
+<button id="mpX" class="chip" aria-label="إغلاق">✕</button>
+</div></div>
 <div id="dua" role="dialog" aria-label="دعاء السفر"><div class="box">
 <div style="font-size:15px;color:var(--mute)">دعاء السفر</div>
 <p>اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ</p>
@@ -564,6 +625,42 @@ $('clockBox').addEventListener('click',()=>{const a=$('clockBox').classList.togg
 // textures
 const setTex=()=>{const t=store.get('ob_tex','none');['carbon','metal','leather'].forEach(x=>document.body.classList.toggle('tex-'+x,t===x));document.querySelectorAll('#tSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))};
 $('tSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_tex',b.dataset.t);setTex()});setTex();
+
+// music control (works inside the car app)
+(()=>{const M=window.ObsMedia;if(!M)return;
+let st={},artId='',lastAt=0,mpT=0,dragging=false;
+const fmt=ms=>{ms=Math.max(0,ms|0);const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const sub=$('musIdle').querySelector('div[style*="font-size:13px"]');
+const poll=()=>{let j;try{j=JSON.parse(M.state()||'{}')}catch(e){j={}}st=j;lastAt=Date.now();
+ const has=!!(j.title||j.pkg);$('musNow').hidden=!has;$('musIdle').style.display=has?'none':'contents';
+ if(!has&&sub){if(j.access===false){if(!$('musAcc')){sub.insertAdjacentHTML('afterend','<button id="musAcc" class="musAcc">فعّل التحكم بالموسيقى</button>');$('musAcc').onclick=()=>M.openAccess()}}else if($('musAcc'))$('musAcc').remove()}
+ if(!has){if($('mp').classList.contains('open'))$('mp').classList.remove('open');return}
+ $('mnT').textContent=$('mpT').textContent=j.title||j.app||'';$('mnA').textContent=$('mpA').textContent=j.artist||'';$('mpApp').textContent=j.app||'';
+ $('mnPlay').classList.toggle('on',!!j.playing);$('mpPlay').classList.toggle('on',!!j.playing);
+ if(j.art!==artId){artId=j.art;const u=j.art?M.art():'';const bg=u?'url("'+u+'")':'';$('mnArt').style.backgroundImage=$('mpArt').style.backgroundImage=bg}
+ draw()};
+const pos=()=>Math.min(st.dur||0,(st.pos||0)+(st.playing?Date.now()-lastAt:0));
+const draw=()=>{if(!st.dur)return;const f=Math.max(0,Math.min(1,pos()/st.dur))*100;$('mnBar').style.width=f+'%';if(!dragging){$('mpFill').style.width=f+'%';$('mpKnob').style.left=f+'%';$('mpPos').textContent=fmt(pos())}$('mpDur').textContent=fmt(st.dur)};
+const act=c=>{try{M.cmd(c)}catch(e){}setTimeout(poll,350);setTimeout(poll,1200);bump()};
+$('mnPrev').onclick=()=>act('prev');$('mnNext').onclick=()=>act('next');$('mnPlay').onclick=()=>act('toggle');
+const openMP=()=>{$('mp').classList.add('open');poll();bump()};
+$('mnBig').onclick=openMP;$('mnOpen').onclick=openMP;
+document.querySelectorAll('#mp [data-c]').forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.c)});
+$('mpGo').onclick=e=>{e.stopPropagation();try{M.openApp()}catch(x){}};
+$('mpX').onclick=e=>{e.stopPropagation();$('mp').classList.remove('open')};
+$('mp').addEventListener('click',e=>{if(e.target.id==='mp')$('mp').classList.remove('open')});
+// auto-close after 20 s untouched so the map comes back
+const bump=()=>{clearTimeout(mpT);mpT=setTimeout(()=>$('mp').classList.remove('open'),20000)};
+$('mp').addEventListener('pointerdown',bump);
+// seek bar
+const bar=$('mpBar');const at=e=>{const r=bar.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
+bar.addEventListener('pointerdown',e=>{if(!st.dur)return;dragging=true;bar.setPointerCapture(e.pointerId);const f=at(e)*100;$('mpFill').style.width=f+'%';$('mpKnob').style.left=f+'%';$('mpPos').textContent=fmt(at(e)*st.dur)});
+bar.addEventListener('pointermove',e=>{if(!dragging)return;const f=at(e)*100;$('mpFill').style.width=f+'%';$('mpKnob').style.left=f+'%';$('mpPos').textContent=fmt(at(e)*st.dur)});
+bar.addEventListener('pointerup',e=>{if(!dragging)return;dragging=false;const ms=at(e)*st.dur;try{M.seek(ms)}catch(x){}st.pos=ms;lastAt=Date.now();setTimeout(poll,500)});
+poll();
+setInterval(()=>{if(document.hidden)return;if(Date.now()-lastAt>=(st.playing||$('mp').classList.contains('open')?1000:3000))poll();else draw()},500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+})();
 // travel dua
 $('duaBtn').addEventListener('click',()=>$('dua').classList.add('open'));$('dua').addEventListener('click',()=>$('dua').classList.remove('open'));
 
@@ -730,7 +827,7 @@ const showArrive=()=>{$('arTitle').textContent='وصلت '+(store.get('ob_hname'
 const motion=kmh=>{const now=Date.now();if(kmh>5){stillSince=null;arrived=false;sbDismissed=false;if(sbOn&&!sbManual)showSB(false);return}
  if(stillSince==null)stillSince=now;const st=now-stillSince;
  if(!arrived&&st>60e3&&trip.d>1000&&$('arOn').checked&&!sbOn&&atHome()){arrived=true;showArrive()}
- if(st>120e3&&!sbDismissed&&$('sbAuto').checked&&!sbOn&&!$('adhan').classList.contains('on')&&!$('dua').classList.contains('open')&&!$('panel').classList.contains('open')){$('arrive').classList.remove('on');showSB(true)}};
+ if(st>120e3&&!sbDismissed&&$('sbAuto').checked&&!sbOn&&!$('adhan').classList.contains('on')&&!$('dua').classList.contains('open')&&!$('mp').classList.contains('open')&&!$('panel').classList.contains('open')){$('arrive').classList.remove('on');showSB(true)}};
 // welcome, clock format, speed limit, home, zoom, prayer list, history
 const nm=store.get('ob_name','');$('nameIn').value=nm;$('welOn').checked=store.get('ob_wel','1')==='1';
 {const d=new Date(),h=d.getHours(),wd=d.getDay();
@@ -764,7 +861,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='37';
+const APPV='38';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
