@@ -15,7 +15,7 @@
 <style>
 :root{color-scheme:dark;--glow:#7A2333;--ink:#ECEAF0;--mute:#A9A5B4;--dim:#8E8A99;--line:rgba(255,255,255,.09)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#000;overflow:hidden}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{color:var(--ink);font-family:'Noto Kufi Arabic',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 .num{font-family:'Inter',system-ui,sans-serif}
 a{color:inherit;text-decoration:none}
@@ -67,7 +67,7 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 
 <style>
 .mid{flex:1 1 auto;min-height:0;display:flex;gap:14px}
-.map{flex:1 1 0;position:relative;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#0B0C10}
+.map{flex:1 1 0;position:relative;isolation:isolate;z-index:0;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#0B0C10}
 .rcol{flex:0 0 400px;display:flex;flex-direction:column;gap:14px}
 .card{flex:1 1 0;min-height:0;padding:18px 24px;display:flex;flex-direction:column;justify-content:space-between}
 .hd{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dim)}
@@ -87,7 +87,7 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 <div style="display:flex;align-items:center;gap:16px">
 <div style="width:84px;height:84px;flex:none;border-radius:20px;background:radial-gradient(circle at 30% 25%,var(--glowS),transparent 65%),linear-gradient(145deg,#24232C,#0E0E13);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center">
 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#8A8695" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg></div>
-<div><div style="font-size:20px;color:#F6F4FA">شغّلي موسيقاك</div><div style="font-size:13px;color:var(--dim);font-weight:300">وتحكمي من أزرار الدركسون</div></div>
+<div><div style="font-size:20px;color:#F6F4FA">استمع إلى موسيقاك</div><div style="font-size:13px;color:var(--dim);font-weight:300">وتحكّم بها من أزرار الدركسون</div></div>
 </div>
 <div style="display:flex;gap:10px">
 <a class="bigbtn" href="https://play.anghami.com" target="_blank" rel="noopener" style="flex:1;background:#F2EFF8;color:#0A0A0D;font-weight:500">أنغامي</a>
@@ -119,7 +119,7 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 <div id="live" style="position:absolute;inset:0;display:none;background:#0B0C10"></div>
 <a href="https://www.google.com/maps" target="_blank" rel="noopener" class="chip" style="position:absolute;top:18px;right:18px;display:flex;align-items:center;gap:14px;padding:14px 20px;border-radius:18px">
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>
-<span><span style="display:block;font-size:19px;font-weight:500">خرائط Google</span><span style="display:block;font-size:13px;color:var(--mute);font-weight:300">اضغطي لفتح الخرائط</span></span>
+<span><span style="display:block;font-size:19px;font-weight:500">خرائط Google</span><span style="display:block;font-size:13px;color:var(--mute);font-weight:300">اضغط لفتح الخرائط</span></span>
 </a>
 <div class="chip" style="position:absolute;bottom:18px;left:18px;display:flex;align-items:baseline;gap:8px;padding:10px 22px;border-radius:22px;direction:ltr">
 <span id="speed" class="num" style="font-weight:200;font-size:54px;line-height:1;color:#F6F4FA">--</span>
@@ -161,7 +161,7 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 </div>
 
 <style>
-#panel{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}
+#panel{position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}
 #panel.open{display:flex}
 .sheet{width:560px;padding:30px 34px;border-radius:30px;background:#111117;border:1px solid var(--line);display:flex;flex-direction:column;gap:22px}
 .sheet label{font-size:14px;color:var(--mute)}
@@ -174,7 +174,7 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 <div class="sheet">
 <div style="font-size:22px">الإعدادات</div>
 <div><label for="citySel">المدينة (لمواعيد الصلاة والطقس)</label><select id="citySel"></select></div>
-<div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري (أوضح في الشمس)</button><button data-m="night">ليلي</button></div></div>
+<div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="night">ليلي</button></div></div>
 <div><label>لون الإضاءة</label><div class="sw" id="sw"></div></div>
 <div id="note" style="font-size:13px;color:var(--dim);font-weight:300;line-height:1.7"></div>
 <button id="closeBtn" class="bigbtn" style="background:#F2EFF8;color:#0A0A0D;border:0;font-weight:500">تم</button>
@@ -187,7 +187,7 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 <script>
 {
 const $=id=>document.getElementById(id);
-let last=null,geoOK=false,coords=null;
+let last=null,geoOK=false,coords=null,lastKmh=0;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 // scale stage to any screen
@@ -282,16 +282,16 @@ const live=(la,ln,hd)=>{if(typeof L==='undefined')return;
  if(follow)map.panTo([la,ln],{animate:true})};
 let lastCity=null;
 try{navigator.geolocation.watchPosition(p=>{geoOK=true;const k=p.coords;let v=k.speed;
- if((v==null||isNaN(v))&&last){const dt=(p.timestamp-last.t)/1000,dx=Math.hypot((k.latitude-last.la)*111320,(k.longitude-last.ln)*111320*cos(k.latitude));v=dt>0?dx/dt:0}
+ if((v==null||isNaN(v))&&last){const dt=(p.timestamp-last.t)/1000,dx=Math.hypot((k.latitude-last.la)*111320,(k.longitude-last.ln)*111320*cos(k.latitude));v=dt>=1?dx/dt:lastKmh/3.6}
  last={t:p.timestamp,la:k.latitude,ln:k.longitude};
- const kmh=Math.max(0,Math.round((v||0)*3.6));$('speed').textContent=kmh;tripPoint(k,kmh);
+ let kmh=Math.max(0,Math.round((v||0)*3.6));if(kmh>250||(k.accuracy&&k.accuracy>50))kmh=lastKmh;$('speed').textContent=kmh;tripPoint(k,Math.min(kmh,lastKmh+25));lastKmh=kmh;
  const first=!coords;coords={latitude:k.latitude,longitude:k.longitude};
  live(k.latitude,k.longitude,k.heading);
  if(first){weather();tick()}
  if(!lastCity||Math.hypot(k.latitude-lastCity[0],k.longitude-lastCity[1])>0.02){lastCity=[k.latitude,k.longitude];$('city').textContent=C[near(k.latitude,k.longitude)][0];cityName(k.latitude.toFixed(5),k.longitude.toFixed(5))}
 },()=>{},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}catch(e){}
 weather();setInterval(weather,15*60000);
-setTimeout(()=>{$('note').textContent=geoOK?'الموقع شغال: الخريطة والسرعة ومواعيد الصلاة على موقعك الدقيق.':'الخريطة الحية والسرعة والحرارة تحتاج الصفحة تنفتح من رابط https وتسمحين بالموقع. من ملف أو من داخل Claude ما تشتغل. مواعيد الصلاة محسوبة على تقويم أم القرى وقد تختلف دقيقة أو دقيقتين.'},4000);
+setTimeout(()=>{$('note').textContent=geoOK?'الموقع شغال: الخريطة والسرعة ومواعيد الصلاة على موقعك الدقيق.':'الخريطة الحية والسرعة والحرارة تحتاج فتح الصفحة من رابط https والسماح بالموقع. مواعيد الصلاة محسوبة على تقويم أم القرى وقد تختلف دقيقة أو دقيقتين.'},4000);
 
 // wake lock, fullscreen, settings
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
