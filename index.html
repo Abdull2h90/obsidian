@@ -133,6 +133,25 @@ body.lite #arcFill,body.lite #sbSec,body.lite #sunDot,body.lite .me i{filter:non
 body.lite .roll{animation:none}
 body.lite #welcome b{filter:none}
 body.lite #prayBox.soon{animation:none;box-shadow:0 0 0 2px var(--glow)}
+/* maintenance */
+#mtChip{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:5;display:none;align-items:center;gap:10px;height:52px;padding:0 18px;border-radius:26px;font-size:15px;border-color:#E9B26A!important;color:#F3D9A8}
+#mtChip.on{display:flex}
+.mt{margin-top:8px}.mt .row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.mt .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.mt .bar i{display:block;height:100%;border-radius:4px;background:var(--glow)}
+.mt .bar i.warn{background:#E9B26A}
+.mt .act{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.mt .act button{height:40px;padding:0 14px;border-radius:20px;font-size:13px}
+/* adhan alert */
+#adhan{position:absolute;inset:0;z-index:59;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);cursor:pointer}
+#adhan.on{display:flex;animation:fIn .6s both}
+#adhan .box{width:640px;padding:30px 36px;border-radius:30px;text-align:center;background:radial-gradient(60% 90% at 50% 0%,rgba(184,135,58,.35),transparent 70%),#0e0e13;border:1px solid var(--line)}
+#adhan .eq{display:flex;justify-content:center;gap:5px;height:30px;align-items:flex-end;margin-top:16px}
+#adhan .eq i{width:5px;border-radius:3px;background:#B8873A;animation:eq 1s ease-in-out infinite}
+#adhan .eq i:nth-child(2){animation-delay:.2s}#adhan .eq i:nth-child(3){animation-delay:.4s}#adhan .eq i:nth-child(4){animation-delay:.1s}#adhan .eq i:nth-child(5){animation-delay:.3s}
+@keyframes eq{0%,100%{height:8px}50%{height:30px}}
+/* night dimming */
+#dimmer{position:absolute;inset:0;z-index:45;background:#000;opacity:0;pointer-events:none;transition:opacity 2s}
+body.dimmed #dimmer{opacity:.4}
+.ta{width:100%;height:80px;margin-top:8px;border-radius:14px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:13px monospace;padding:10px;direction:ltr;resize:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -234,6 +253,7 @@ body.lite #prayBox.soon{animation:none;box-shadow:0 0 0 2px var(--glow)}
 </a>
 <a id="homeNav" href="#" target="_blank" rel="noopener" class="chip" style="position:absolute;top:18px;left:18px;z-index:5;display:flex;align-items:center;gap:10px;height:52px;padding:0 18px;border-radius:26px;font-size:16px">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg><span id="homeLbl">المنزل</span></a>
+<button id="mtChip" class="chip" aria-label="تنبيه صيانة"></button>
 <button class="mbtn chip" id="zIn" aria-label="تكبير الخريطة" style="top:84px">+</button>
 <button class="mbtn chip" id="zOut" aria-label="تصغير الخريطة" style="top:144px">−</button>
 <div class="chip" id="spdChip" style="position:absolute;bottom:18px;left:18px;z-index:5;display:flex;align-items:baseline;gap:8px;padding:10px 22px;border-radius:22px;direction:ltr">
@@ -311,6 +331,8 @@ body.lite #prayBox.soon{animation:none;box-shadow:0 0 0 2px var(--glow)}
 <div id="arrive" role="dialog" aria-label="ملخص الرحلة"><div class="box"><div style="font-size:32px" id="arTitle">وصلت بالسلامة</div><div id="arSub" style="font-size:14px;color:var(--mute);margin-top:4px"></div>
 <div class="gr"><div><b id="arD">0</b><small>كم · المسافة</small></div><div><b id="arT">0:00</b><small>المدة</small></div><div><b id="arA">0</b><small>كم/س · المتوسط</small></div><div><b id="arF">—</b><small>لتر تقريبًا</small></div></div>
 <div style="font-size:12px;color:var(--dim);margin-top:16px">اضغط في أي مكان للإغلاق</div></div></div>
+<div id="dimmer"></div>
+<div id="adhan" role="alertdialog" aria-label="تنبيه الأذان"><div class="box"><div style="font-size:16px;color:var(--mute)">حان الآن وقت</div><div id="adName" style="font-size:46px;margin:6px 0">صلاة العصر</div><div style="font-size:24px;color:#E9D9B0">اللهُ أكبر، اللهُ أكبر</div><div class="eq"><i></i><i></i><i></i><i></i><i></i></div><div style="font-size:13px;color:var(--dim);margin-top:12px">المس للإيقاف</div></div></div>
 <div id="dua" role="dialog" aria-label="دعاء السفر"><div class="box">
 <div style="font-size:15px;color:var(--mute)">دعاء السفر</div>
 <p>اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ</p>
@@ -325,6 +347,14 @@ body.lite #prayBox.soon{animation:none;box-shadow:0 0 0 2px var(--glow)}
 <div><label>ثيمات جاهزة</label><div class="seg" id="thSeg"><button data-t="royal">ملكي</button><button data-t="sport">رياضي</button><button data-t="classic">كلاسيكي</button></div></div>
 <div><label>وضع الانتظار</label><div class="seg" id="sbSeg"><button data-s="digital">ساعة رقمية</button><button data-s="classic">ساعة كلاسيكية</button></div><label class="chk"><input type="checkbox" id="sbAuto" checked> تطلع الساعة تلقائي إذا وقفت السيارة دقيقتين، وترجع الواجهة إذا تحركت</label><label class="chk"><input type="checkbox" id="arOn" checked> ملخص الرحلة لما توصل المنزل</label></div>
 <div><label>الأداء</label><label class="chk"><input type="checkbox" id="liteOn"> وضع خفيف للشاشات الضعيفة (يوقف الحركات والتوهج المتحرك)</label><div id="devInfo" class="hist"></div></div>
+<div><label>الصيانة</label>
+<label for="odoIn" style="display:block;margin-top:6px;font-size:13px">عداد السيارة الحالي (كم) — تكتبه مرة وحدة والباقي يُحسب من الـ GPS</label><input id="odoIn" class="fld" type="number" inputmode="numeric" placeholder="مثال: 87000">
+<div id="mtList"></div>
+<label for="oilInt" style="display:block;margin-top:10px;font-size:13px">تغيير الزيت كل</label><select id="oilInt" class="fld"><option value="5000">5,000 كم</option><option value="7500">7,500 كم</option><option value="10000">10,000 كم</option></select></div>
+<div><label>تنبيه الأذان</label><label class="chk"><input type="checkbox" id="adOn" checked> تنبيه وقت دخول الصلاة</label>
+<input id="adFile" type="file" accept="audio/*" style="display:none"><div class="act" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="adPick" class="chip" style="height:44px;padding:0 16px;border-radius:22px">اختر مقطع الأذان</button><button id="adTest" class="chip" style="height:44px;padding:0 16px;border-radius:22px">جرّب التنبيه</button></div><div id="adInfo" class="hist">ما فيه مقطع محفوظ، بيطلع جرس هادي</div></div>
+<div><label>السطوع</label><label class="chk"><input type="checkbox" id="dimOn" checked> تخفيف السطوع من 11 الليل لين الفجر</label></div>
+<div><label>نسخة احتياطية</label><button id="bkMake" class="chip" style="height:44px;padding:0 16px;border-radius:22px;margin-top:8px">أنشئ كود النسخة</button><textarea id="bkCode" class="ta" placeholder="الكود يطلع هنا، أو الصق كود قديم واضغط استرجاع"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button id="bkCopy" class="chip" style="height:44px;padding:0 16px;border-radius:22px">نسخ الكود</button><button id="bkLoad" class="chip" style="height:44px;padding:0 16px;border-radius:22px">استرجاع من الكود</button></div><div id="bkInfo" class="hist"></div></div>
 <div><label>الخط</label><div class="seg" id="fSeg" style="flex-wrap:wrap"></div></div>
 <div><label>خامة البطاقات</label><div class="seg" id="tSeg"><button data-t="none">بدون</button><button data-t="carbon">كربون</button><button data-t="metal">معدن</button><button data-t="leather">جلد</button></div></div>
 <div><label>شكل الساعة</label><div class="seg" id="hSeg"><button data-h="12">12 ساعة</button><button data-h="24">24 ساعة</button></div></div>
@@ -447,7 +477,7 @@ const tripPoint=(k,kmh)=>{
   if(!(moved>500&&resume.gap<LONG))trip=newTrip();   // same place after a pause = car was switched off
   resume=null;prevPt=null}
  if(k.accuracy&&k.accuracy>40){trip.last=Date.now();return}
- if(prevPt){const dx=Math.hypot((k.latitude-prevPt[0])*111320,(k.longitude-prevPt[1])*111320*cos(k.latitude));if(dx>4&&dx<2000)trip.d+=dx}
+ if(prevPt){const dx=Math.hypot((k.latitude-prevPt[0])*111320,(k.longitude-prevPt[1])*111320*cos(k.latitude));if(dx>4&&dx<2000){trip.d+=dx;store.set('ob_gpskm',String(+store.get('ob_gpskm','0')+dx/1000))}}
  prevPt=[k.latitude,k.longitude];trip.la=k.latitude;trip.ln=k.longitude;if(kmh>trip.max&&kmh<300)trip.max=kmh;trip.last=Date.now();saveTrip();showTrip()};
 $('tripReset').addEventListener('click',()=>{trip=newTrip();prevPt=null;resume=null;saveTrip();showTrip()});
 $('fuelIn').value=store.get('ob_fuel','');
@@ -579,6 +609,47 @@ const liteSaved=store.get('ob_lite','');const liteOn=liteSaved?liteSaved==='1':!
 document.body.classList.toggle('lite',liteOn);$('liteOn').checked=liteOn;
 $('liteOn').addEventListener('change',e=>{store.set('ob_lite',e.target.checked?'1':'0');document.body.classList.toggle('lite',e.target.checked)});
 $('devInfo').textContent='جهازك: '+(navigator.hardwareConcurrency||'?')+' أنوية'+(navigator.deviceMemory?' · ذاكرة '+navigator.deviceMemory+' جيجا تقريبًا':'')+(weak?' · فعّلنا الوضع الخفيف تلقائيًا':'');
+// maintenance: odometer = what you typed + kilometres driven since (from GPS)
+const odo=()=>{const b=+store.get('ob_odo_base','0');return b?b+(+store.get('ob_gpskm','0')-+store.get('ob_odo_gps0','0')):0};
+const MT=[['oil','زيت المحرك',()=>+store.get('ob_oilint','10000')],['tire','تدوير الكفرات',()=>10000],['insp','الفحص الدوري',()=>0]];
+const mtLeft=k=>{if(k==='insp'){const d=+store.get('ob_mt_insp','0');if(!d)return null;return Math.round((d+365*864e5-Date.now())/864e5)}const l=+store.get('ob_mt_'+k,'0');if(!l||!odo())return null;return Math.round(l+MT.find(x=>x[0]===k)[2]()-odo())};
+const mtDraw=()=>{const o=odo();$('odoIn').placeholder=o?'الحالي تقريبًا: '+o.toLocaleString('en'):'مثال: 87000';
+ $('mtList').innerHTML=MT.map(([k,n,int])=>{const L=mtLeft(k),isD=k==='insp',tot=isD?365:int(),pct=L==null?0:Math.max(0,Math.min(100,100*(1-L/tot))),warn=L!=null&&(isD?L<=30:L<=500);
+  return '<div class="mt"><div class="row"><span>'+n+'</span><span style="color:'+(warn?'#E9B26A':'var(--mute)')+'">'+(L==null?'ما تحدد بعد':(L<0?'متأخر ':'باقي ')+Math.abs(L).toLocaleString('en')+(isD?' يوم':' كم'))+'</span></div><div class="bar"><i class="'+(warn?'warn':'')+'" style="width:'+pct+'%"></i></div><div class="act"><button class="chip" data-mt="'+k+'">'+(isD?'سوّيت الفحص اليوم':'سوّيتها الحين')+'</button></div></div>'}).join('');
+ const w=MT.map(([k,n])=>[n,mtLeft(k),k==='insp']).filter(([n,L,d])=>L!=null&&(d?L<=30:L<=500)).sort((a,b)=>a[1]-b[1])[0];
+ $('mtChip').classList.toggle('on',!!w);if(w)$('mtChip').textContent=(w[1]<0?'تأخرت ':'باقي ')+Math.abs(w[1]).toLocaleString('en')+(w[2]?' يوم على ':' كم على ')+w[0]};
+$('mtList').addEventListener('click',e=>{const b=e.target.closest('button[data-mt]');if(!b)return;const k=b.dataset.mt;if(k==='insp')store.set('ob_mt_insp',String(Date.now()));else{if(!odo()){$('odoIn').focus();return}store.set('ob_mt_'+k,String(odo()))}mtDraw()});
+$('odoIn').addEventListener('change',e=>{const v=+e.target.value;if(v>0){store.set('ob_odo_base',String(v));store.set('ob_odo_gps0',store.get('ob_gpskm','0'));e.target.value='';mtDraw()}});
+$('oilInt').value=store.get('ob_oilint','10000');$('oilInt').addEventListener('change',e=>{store.set('ob_oilint',e.target.value);mtDraw()});
+$('mtChip').addEventListener('click',()=>{$('panel').classList.add('open')});
+mtDraw();setInterval(mtDraw,60000);
+// adhan alert: plays the start of the clip you choose (saved on this screen), or a soft bell
+const idb=(mode,fn)=>new Promise((res,rej)=>{try{const r=indexedDB.open('obsidian',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>{const t=r.result.transaction('f',mode),q=fn(t.objectStore('f'));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+let adAudio=null;
+const bellChime=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();const t0=actx.currentTime+.05;[[880,0],[1108.73,.6],[1318.51,1.2]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.18,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+2.2);o.connect(g);g.connect(actx.destination);o.start(t0+d);o.stop(t0+d+2.3)})}catch(e){}};
+const stopAdhan=()=>{$('adhan').classList.remove('on');if(adAudio){try{adAudio.pause()}catch(e){}adAudio=null}};
+const showAdhan=name=>{$('adName').textContent='صلاة '+name;$('adhan').classList.add('on');
+ idb('readonly',st=>st.get('adhan')).then(b=>{if(!b){bellChime();return}adAudio=new Audio(URL.createObjectURL(b));adAudio.volume=1;adAudio.play().catch(()=>bellChime());
+  setTimeout(()=>{if(!adAudio)return;let v=1;const f=setInterval(()=>{v-=.1;if(!adAudio||v<=0){clearInterval(f);stopAdhan();return}adAudio.volume=Math.max(0,v)},200)},20000)}).catch(()=>bellChime());
+ setTimeout(()=>{if(!adAudio)$('adhan').classList.remove('on')},30000)};
+$('adhan').addEventListener('click',stopAdhan);
+$('adOn').checked=store.get('ob_adhan','1')==='1';$('adOn').addEventListener('change',e=>store.set('ob_adhan',e.target.checked?'1':'0'));
+$('adPick').addEventListener('click',()=>$('adFile').click());
+$('adFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;idb('readwrite',st=>st.put(f,'adhan')).then(()=>{store.set('ob_adname',f.name);$('adInfo').textContent='المقطع المحفوظ: '+f.name}).catch(()=>{$('adInfo').textContent='ما قدرت أحفظ المقطع في هذا المتصفح'})});
+if(store.get('ob_adname',''))$('adInfo').textContent='المقطع المحفوظ: '+store.get('ob_adname','');
+$('adTest').addEventListener('click',()=>{$('panel').classList.remove('open');showAdhan($('pName').textContent||'العصر')});
+const adCheck=()=>{if(store.get('ob_adhan','1')!=='1')return;const d=new Date(),c=place(),t=times(d,c[1],c[2]),now=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;
+ for(const [n,h] of t){if(now>=h&&now-h<2/60){const key=d.toDateString()+n;if(store.get('ob_adlast','')!==key){store.set('ob_adlast',key);showAdhan(n)}break}}};
+setInterval(adCheck,15000);
+// night dimming
+const dimCheck=()=>{const on=store.get('ob_dim','1')==='1';const d=new Date(),c=place(),t=times(d,c[1],c[2]),now=d.getHours()+d.getMinutes()/60;document.body.classList.toggle('dimmed',on&&(now>=23||now<t[0][1]))};
+$('dimOn').checked=store.get('ob_dim','1')==='1';$('dimOn').addEventListener('change',e=>{store.set('ob_dim',e.target.checked?'1':'0');dimCheck()});dimCheck();setInterval(dimCheck,60000);
+// backup code
+const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=t=>decodeURIComponent(escape(atob(t)));
+$('bkMake').addEventListener('click',()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('ob_')&&!['ob_trip','ob_adlast'].includes(k))o[k]=localStorage.getItem(k)}}catch(e){}$('bkCode').value='OBS1-'+b64e(JSON.stringify(o));$('bkInfo').textContent='انسخ الكود واحفظه في جوالك (مقطع الأذان ما يدخل في الكود)'});
+$('bkCopy').addEventListener('click',()=>{const v=$('bkCode').value;if(!v)return;$('bkCode').select();(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>$('bkInfo').textContent='تم النسخ').catch(()=>{try{document.execCommand('copy');$('bkInfo').textContent='تم النسخ'}catch(e){$('bkInfo').textContent='حدد الكود وانسخه بنفسك'}})});
+$('bkLoad').addEventListener('click',()=>{try{const v=$('bkCode').value.trim();if(!v.startsWith('OBS1-'))throw 0;const o=JSON.parse(b64d(v.slice(5)));let n=0;for(const k in o)if(k.startsWith('ob_')){store.set(k,o[k]);n++}$('bkInfo').textContent='رجعت '+n+' إعدادات، الصفحة بتتحدث الحين';setTimeout(()=>location.reload(),900)}catch(e){$('bkInfo').textContent='الكود غير صحيح'}});
+
 // ready-made themes
 const TH={royal:{n:'#7A2333',d:'#E3C58A',t:'leather',f:'El Messiri'},sport:{n:'#C0392B',d:'#C0392B',t:'carbon',f:'IBM Plex Sans Arabic'},classic:{n:'#B8873A',d:'#E3C58A',t:'metal',f:'Reem Kufi'}};
 $('thSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=TH[b.dataset.t];store.set('ob_g_night',t.n);store.set('ob_g_day',t.d);store.set('ob_tex',t.t);store.set('ob_font',t.f);store.set('ob_theme',b.dataset.t);setGlow();setTex();setFont();showTheme()});
