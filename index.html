@@ -126,6 +126,13 @@ body.light .amb,body.light .strip{display:none}
 body.light #ui{filter:invert(1) hue-rotate(180deg)}
 body.light #live .dk{filter:invert(1) hue-rotate(180deg) contrast(1.15)}
 body.light .glass,body.light .dock{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+/* light performance mode for weak screens: no continuous animation, no glow filters */
+body.lite .amb,body.lite #standby .orb,body.lite #welcome .halo{animation:none!important}
+body.lite #standby .orb{transform:none}
+body.lite #arcFill,body.lite #sbSec,body.lite #sunDot,body.lite .me i{filter:none!important}
+body.lite .roll{animation:none}
+body.lite #welcome b{filter:none}
+body.lite #prayBox.soon{animation:none;box-shadow:0 0 0 2px var(--glow)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -317,6 +324,7 @@ body.light .glass,body.light .dock{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 <div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label style="display:block;margin-top:12px">نغمة الترحيب</label><div class="seg" id="toneSeg"><button data-n="calm">سينمائية هادئة</button><button data-n="cine">سينمائية</button><button data-n="none">بدون نغمة</button></div><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
 <div><label>ثيمات جاهزة</label><div class="seg" id="thSeg"><button data-t="royal">ملكي</button><button data-t="sport">رياضي</button><button data-t="classic">كلاسيكي</button></div></div>
 <div><label>وضع الانتظار</label><div class="seg" id="sbSeg"><button data-s="digital">ساعة رقمية</button><button data-s="classic">ساعة كلاسيكية</button></div><label class="chk"><input type="checkbox" id="sbAuto" checked> تطلع الساعة تلقائي إذا وقفت السيارة دقيقتين، وترجع الواجهة إذا تحركت</label><label class="chk"><input type="checkbox" id="arOn" checked> ملخص الرحلة لما توصل المنزل</label></div>
+<div><label>الأداء</label><label class="chk"><input type="checkbox" id="liteOn"> وضع خفيف للشاشات الضعيفة (يوقف الحركات والتوهج المتحرك)</label><div id="devInfo" class="hist"></div></div>
 <div><label>الخط</label><div class="seg" id="fSeg" style="flex-wrap:wrap"></div></div>
 <div><label>خامة البطاقات</label><div class="seg" id="tSeg"><button data-t="none">بدون</button><button data-t="carbon">كربون</button><button data-t="metal">معدن</button><button data-t="leather">جلد</button></div></div>
 <div><label>شكل الساعة</label><div class="seg" id="hSeg"><button data-h="12">12 ساعة</button><button data-h="24">24 ساعة</button></div></div>
@@ -565,6 +573,12 @@ document.addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioCon
 const showTone=()=>document.querySelectorAll('#toneSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===toneKind()));
 $('toneSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_tone',b.dataset.n);showTone();$('sndTest').style.display=toneKind()==='none'?'none':''});$('sndTest').style.display=toneKind()==='none'?'none':'';showTone();
 
+// performance
+const weak=(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2);
+const liteSaved=store.get('ob_lite','');const liteOn=liteSaved?liteSaved==='1':!!weak;
+document.body.classList.toggle('lite',liteOn);$('liteOn').checked=liteOn;
+$('liteOn').addEventListener('change',e=>{store.set('ob_lite',e.target.checked?'1':'0');document.body.classList.toggle('lite',e.target.checked)});
+$('devInfo').textContent='جهازك: '+(navigator.hardwareConcurrency||'?')+' أنوية'+(navigator.deviceMemory?' · ذاكرة '+navigator.deviceMemory+' جيجا تقريبًا':'')+(weak?' · فعّلنا الوضع الخفيف تلقائيًا':'');
 // ready-made themes
 const TH={royal:{n:'#7A2333',d:'#E3C58A',t:'leather',f:'El Messiri'},sport:{n:'#C0392B',d:'#C0392B',t:'carbon',f:'IBM Plex Sans Arabic'},classic:{n:'#B8873A',d:'#E3C58A',t:'metal',f:'Reem Kufi'}};
 $('thSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=TH[b.dataset.t];store.set('ob_g_night',t.n);store.set('ob_g_day',t.d);store.set('ob_tex',t.t);store.set('ob_font',t.f);store.set('ob_theme',b.dataset.t);setGlow();setTex();setFont();showTheme()});
@@ -583,9 +597,10 @@ const sbDraw=()=>{if(!sbOn)return;const d=new Date();$('sbClock').textContent=(h
 const dialDraw=()=>{const d=new Date(),s2=d.getSeconds()+d.getMilliseconds()/1000,m=d.getMinutes()+s2/60,h=d.getHours()%12+m/60;
  $('dH').setAttribute('transform','rotate('+h*30+' 215 215)');$('dM').setAttribute('transform','rotate('+m*6+' 215 215)');$('dS').setAttribute('transform','rotate('+s2*6+' 215 215)');$('dDate').textContent=d.getDate()};
 const sbStyle=()=>$('standby').classList.toggle('an',store.get('ob_sbstyle','classic')==='classic');sbStyle();
-$('sbStyle').addEventListener('click',e=>{e.stopPropagation();store.set('ob_sbstyle',store.get('ob_sbstyle','classic')==='classic'?'digital':'classic');sbStyle();dialDraw();showSbSeg()});
-(function loop(){if(sbOn&&$('standby').classList.contains('an'))dialDraw();requestAnimationFrame(loop)})();
-const showSB=(v,manual)=>{sbOn=v;sbManual=!!(v&&manual);$('standby').classList.toggle('on',v);if(v)sbDraw()};
+$('sbStyle').addEventListener('click',e=>{e.stopPropagation();store.set('ob_sbstyle',store.get('ob_sbstyle','classic')==='classic'?'digital':'classic');sbStyle();dialDraw();showSbSeg();startDial()});
+let dialRun=false,dialLast=0;const dialLoop=t=>{if(sbOn&&$('standby').classList.contains('an')){if(t-dialLast>=(document.body.classList.contains('lite')?1000:80)){dialLast=t;dialDraw()}requestAnimationFrame(dialLoop)}else dialRun=false};
+const startDial=()=>{if(!dialRun){dialRun=true;requestAnimationFrame(dialLoop)}};
+const showSB=(v,manual)=>{sbOn=v;sbManual=!!(v&&manual);if(v)setTimeout(startDial,0);$('standby').classList.toggle('on',v);if(v)sbDraw()};
 setInterval(sbDraw,1000);
 $('sbBtn').addEventListener('click',()=>showSB(true,true));
 const showSbSeg=()=>document.querySelectorAll('#sbSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===store.get('ob_sbstyle','classic')));showSbSeg();
