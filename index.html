@@ -95,12 +95,12 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 </div>
 </div>
 <div class="card glass">
-<div class="hd"><span>رحلتك</span><button id="tripReset" class="chip" style="height:40px;padding:0 16px;border-radius:20px;font-size:13px;color:var(--mute)">تصفير</button></div>
+<div class="hd"><span>رحلتك <span style="font-size:11px;opacity:.8">· تبدأ من جديد مع كل تشغيل</span></span><button id="tripReset" class="chip" style="height:40px;padding:0 16px;border-radius:20px;font-size:13px;color:var(--mute)">تصفير</button></div>
 <div class="trip">
 <div><b id="tDist" class="num">0.0</b><span>كم · المسافة</span></div>
 <div><b id="tTime" class="num">0:00</b><span>المدة</span></div>
-<div><b id="tAvg" class="num">0</b><span>كم/س · المتوسط</span></div>
-<div><b id="tMax" class="num">0</b><span>كم/س · الأعلى</span></div>
+<div><b id="tMax" class="num">0</b><span>كم/س · أعلى سرعة</span></div>
+<div><b id="tFuel" class="num">—</b><span id="tFuelL">كم/لتر · متوسط الصرف</span></div>
 </div>
 </div>
 </div>
@@ -175,6 +175,7 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 <div style="font-size:22px">الإعدادات</div>
 <div><label>الموقع (لمواعيد الصلاة والطقس)</label><div class="seg" id="locSeg"><button data-l="fixed">مدينة ثابتة</button><button data-l="auto">تلقائي من الـ GPS</button></div><select id="citySel" aria-label="المدينة"></select></div>
 <div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="night">ليلي</button></div></div>
+<div><label for="fuelIn">متوسط صرف سيارتك (كم لكل لتر) — يبقى محفوظ</label><input id="fuelIn" type="number" inputmode="decimal" min="1" max="40" step="0.1" placeholder="مثال: 14.5" style="width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px 'Readex Pro',sans-serif;padding:0 16px"></div>
 <div><label>لون النهار</label><div class="sw" id="sw_day"></div></div>
 <div><label>لون الليل</label><div class="sw" id="sw_night"></div></div>
 <div id="note" style="font-size:13px;color:var(--dim);font-weight:300;line-height:1.7"></div>
@@ -264,19 +265,31 @@ const weather=()=>{const c=place();showTemp();
  .then(r=>r.json()).then(j=>{const t=j&&j.current&&j.current.temperature_2m;if(typeof t==='number'){store.set('ob_temp_'+(locMode==='fixed'?ci:'gps'),Math.round(t));showTemp()}}).catch(()=>{})};
 const near=(la,ln)=>{let b=0,bd=1e9;C.forEach((c,i)=>{const dd=(c[1]-la)**2+(c[2]-ln)**2;if(dd<bd){bd=dd;b=i}});return b};
 
-// trip computer (works offline, from GPS)
+// trip computer: starts fresh every time the car is switched on; fuel average is kept
+const OFF=2*60e3,LONG=6*3600e3;
 let trip=null;try{trip=JSON.parse(store.get('ob_trip','null'))}catch(e){}
-const newTrip=()=>({d:0,start:Date.now(),max:0,last:Date.now()});
-if(!trip||Date.now()-trip.last>2*3600e3)trip=newTrip();
-let prevPt=null;
-const showTrip=()=>{const el=(Date.now()-trip.start)/1000,h=Math.floor(el/3600),m=Math.floor(el%3600/60);
- $('tDist').textContent=(trip.d/1000).toFixed(1);$('tTime').textContent=h+':'+pad(m);
- $('tAvg').textContent=el>60?Math.round(trip.d/el*3.6):0;$('tMax').textContent=Math.round(trip.max)};
-const tripPoint=(k,kmh)=>{if(k.accuracy&&k.accuracy>40)return;
+const newTrip=()=>({d:0,start:Date.now(),max:0,last:Date.now(),la:null,ln:null});
+const saveTrip=()=>store.set('ob_trip',JSON.stringify(trip));
+if(!trip||Date.now()-trip.last>OFF)trip=newTrip();   // page opened after the car was off
+let prevPt=null,resume=null;
+const fuelK=()=>{const v=parseFloat(store.get('ob_fuel',''));return v>0&&v<60?v:0};
+const showTrip=()=>{const el=(Date.now()-trip.start)/1000,h=Math.floor(el/3600),m=Math.floor(el%3600/60),f=fuelK();
+ $('tDist').textContent=(trip.d/1000).toFixed(1);$('tTime').textContent=h+':'+pad(m);$('tMax').textContent=Math.round(trip.max);
+ $('tFuel').textContent=f?f.toFixed(1):'—';$('tFuelL').textContent=f?'كم/لتر · ≈ '+(trip.d/1000/f).toFixed(1)+' لتر بالرحلة':'كم/لتر · حدده من الإعدادات'};
+// a gap means the screen slept (car off) or another app was in front: decide on the next GPS fix
+const beat=()=>{const now=Date.now();if(now-trip.last>OFF&&!resume)resume={at:now,gap:now-trip.last};if(!resume){trip.last=now;saveTrip()}showTrip()};
+setInterval(beat,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
+const tripPoint=(k,kmh)=>{
+ if(resume){const moved=trip.la!=null?Math.hypot((k.latitude-trip.la)*111320,(k.longitude-trip.ln)*111320*cos(k.latitude)):0;
+  if(!(moved>500&&resume.gap<LONG))trip=newTrip();   // same place after a pause = car was switched off
+  resume=null;prevPt=null}
+ if(k.accuracy&&k.accuracy>40){trip.last=Date.now();return}
  if(prevPt){const dx=Math.hypot((k.latitude-prevPt[0])*111320,(k.longitude-prevPt[1])*111320*cos(k.latitude));if(dx>4&&dx<2000)trip.d+=dx}
- prevPt=[k.latitude,k.longitude];if(kmh>trip.max&&kmh<300)trip.max=kmh;trip.last=Date.now();store.set('ob_trip',JSON.stringify(trip));showTrip()};
-$('tripReset').addEventListener('click',()=>{trip=newTrip();prevPt=null;store.set('ob_trip',JSON.stringify(trip));showTrip()});
-showTrip();setInterval(showTrip,30000);
+ prevPt=[k.latitude,k.longitude];trip.la=k.latitude;trip.ln=k.longitude;if(kmh>trip.max&&kmh<300)trip.max=kmh;trip.last=Date.now();saveTrip();showTrip()};
+$('tripReset').addEventListener('click',()=>{trip=newTrip();prevPt=null;resume=null;saveTrip();showTrip()});
+$('fuelIn').value=store.get('ob_fuel','');
+$('fuelIn').addEventListener('input',e=>{store.set('ob_fuel',e.target.value);showTrip()});
+saveTrip();showTrip();
 let map=null,me=null,follow=true;
 const updCity=(la,ln)=>{lastCity=[la,ln];$('city').textContent=C[near(la,ln)][0];cityName(la.toFixed(5),ln.toFixed(5))};
 const cityName=(la,ln)=>fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+ln+'&localityLanguage=ar').then(r=>r.json()).then(j=>{const a=j.locality||'',b=j.city||j.principalSubdivision||'';const t=a&&b&&a!==b?a+'، '+b:(a||b);if(t)$('city').textContent=t}).catch(()=>{});
