@@ -390,7 +390,7 @@ public class MediaBridge {
     // ---------- version and support info ----------
 
     @JavascriptInterface
-    public String appVer() { return "3"; }
+    public String appVer() { return "4"; }
 
     /** What the screen exposes: players and notifications (helps match this head unit's call app). */
     @JavascriptInterface
@@ -420,7 +420,83 @@ public class MediaBridge {
         } catch (Exception ignored) { }
         b.append("keymode=").append(act.getSharedPreferences("obs", Context.MODE_PRIVATE).getString("keymode", "bt")).append('\n');
         b.append("mediaButtons=").append(mediaApps()).append('\n');
+        b.append("apps=").append(apps()).append('\n');
         b.append("phone=").append(sysState());
         return b.toString();
+    }
+
+    // ---------- general tools, so the page can tune media control later without reinstalling ----------
+
+    /** Press any key code. target: "system" (media keys), "bt", "all" or a package name. */
+    @JavascriptInterface
+    public void sendKey(int code, String target) {
+        long t = SystemClock.uptimeMillis();
+        KeyEvent down = new KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0);
+        KeyEvent up = new KeyEvent(t, t + 20, KeyEvent.ACTION_UP, code, 0);
+        if (target == null || target.isEmpty() || target.equals("system")) {
+            try {
+                AudioManager am = (AudioManager) act.getSystemService(Context.AUDIO_SERVICE);
+                am.dispatchMediaKeyEvent(down);
+                am.dispatchMediaKeyEvent(up);
+            } catch (Exception ignored) { }
+            return;
+        }
+        for (String pkg : mediaApps()) {
+            if (target.equals("bt") && !btLike(pkg)) continue;
+            if (!target.equals("all") && !target.equals("bt") && !target.equals(pkg)) continue;
+            for (KeyEvent e : new KeyEvent[]{down, up}) {
+                try {
+                    Intent i = new Intent(Intent.ACTION_MEDIA_BUTTON);
+                    i.setPackage(pkg);
+                    i.putExtra(Intent.EXTRA_KEY_EVENT, e);
+                    act.sendBroadcast(i);
+                } catch (Exception ignored) { }
+            }
+        }
+    }
+
+    /** Send any broadcast (for screens whose Bluetooth app listens to its own commands).
+     *  extras: JSON object of strings, numbers and booleans. */
+    @JavascriptInterface
+    public void broadcast(String action, String pkg, String extras) {
+        try {
+            Intent i = new Intent(action);
+            if (pkg != null && !pkg.isEmpty()) i.setPackage(pkg);
+            if (extras != null && !extras.isEmpty()) {
+                JSONObject o = new JSONObject(extras);
+                java.util.Iterator<String> k = o.keys();
+                while (k.hasNext()) {
+                    String n = k.next();
+                    Object v = o.get(n);
+                    if (v instanceof Integer) i.putExtra(n, (Integer) v);
+                    else if (v instanceof Long) i.putExtra(n, (Long) v);
+                    else if (v instanceof Boolean) i.putExtra(n, (Boolean) v);
+                    else if (v instanceof Double) i.putExtra(n, (Double) v);
+                    else i.putExtra(n, String.valueOf(v));
+                }
+            }
+            act.sendBroadcast(i);
+        } catch (Exception ignored) { }
+    }
+
+    /** Every installed app with its package name, so we can spot the screen's Bluetooth / music app. */
+    @JavascriptInterface
+    public String apps() {
+        JSONArray a = new JSONArray();
+        try {
+            PackageManager pm = act.getPackageManager();
+            for (android.content.pm.ApplicationInfo ai : pm.getInstalledApplications(0)) {
+                String p = ai.packageName.toLowerCase();
+                if (p.startsWith("com.android.") && !p.contains("bluetooth") && !p.contains("music")) continue;
+                if (p.startsWith("com.google.") || p.startsWith("android")) continue;
+                a.put(ai.packageName + " | " + pm.getApplicationLabel(ai));
+            }
+        } catch (Exception ignored) { }
+        return a.toString();
+    }
+
+    @JavascriptInterface
+    public boolean musicActive() {
+        try { return ((AudioManager) act.getSystemService(Context.AUDIO_SERVICE)).isMusicActive(); } catch (Exception e) { return false; }
     }
 }
