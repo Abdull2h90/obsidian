@@ -202,11 +202,12 @@ $('citySel').innerHTML=C.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').j
 
 // glow colours
 const G=['#7A2333','#5B4BD6','#B8873A','#3F8FB8','#9AA0AA'];
-let gi=+store.get('ob_glow',2);if(!(gi>=0&&gi<G.length))gi=0;
+const gKey=()=>document.body.classList.contains('day')?'ob_glow_day':'ob_glow_night';
+const gDef=()=>document.body.classList.contains('day')?2:0;
+let gi=0;const loadGlow=()=>{gi=+store.get(gKey(),gDef());if(!(gi>=0&&gi<G.length))gi=gDef()};
 const setGlow=()=>{const r=document.documentElement.style;r.setProperty('--glow',G[gi]);r.setProperty('--glowS',G[gi]+'55');document.querySelectorAll('.gfill').forEach(e=>e.setAttribute('fill',G[gi]));
  $('sw').innerHTML=G.map((g,i)=>'<button style="background:'+g+'" aria-label="لون '+(i+1)+'" aria-pressed="'+(i===gi)+'" data-i="'+i+'"></button>').join('')};
-$('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gi=+b.dataset.i;store.set('ob_glow',gi);setGlow()});
-setGlow();
+$('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gi=+b.dataset.i;store.set(gKey(),gi);setGlow()});
 
 // date & clock
 const fmt=(o,cal)=>new Intl.DateTimeFormat('ar-SA-u-nu-latn'+(cal?'-ca-'+cal:''),o);
@@ -244,7 +245,7 @@ const prayer=d=>{const c=coords?[0,coords.latitude,coords.longitude]:C[ci];let l
 // day / night: day mode is brighter and bolder for sunlight
 let mode=store.get('ob_mode','auto');
 const applyMode=()=>{let day=mode==='day';if(mode==='auto'){const d=new Date(),c=coords?[0,coords.latitude,coords.longitude]:C[ci],t=times(d,c[1],c[2]),now=d.getHours()+d.getMinutes()/60;day=now>t[0][1]+1.2&&now<t[3][1]}
- document.body.classList.toggle('day',day);document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))};
+ document.body.classList.toggle('day',day);loadGlow();setGlow();document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))};
 $('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;store.set('ob_mode',mode);applyMode()});
 applyMode();setInterval(applyMode,60000);
 const showCity=()=>{if(!coords)$('city').textContent=C[ci][0];$('citySel').value=ci};
