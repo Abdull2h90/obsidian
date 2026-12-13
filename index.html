@@ -332,7 +332,7 @@ body.dimmed #dimmer{opacity:.4}
 <div class="gr"><div><b id="arD">0</b><small>كم · المسافة</small></div><div><b id="arT">0:00</b><small>المدة</small></div><div><b id="arA">0</b><small>كم/س · المتوسط</small></div><div><b id="arF">—</b><small>لتر تقريبًا</small></div></div>
 <div style="font-size:12px;color:var(--dim);margin-top:16px">اضغط في أي مكان للإغلاق</div></div></div>
 <div id="dimmer"></div>
-<div id="adhan" role="alertdialog" aria-label="تنبيه الأذان"><div class="box"><div style="font-size:16px;color:var(--mute)">حان الآن وقت</div><div id="adName" style="font-size:46px;margin:6px 0">صلاة العصر</div><div style="font-size:24px;color:#E9D9B0">اللهُ أكبر، اللهُ أكبر</div><div class="eq"><i></i><i></i><i></i><i></i><i></i></div><div style="font-size:13px;color:var(--dim);margin-top:12px">المس للإيقاف</div></div></div>
+<div id="adhan" role="alertdialog" aria-label="تنبيه الأذان"><div class="box"><div style="font-size:16px;color:var(--mute)">حان الآن وقت</div><div id="adName" style="font-size:46px;margin:6px 0">صلاة العصر</div><div style="font-size:24px;color:#E9D9B0">اللهُ أكبر، اللهُ أكبر</div><div class="eq" id="adEq" style="display:none"><i></i><i></i><i></i><i></i><i></i></div><div style="font-size:13px;color:var(--dim);margin-top:12px">المس للإغلاق</div></div></div>
 <div id="dua" role="dialog" aria-label="دعاء السفر"><div class="box">
 <div style="font-size:15px;color:var(--mute)">دعاء السفر</div>
 <p>اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ</p>
@@ -352,7 +352,7 @@ body.dimmed #dimmer{opacity:.4}
 <div id="mtList"></div>
 <label for="oilInt" style="display:block;margin-top:10px;font-size:13px">تغيير الزيت كل</label><select id="oilInt" class="fld"><option value="5000">5,000 كم</option><option value="7500">7,500 كم</option><option value="10000">10,000 كم</option></select></div>
 <div><label>تنبيه الأذان</label><label class="chk"><input type="checkbox" id="adOn" checked> تنبيه وقت دخول الصلاة</label>
-<input id="adFile" type="file" accept="audio/*" style="display:none"><div class="act" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="adPick" class="chip" style="height:44px;padding:0 16px;border-radius:22px">اختر مقطع الأذان</button><button id="adTest" class="chip" style="height:44px;padding:0 16px;border-radius:22px">جرّب التنبيه</button></div><div id="adInfo" class="hist">ما فيه مقطع محفوظ، بيطلع جرس هادي</div></div>
+<input id="adFile" type="file" accept="audio/*" style="display:none"><div class="act" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="adPick" class="chip" style="height:44px;padding:0 16px;border-radius:22px">اختر مقطع الأذان</button><button id="adTest" class="chip" style="height:44px;padding:0 16px;border-radius:22px">جرّب التنبيه</button></div><div id="adInfo" class="hist">التنبيه يطلع على الشاشة بدون صوت. إذا اخترت مقطع أذان يشتغل معه</div></div>
 <div><label>السطوع</label><label class="chk"><input type="checkbox" id="dimOn" checked> تخفيف السطوع من 11 الليل لين الفجر</label></div>
 <div><label>نسخة احتياطية</label><button id="bkMake" class="chip" style="height:44px;padding:0 16px;border-radius:22px;margin-top:8px">أنشئ كود النسخة</button><textarea id="bkCode" class="ta" placeholder="الكود يطلع هنا، أو الصق كود قديم واضغط استرجاع"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button id="bkCopy" class="chip" style="height:44px;padding:0 16px;border-radius:22px">نسخ الكود</button><button id="bkLoad" class="chip" style="height:44px;padding:0 16px;border-radius:22px">استرجاع من الكود</button></div><div id="bkInfo" class="hist"></div></div>
 <div><label>الخط</label><div class="seg" id="fSeg" style="flex-wrap:wrap"></div></div>
@@ -628,9 +628,9 @@ const idb=(mode,fn)=>new Promise((res,rej)=>{try{const r=indexedDB.open('obsidia
 let adAudio=null;
 const bellChime=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();const t0=actx.currentTime+.05;[[880,0],[1108.73,.6],[1318.51,1.2]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.18,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+2.2);o.connect(g);g.connect(actx.destination);o.start(t0+d);o.stop(t0+d+2.3)})}catch(e){}};
 const stopAdhan=()=>{$('adhan').classList.remove('on');if(adAudio){try{adAudio.pause()}catch(e){}adAudio=null}};
-const showAdhan=name=>{$('adName').textContent='صلاة '+name;$('adhan').classList.add('on');
- idb('readonly',st=>st.get('adhan')).then(b=>{if(!b){bellChime();return}adAudio=new Audio(URL.createObjectURL(b));adAudio.volume=1;adAudio.play().catch(()=>bellChime());
-  setTimeout(()=>{if(!adAudio)return;let v=1;const f=setInterval(()=>{v-=.1;if(!adAudio||v<=0){clearInterval(f);stopAdhan();return}adAudio.volume=Math.max(0,v)},200)},20000)}).catch(()=>bellChime());
+const showAdhan=name=>{$('adEq').style.display='none';$('adName').textContent='صلاة '+name;$('adhan').classList.add('on');
+ idb('readonly',st=>st.get('adhan')).then(b=>{if(!b)return;$('adEq').style.display='flex';adAudio=new Audio(URL.createObjectURL(b));adAudio.volume=1;adAudio.play().catch(()=>{});
+  setTimeout(()=>{if(!adAudio)return;let v=1;const f=setInterval(()=>{v-=.1;if(!adAudio||v<=0){clearInterval(f);stopAdhan();return}adAudio.volume=Math.max(0,v)},200)},20000)}).catch(()=>{});
  setTimeout(()=>{if(!adAudio)$('adhan').classList.remove('on')},30000)};
 $('adhan').addEventListener('click',stopAdhan);
 $('adOn').checked=store.get('ob_adhan','1')==='1';$('adOn').addEventListener('change',e=>store.set('ob_adhan',e.target.checked?'1':'0'));
