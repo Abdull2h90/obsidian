@@ -722,6 +722,12 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
  $('histList').innerHTML=h.map(t=>'<div>'+fmt({weekday:'short',day:'numeric',month:'short'}).format(new Date(t.s))+' · '+(t.d/1000).toFixed(1)+' كم · '+Math.floor(t.m/60)+':'+pad(t.m%60)+'</div>').join('')};
 $('setBtn').addEventListener('click',showHist);
 
+// self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
+const APPV='33';
+const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
+ fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
+setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+
 // wake lock, fullscreen, settings
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}})}catch(e){}
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
