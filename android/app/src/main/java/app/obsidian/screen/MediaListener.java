@@ -17,12 +17,14 @@ public class MediaListener extends NotificationListenerService {
     static boolean isCall(StatusBarNotification sbn) {
         Notification n = sbn.getNotification();
         if (n == null) return false;
-        if (Notification.CATEGORY_CALL.equals(n.category)) return true;
         if (n.actions == null || n.actions.length == 0) return false;
-        String p = sbn.getPackageName().toLowerCase();
-        boolean pkg = false;
-        for (String k : CALLISH) if (p.contains(k)) { pkg = true; break; }
-        if (!pkg) return false;
+        // A call notification must offer answer / decline / hang up; this skips "missed call" notices.
+        if (!Notification.CATEGORY_CALL.equals(n.category)) {
+            String p = sbn.getPackageName().toLowerCase();
+            boolean pkg = false;
+            for (String k : CALLISH) if (p.contains(k)) { pkg = true; break; }
+            if (!pkg) return false;
+        }
         for (Notification.Action a : n.actions) {
             if (a.title != null && MediaBridge.kind(a.title.toString()) != 0) return true;
         }
