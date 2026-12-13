@@ -99,7 +99,7 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 <div class="trip">
 <div><b id="tDist" class="num">0.0</b><span>كم · المسافة</span></div>
 <div><b id="tTime" class="num">0:00</b><span>المدة</span></div>
-<div><b id="tMax" class="num">0</b><span>كم/س · أعلى سرعة</span></div>
+<div><b id="tAvg" class="num">0</b><span>كم/س · متوسط السرعة</span></div>
 <div><b id="tFuel" class="num">—</b><span id="tFuelL">كم/لتر · متوسط الصرف</span></div>
 </div>
 </div>
@@ -274,7 +274,7 @@ if(!trip||Date.now()-trip.last>OFF)trip=newTrip();   // page opened after the ca
 let prevPt=null,resume=null;
 const fuelK=()=>{const v=parseFloat(store.get('ob_fuel',''));return v>0&&v<60?v:0};
 const showTrip=()=>{const el=(Date.now()-trip.start)/1000,h=Math.floor(el/3600),m=Math.floor(el%3600/60),f=fuelK();
- $('tDist').textContent=(trip.d/1000).toFixed(1);$('tTime').textContent=h+':'+pad(m);$('tMax').textContent=Math.round(trip.max);
+ $('tDist').textContent=(trip.d/1000).toFixed(1);$('tTime').textContent=h+':'+pad(m);$('tAvg').textContent=el>60?Math.round(trip.d/el*3.6):0;
  $('tFuel').textContent=f?f.toFixed(1):'—';$('tFuelL').textContent=f?'كم/لتر · ≈ '+(trip.d/1000/f).toFixed(1)+' لتر بالرحلة':'كم/لتر · حدده من الإعدادات'};
 // a gap means the screen slept (car off) or another app was in front: decide on the next GPS fix
 const beat=()=>{const now=Date.now();if(now-trip.last>OFF&&!resume)resume={at:now,gap:now-trip.last};if(!resume){trip.last=now;saveTrip()}showTrip()};
