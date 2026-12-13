@@ -192,7 +192,8 @@ public class MediaBridge {
         } catch (Exception ignored) { }
     }
 
-    /** Without notification access we can still press the media keys. */
+    /** Without notification access we press the media keys, and also hand the key straight to every
+     *  app on the screen that listens for media buttons (the screen's Bluetooth music app among them). */
     private void key(String what) {
         int code;
         switch (what) {
@@ -201,11 +202,70 @@ public class MediaBridge {
             case "prev": code = KeyEvent.KEYCODE_MEDIA_PREVIOUS; break;
             default: return;
         }
+        long t = SystemClock.uptimeMillis();
+        KeyEvent down = new KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0);
+        KeyEvent up = new KeyEvent(t, t + 20, KeyEvent.ACTION_UP, code, 0);
         try {
             AudioManager am = (AudioManager) act.getSystemService(Context.AUDIO_SERVICE);
-            am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
-            am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
+            am.dispatchMediaKeyEvent(down);
+            am.dispatchMediaKeyEvent(up);
         } catch (Exception ignored) { }
+        String mode = act.getSharedPreferences("obs", Context.MODE_PRIVATE).getString("keymode", "bt");
+        if (mode.equals("system")) return;
+        for (String pkg : mediaApps()) {
+            if (mode.equals("bt") && !btLike(pkg)) continue;
+            if (!mode.equals("all") && !mode.equals("bt") && !mode.equals(pkg)) continue;
+            for (KeyEvent e : new KeyEvent[]{down, up}) {
+                try {
+                    Intent i = new Intent(Intent.ACTION_MEDIA_BUTTON);
+                    i.setPackage(pkg);
+                    i.putExtra(Intent.EXTRA_KEY_EVENT, e);
+                    act.sendBroadcast(i);
+                } catch (Exception ignored) { }
+            }
+        }
+    }
+
+    private static boolean btLike(String p) {
+        String l = p.toLowerCase();
+        return l.contains("bt") || l.contains("bluetooth") || l.contains("a2dp");
+    }
+
+    /** Apps (other than this one) that receive media buttons, Bluetooth / music apps first. */
+    private java.util.List<String> mediaApps() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        try {
+            for (android.content.pm.ResolveInfo r : act.getPackageManager().queryBroadcastReceivers(new Intent(Intent.ACTION_MEDIA_BUTTON), 0)) {
+                String p = r.activityInfo.packageName;
+                if (p.equals(act.getPackageName()) || out.contains(p)) continue;
+                String l = p.toLowerCase();
+                if (l.contains("bt") || l.contains("bluetooth") || l.contains("music") || l.contains("a2dp")) out.add(0, p); else out.add(p);
+            }
+        } catch (Exception ignored) { }
+        return out;
+    }
+
+    /** Which app gets the buttons: "bt" (default: Bluetooth apps), "all", "system" (media keys only) or one package name. */
+    @JavascriptInterface
+    public void setKeyMode(String m) {
+        act.getSharedPreferences("obs", Context.MODE_PRIVATE).edit().putString("keymode", m == null || m.isEmpty() ? "bt" : m).apply();
+    }
+
+    @JavascriptInterface
+    public String mediaAppList() {
+        JSONArray a = new JSONArray();
+        PackageManager pm = act.getPackageManager();
+        for (String p : mediaApps()) {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("pkg", p);
+                String label = p;
+                try { label = pm.getApplicationLabel(pm.getApplicationInfo(p, 0)).toString(); } catch (Exception ignored) { }
+                o.put("name", label);
+            } catch (Exception ignored) { }
+            a.put(o);
+        }
+        return a.toString();
     }
 
     // ---------- incoming calls ----------
@@ -330,7 +390,7 @@ public class MediaBridge {
     // ---------- version and support info ----------
 
     @JavascriptInterface
-    public String appVer() { return "2"; }
+    public String appVer() { return "3"; }
 
     /** What the screen exposes: players and notifications (helps match this head unit's call app). */
     @JavascriptInterface
@@ -353,6 +413,13 @@ public class MediaBridge {
                 b.append('\n');
             }
         } catch (Exception e) { b.append("notifs: ").append(e.getClass().getSimpleName()).append('\n'); }
+        b.append("model=").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" android=").append(Build.VERSION.RELEASE).append('\n');
+        try {
+            AudioManager am = (AudioManager) act.getSystemService(Context.AUDIO_SERVICE);
+            b.append("musicActive=").append(am.isMusicActive()).append('\n');
+        } catch (Exception ignored) { }
+        b.append("keymode=").append(act.getSharedPreferences("obs", Context.MODE_PRIVATE).getString("keymode", "bt")).append('\n');
+        b.append("mediaButtons=").append(mediaApps()).append('\n');
         b.append("phone=").append(sysState());
         return b.toString();
     }

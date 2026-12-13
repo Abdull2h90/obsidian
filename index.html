@@ -434,7 +434,7 @@ body.lite #call.ring .av{animation:none}
 <div id="panel" role="dialog" aria-label="الإعدادات">
 <div class="sheet">
 <div style="font-size:22px">الإعدادات</div>
-<div><label>الإصدار</label><div id="verTx" class="hist"></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="verChk" class="chip" style="height:44px;padding:0 16px;border-radius:22px">تحقق من التحديث</button><button id="diagBtn" class="chip" style="height:44px;padding:0 16px;border-radius:22px">معلومات الربط</button></div><pre id="diagTx" style="display:none;white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px;color:var(--dim);max-height:220px;overflow:auto;margin:8px 0 0"></pre></div>
+<div><label>الإصدار</label><div id="verTx" class="hist"></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="verChk" class="chip" style="height:44px;padding:0 16px;border-radius:22px">تحقق من التحديث</button><button id="diagBtn" class="chip" style="height:44px;padding:0 16px;border-radius:22px">معلومات الربط</button></div><div id="keyBox" style="display:none;margin-top:10px"><label for="keySel">أزرار الموسيقى ترسل الأمر إلى</label><select id="keySel" class="fld"></select><div class="hist">إذا ما اشتغلت الأزرار مع جوالك، جرّب خيار ثاني من هنا</div></div><pre id="diagTx" style="display:none;white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px;color:var(--dim);max-height:220px;overflow:auto;margin:8px 0 0"></pre></div>
 <div><label>الموقع (لمواعيد الصلاة والطقس)</label><div class="seg" id="locSeg"><button data-l="fixed">مدينة ثابتة</button><button data-l="auto">تلقائي من الـ GPS</button></div><select id="citySel" aria-label="المدينة"></select></div>
 <div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="light">فاتح</button><button data-m="night">ليلي</button></div><label class="chk"><input type="checkbox" id="autoLight"> في الوضع التلقائي: النهار يكون فاتح (أوضح تحت الشمس)</label></div>
 <div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label style="display:block;margin-top:12px">نغمة الترحيب</label><div class="seg" id="toneSeg"><button data-n="soft">ناعمة</button><button data-n="calm">سينمائية هادئة</button><button data-n="none">بدون نغمة</button></div><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
@@ -679,6 +679,10 @@ setInterval(()=>{if(!document.hidden)up()},700);
 setTimeout(()=>{const M=window.ObsMedia;let av='';try{av=M&&M.appVer?M.appVer():''}catch(e){}
  $('verTx').textContent='الشاشة: '+APPV+' · التطبيق: '+(M?(av?av.replace('lite','(خفيف)'):'1 (قديم، حمّل الجديد)'):'غير مثبت (تفتحها من المتصفح)');
  $('verChk').onclick=()=>{$('verChk').textContent='جاري التحقق…';fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{v=v.trim();if(v&&v!==APPV){$('verChk').textContent='فيه تحديث، جاري التحميل…';setTimeout(()=>location.reload(),700)}else $('verChk').textContent='عندك آخر إصدار ✓'}).catch(()=>$('verChk').textContent='ما فيه نت حاليًا')};
+ if(M&&M.mediaAppList&&M.setKeyMode){let L=[];try{L=JSON.parse(M.mediaAppList())}catch(e){}
+  const sel=$('keySel');sel.innerHTML='<option value="bt">تلقائي (برنامج البلوتوث)</option><option value="all">كل برامج الموسيقى</option><option value="system">زر الوسائط العام فقط</option>'+L.map(o=>'<option value="'+o.pkg+'">'+(o.name||o.pkg).replace(/</g,'')+' · '+o.pkg+'</option>').join('');
+  sel.value=store.get('ob_keymode','bt');if(sel.selectedIndex<0)sel.value='bt';try{M.setKeyMode(sel.value)}catch(e){}
+  sel.onchange=()=>{store.set('ob_keymode',sel.value);try{M.setKeyMode(sel.value)}catch(e){}};$('keyBox').style.display='block'}
  $('diagBtn').onclick=()=>{const d=$('diagTx');let t='';try{t=M&&M.diag?M.diag():'غير متوفر في هذه النسخة'}catch(e){t='خطأ'}d.textContent=t;d.style.display='block'};
 },0);
 // music control (works inside the car app)
@@ -925,7 +929,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='45';
+const APPV='46';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
