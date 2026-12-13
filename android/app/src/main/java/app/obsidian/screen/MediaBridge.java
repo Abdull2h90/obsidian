@@ -326,4 +326,34 @@ public class MediaBridge {
             am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
         } catch (Exception ignored) { }
     }
+
+    // ---------- version and support info ----------
+
+    @JavascriptInterface
+    public String appVer() { return "2"; }
+
+    /** What the screen exposes: players and notifications (helps match this head unit's call app). */
+    @JavascriptInterface
+    public String diag() {
+        StringBuilder b = new StringBuilder();
+        b.append("access=").append(hasAccess()).append('\n');
+        try {
+            MediaSessionManager m = (MediaSessionManager) act.getSystemService(Context.MEDIA_SESSION_SERVICE);
+            for (MediaController c : m.getActiveSessions(new ComponentName(act, MediaListener.class))) {
+                PlaybackState p = c.getPlaybackState();
+                b.append("player ").append(c.getPackageName()).append(" state=").append(p == null ? -1 : p.getState()).append('\n');
+            }
+        } catch (Exception e) { b.append("players: ").append(e.getClass().getSimpleName()).append('\n'); }
+        try {
+            MediaListener l = MediaListener.inst;
+            if (l != null) for (StatusBarNotification s : l.getActiveNotifications()) {
+                Notification n = s.getNotification();
+                b.append("notif ").append(s.getPackageName()).append(" cat=").append(n.category);
+                if (n.actions != null) for (Notification.Action a : n.actions) b.append(" [").append(a.title).append(']');
+                b.append('\n');
+            }
+        } catch (Exception e) { b.append("notifs: ").append(e.getClass().getSimpleName()).append('\n'); }
+        b.append("phone=").append(sysState());
+        return b.toString();
+    }
 }

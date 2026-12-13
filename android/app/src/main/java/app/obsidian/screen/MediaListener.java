@@ -11,6 +11,7 @@ import android.service.notification.StatusBarNotification;
  */
 public class MediaListener extends NotificationListenerService {
     static volatile StatusBarNotification call;
+    static volatile MediaListener inst;
 
     private static final String[] CALLISH = {"bluetooth", ".bt", "bt.", "phone", "dialer", "incall", "telecom", "call", "hfp"};
 
@@ -33,10 +34,14 @@ public class MediaListener extends NotificationListenerService {
 
     @Override
     public void onListenerConnected() {
+        inst = this;
         try {
             for (StatusBarNotification s : getActiveNotifications()) if (isCall(s)) call = s;
         } catch (Exception ignored) { }
     }
+
+    @Override
+    public void onListenerDisconnected() { inst = null; }
 
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {

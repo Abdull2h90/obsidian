@@ -263,6 +263,8 @@ body.lite #call.ring .av{animation:none}
 .mpCtl button{width:72px;height:72px;border-radius:36px}
 .mpCtl .big{width:96px;height:96px;border-radius:48px}
 .mpCtl .sk small{position:absolute;bottom:6px;font-size:11px;color:var(--dim)}
+#mp.gen .mpBar,#mp.gen .mpTm,#mp.gen [data-c=restart],#mp.gen [data-c=back],#mp.gen [data-c=fwd],#mp.gen #mpGo{visibility:hidden}
+#mp.gen .mpArt{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A8695' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E") center/130px no-repeat,radial-gradient(circle at 30% 25%,var(--glowS),transparent 65%),linear-gradient(145deg,#24232C,#0E0E13)}
 #mpX{position:absolute;top:20px;left:20px;width:52px;height:52px;border-radius:26px;color:var(--mute);font-size:20px}
 .musQ{display:flex;gap:8px;margin-top:8px;direction:ltr;justify-content:flex-end}.musQ button{width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:#E8E5EE;display:grid;place-items:center}.musQ button:active{background:rgba(255,255,255,.16)}
 .musAcc{margin-top:4px;background:none;border:1px solid var(--line);color:#E9D9B0;border-radius:16px;height:32px;padding:0 14px;font-size:13px}
@@ -432,6 +434,7 @@ body.lite #call.ring .av{animation:none}
 <div id="panel" role="dialog" aria-label="الإعدادات">
 <div class="sheet">
 <div style="font-size:22px">الإعدادات</div>
+<div><label>الإصدار</label><div id="verTx" class="hist"></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="verChk" class="chip" style="height:44px;padding:0 16px;border-radius:22px">تحقق من التحديث</button><button id="diagBtn" class="chip" style="height:44px;padding:0 16px;border-radius:22px">معلومات الربط</button></div><pre id="diagTx" style="display:none;white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px;color:var(--dim);max-height:220px;overflow:auto;margin:8px 0 0"></pre></div>
 <div><label>الموقع (لمواعيد الصلاة والطقس)</label><div class="seg" id="locSeg"><button data-l="fixed">مدينة ثابتة</button><button data-l="auto">تلقائي من الـ GPS</button></div><select id="citySel" aria-label="المدينة"></select></div>
 <div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="light">فاتح</button><button data-m="night">ليلي</button></div><label class="chk"><input type="checkbox" id="autoLight"> في الوضع التلقائي: النهار يكون فاتح (أوضح تحت الشمس)</label></div>
 <div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label style="display:block;margin-top:12px">نغمة الترحيب</label><div class="seg" id="toneSeg"><button data-n="soft">ناعمة</button><button data-n="calm">سينمائية هادئة</button><button data-n="none">بدون نغمة</button></div><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
@@ -671,9 +674,16 @@ $('cEnd').onclick=()=>{try{M.decline()}catch(e){}setTimeout(up,400);setTimeout(u
 $('cOpen').onclick=()=>{try{M.openCall()}catch(e){}};
 setInterval(()=>{if(!document.hidden)up()},700);
 })();
+
+// version + support info (runs once the rest of the page is set up)
+setTimeout(()=>{const M=window.ObsMedia;let av='';try{av=M&&M.appVer?M.appVer():''}catch(e){}
+ $('verTx').textContent='الشاشة: '+APPV+' · التطبيق: '+(M?(av||'1 (قديم، حمّل الجديد)'):'غير مثبت (تفتحها من المتصفح)');
+ $('verChk').onclick=()=>{$('verChk').textContent='جاري التحقق…';fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{v=v.trim();if(v&&v!==APPV){$('verChk').textContent='فيه تحديث، جاري التحميل…';setTimeout(()=>location.reload(),700)}else $('verChk').textContent='عندك آخر إصدار ✓'}).catch(()=>$('verChk').textContent='ما فيه نت حاليًا')};
+ $('diagBtn').onclick=()=>{const d=$('diagTx');let t='';try{t=M&&M.diag?M.diag():'غير متوفر في هذه النسخة'}catch(e){t='خطأ'}d.textContent=t;d.style.display='block'};
+},0);
 // music control (works inside the car app)
 (()=>{const M=window.ObsMedia;if(!M)return;
-let st={},artId='',lastAt=0,mpT=0,dragging=false;
+let st={},artId='',lastAt=0,mpT=0,dragging=false,generic=false;
 const fmt=ms=>{ms=Math.max(0,ms|0);const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const sub=$('musIdle').querySelector('div[style*="font-size:13px"]');
 if(sub){sub.textContent='من الجوال بالبلوتوث أو أي تطبيق';sub.insertAdjacentHTML('afterend','<div class="musQ"><button data-q="prev" aria-label="السابق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20L9 12l10-8zM5 19V5"></path></svg></button><button data-q="toggle" aria-label="تشغيل أو إيقاف"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l9 7-9 7z"></path><path d="M17 5v14M21 5v14"></path></svg></button><button data-q="next" aria-label="التالي"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8zM19 5v14"></path></svg></button></div>');
@@ -681,7 +691,8 @@ if(sub){sub.textContent='من الجوال بالبلوتوث أو أي تطبي
 const poll=()=>{let j;try{j=JSON.parse(M.state()||'{}')}catch(e){j={}}st=j;lastAt=Date.now();
  const has=!!(j.title||j.pkg);$('musNow').hidden=!has;$('musIdle').style.display=has?'none':'contents';
  if(!has&&sub){if(j.access===false){if(!$('musAcc')){sub.insertAdjacentHTML('afterend','<button id="musAcc" class="musAcc">فعّل التحكم بالموسيقى</button>');$('musAcc').onclick=()=>M.openAccess()}}else if($('musAcc'))$('musAcc').remove()}
- if(!has){if($('mp').classList.contains('open'))$('mp').classList.remove('open');return}
+ const g=!has;if(g!==generic||!has){generic=g;$('mp').classList.toggle('gen',g)}
+ if(!has){$('mpT').textContent='الموسيقى الحالية';$('mpA').textContent='من الجوال بالبلوتوث أو أي تطبيق';$('mpApp').textContent='';if(artId!==''){artId='';$('mnArt').style.backgroundImage=$('mpArt').style.backgroundImage=''}return}
  $('mnT').textContent=$('mpT').textContent=j.title||j.app||'';$('mnA').textContent=$('mpA').textContent=j.artist||'';$('mpApp').textContent=j.app||'';
  $('mnPlay').classList.toggle('on',!!j.playing);$('mpPlay').classList.toggle('on',!!j.playing);
  if(j.art!==artId){artId=j.art;const u=j.art?M.art():'';const bg=u?'url("'+u+'")':'';$('mnArt').style.backgroundImage=$('mpArt').style.backgroundImage=bg}
@@ -692,6 +703,7 @@ const act=c=>{try{M.cmd(c)}catch(e){}setTimeout(poll,350);setTimeout(poll,1200);
 $('mnPrev').onclick=()=>act('prev');$('mnNext').onclick=()=>act('next');$('mnPlay').onclick=()=>act('toggle');
 const openMP=()=>{$('mp').classList.add('open');poll();bump()};
 $('mnBig').onclick=openMP;$('mnOpen').onclick=openMP;
+$('musIdle').parentElement.addEventListener('click',e=>{if($('musNow').hidden&&!e.target.closest('a,button'))openMP()});
 document.querySelectorAll('#mp [data-c]').forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.c)});
 $('mpGo').onclick=e=>{e.stopPropagation();try{M.openApp()}catch(x){}};
 $('mpX').onclick=e=>{e.stopPropagation();$('mp').classList.remove('open')};
@@ -908,7 +920,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='42';
+const APPV='43';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
