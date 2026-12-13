@@ -1,5 +1,5 @@
 // Obsidian offline cache: the page and its libraries load without internet; map tiles already seen stay available.
-const V='obsidian-v36', TILES='obsidian-tiles', MAX_TILES=1500;
+const V='obsidian-v37', TILES='obsidian-tiles', MAX_TILES=1500;
 const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
@@ -7,7 +7,7 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.a
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V&&n!==TILES).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 async function trim(){const c=await caches.open(TILES),k=await c.keys();for(let i=0;i<k.length-MAX_TILES;i++)await c.delete(k[i])}
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
- if(u.hostname==='tile.openstreetmap.org'){e.respondWith(caches.open(TILES).then(async c=>{const hit=await c.match(r);if(hit)return hit;try{const res=await fetch(r);if(res.ok||res.type==='opaque'){c.put(r,res.clone());trim()}return res}catch(err){return hit||Response.error()}}));return}
+ if(u.hostname==='tile.openstreetmap.org'||(u.hostname==='tiles.openfreemap.org'&&!u.pathname.startsWith('/styles'))){e.respondWith(caches.open(TILES).then(async c=>{const hit=await c.match(r);if(hit)return hit;try{const res=await fetch(r);if(res.ok||res.type==='opaque'){c.put(r,res.clone());trim()}return res}catch(err){return hit||Response.error()}}));return}
  if(u.pathname.endsWith('version.txt'))return;
  if(u.hostname.includes('open-meteo')||u.hostname.includes('bigdatacloud'))return;
  // the page itself: newest copy when online, saved copy when offline
