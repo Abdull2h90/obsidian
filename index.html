@@ -6,6 +6,9 @@
 <title>شاشة Obsidian</title>
 <meta name="claude:search" content="واجهة سيارة فاخرة بالوضع الليلي لشاشات الأندرويد: ساعة وتاريخ ميلادي وهجري، موعد الصلاة القادمة بتقويم أم القرى، عداد سرعة، ودرجة الحرارة. أسود زجاجي مع إضاءة داخلية ملونة، خريطة ليلية وأزرار تفتح الخرائط والموسيقى. تشبه لوحة القيادة في السيارات الفارهة.">
 <meta name="theme-color" content="#050507">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@300;400;500&family=Inter:wght@100;200;300;400&display=swap" rel="stylesheet">
@@ -55,7 +58,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #fff
 .mid{flex:1 1 auto;min-height:0;display:flex;gap:14px}
 .map{flex:1 1 0;position:relative;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#0B0C10}
 .music{flex:0 0 400px;padding:22px 26px;display:flex;flex-direction:column;justify-content:space-between}
-#live .dk{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.95) saturate(.6)}
+#live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.05) contrast(1.1) saturate(.6)}
 #live .leaflet-control-attribution{background:rgba(0,0,0,.5);color:#777;font-size:9px}#live .leaflet-control-attribution a{color:#999}
 .me{width:44px;height:44px;display:grid;place-items:center}
 .me i{display:block;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:30px solid #fff;filter:drop-shadow(0 0 10px var(--glow))}
@@ -246,6 +249,7 @@ weather();setInterval(weather,15*60000);
 setTimeout(()=>{$('note').textContent=geoOK?'الموقع شغال: الخريطة والسرعة ومواعيد الصلاة على موقعك الدقيق.':'الخريطة الحية والسرعة والحرارة تحتاج الصفحة تنفتح من رابط https وتسمحين بالموقع. من ملف أو من داخل Claude ما تشتغل. مواعيد الصلاة محسوبة على تقويم أم القرى وقد تختلف دقيقة أو دقيقتين.'},4000);
 
 // wake lock, fullscreen, settings
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
 $('fsBtn').addEventListener('click',()=>{try{const el=document.documentElement;(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen()).catch(()=>{})}catch(e){}});
 $('setBtn').addEventListener('click',()=>$('panel').classList.add('open'));
