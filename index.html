@@ -163,19 +163,20 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 <style>
 #panel{position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}
 #panel.open{display:flex}
-.sheet{width:560px;padding:30px 34px;border-radius:30px;background:#111117;border:1px solid var(--line);display:flex;flex-direction:column;gap:22px}
+.sheet{width:600px;max-height:700px;overflow:auto;padding:24px 30px;border-radius:30px;background:#111117;border:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
 .sheet label{font-size:14px;color:var(--mute)}
-.sheet select{width:100%;height:56px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px 'Noto Kufi Arabic',sans-serif;padding:0 16px}
-.sw{display:flex;gap:14px;margin-top:10px}
-.sw button{width:56px;height:56px;border-radius:28px;border:2px solid transparent}
-.sw button[aria-pressed=true]{border-color:#fff}
+.sheet select{width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px 'Noto Kufi Arabic',sans-serif;padding:0 16px}
+.sw{display:flex;gap:8px;margin-top:8px}
+.sw button{width:44px;height:44px;border-radius:22px;border:2px solid transparent;flex:none}
+.sw button[aria-pressed=true]{border-color:#111117;box-shadow:0 0 0 3px #fff}
 </style>
 <div id="panel" role="dialog" aria-label="الإعدادات">
 <div class="sheet">
 <div style="font-size:22px">الإعدادات</div>
-<div><label for="citySel">المدينة (لمواعيد الصلاة والطقس)</label><select id="citySel"></select></div>
+<div><label>الموقع (لمواعيد الصلاة والطقس)</label><div class="seg" id="locSeg"><button data-l="fixed">مدينة ثابتة</button><button data-l="auto">تلقائي من الـ GPS</button></div><select id="citySel" aria-label="المدينة"></select></div>
 <div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="night">ليلي</button></div></div>
-<div><label>لون الإضاءة</label><div class="sw" id="sw"></div></div>
+<div><label>لون النهار</label><div class="sw" id="sw_day"></div></div>
+<div><label>لون الليل</label><div class="sw" id="sw_night"></div></div>
 <div id="note" style="font-size:13px;color:var(--dim);font-weight:300;line-height:1.7"></div>
 <button id="closeBtn" class="bigbtn" style="background:#F2EFF8;color:#0A0A0D;border:0;font-weight:500">تم</button>
 </div>
@@ -187,7 +188,7 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 <script>
 {
 const $=id=>document.getElementById(id);
-let last=null,geoOK=false,coords=null,lastKmh=0;
+let last=null,geoOK=false,coords=null,lastKmh=0,lastCity=null;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 // scale stage to any screen
@@ -196,18 +197,21 @@ const fit=()=>{const w=document.documentElement.clientWidth||innerWidth,h=docume
 addEventListener('resize',fit);addEventListener('orientationchange',fit);document.addEventListener('fullscreenchange',()=>setTimeout(fit,200));fit();setTimeout(fit,500);
 
 // cities
-const C=[['الرياض',24.7136,46.6753],['جدة',21.4858,39.1925],['مكة المكرمة',21.3891,39.8579],['المدينة المنورة',24.5247,39.5692],['الدمام',26.4207,50.0888],['الخبر',26.2172,50.1971],['الأحساء',25.3833,49.5867],['الطائف',21.2703,40.4158],['أبها',18.2164,42.5053],['تبوك',28.3838,36.555],['بريدة',26.326,43.975],['حائل',27.5114,41.7208],['جازان',16.8892,42.5511],['نجران',17.4924,44.1277],['الجبيل',27.0046,49.646],['ينبع',24.0895,38.0618]];
-let ci=+store.get('ob_city',0);if(!(ci>=0&&ci<C.length))ci=0;
+const C=[['تربة',21.2142,41.6331],['الرياض',24.7136,46.6753],['جدة',21.4858,39.1925],['مكة المكرمة',21.3891,39.8579],['المدينة المنورة',24.5247,39.5692],['الدمام',26.4207,50.0888],['الخبر',26.2172,50.1971],['الأحساء',25.3833,49.5867],['الطائف',21.2703,40.4158],['أبها',18.2164,42.5053],['تبوك',28.3838,36.555],['بريدة',26.326,43.975],['حائل',27.5114,41.7208],['جازان',16.8892,42.5511],['نجران',17.4924,44.1277],['الجبيل',27.0046,49.646],['ينبع',24.0895,38.0618]];
+let ci=+store.get('ob_city2',0);if(!(ci>=0&&ci<C.length))ci=0;
+let locMode=store.get('ob_loc','fixed');
+const place=()=>locMode==='auto'&&coords?[0,coords.latitude,coords.longitude]:C[ci];
 $('citySel').innerHTML=C.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').join('');
 
-// glow colours
-const G=['#7A2333','#5B4BD6','#B8873A','#3F8FB8','#9AA0AA'];
-const gKey=()=>document.body.classList.contains('day')?'ob_glow_day':'ob_glow_night';
-const gDef=()=>document.body.classList.contains('day')?2:0;
-let gi=0;const loadGlow=()=>{gi=+store.get(gKey(),gDef());if(!(gi>=0&&gi<G.length))gi=gDef()};
-const setGlow=()=>{const r=document.documentElement.style;r.setProperty('--glow',G[gi]);r.setProperty('--glowS',G[gi]+'55');document.querySelectorAll('.gfill').forEach(e=>e.setAttribute('fill',G[gi]));
- $('sw').innerHTML=G.map((g,i)=>'<button style="background:'+g+'" aria-label="لون '+(i+1)+'" aria-pressed="'+(i===gi)+'" data-i="'+i+'"></button>').join('')};
-$('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gi=+b.dataset.i;store.set(gKey(),gi);setGlow()});
+// glow colours: one for day (light by default), one for night (dark by default)
+const G=[['عنابي','#7A2333'],['أحمر','#C0392B'],['عنبري','#B8873A'],['شمبانيا','#E3C58A'],['زمردي','#1F8A5B'],['تركوازي','#2BB3B1'],['أزرق','#2F6FDB'],['ثلجي','#9CC9F0'],['بنفسجي','#6A4FD8'],['أبيض','#F2F2F5']];
+const DEF={day:'#E3C58A',night:'#7A2333'};
+const isDay=()=>document.body.classList.contains('day');
+const getG=w=>{const v=store.get('ob_g_'+w,DEF[w]);return /^#[0-9A-F]{6}$/i.test(v)?v:DEF[w]};
+const setGlow=()=>{const g=getG(isDay()?'day':'night'),r=document.documentElement.style;r.setProperty('--glow',g);r.setProperty('--glowS',g+'55');document.querySelectorAll('.gfill').forEach(e=>e.setAttribute('fill',g));
+ ['day','night'].forEach(w=>{const cur=getG(w);$('sw_'+w).innerHTML=G.map(([n,h])=>'<button style="background:'+h+'" aria-label="'+n+'" title="'+n+'" aria-pressed="'+(h===cur)+'" data-h="'+h+'"></button>').join('')})};
+['day','night'].forEach(w=>$('sw_'+w).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_g_'+w,b.dataset.h);setGlow()}));
+const loadGlow=()=>{};
 
 // date & clock
 const fmt=(o,cal)=>new Intl.DateTimeFormat('ar-SA-u-nu-latn'+(cal?'-ca-'+cal:''),o);
@@ -234,7 +238,7 @@ const times=(d,lat,lng)=>{let y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate();
  let ram=false;try{ram=fmt({month:'numeric'},'islamic-umalqura').format(d).replace(/\D/g,'')==='9'}catch(e){}
  return[['الفجر',f],['الظهر',z],['العصر',a],['المغرب',mg],['العشاء',mg+(ram?2:1.5)]]};
 const hm=h=>{let t=Math.round(h*60);const H=Math.floor(t/60)%24,M=t%60;return pad(H%12||12)+':'+pad(M)};
-const prayer=d=>{const c=coords?[0,coords.latitude,coords.longitude]:C[ci];let list=times(d,c[1],c[2]);const now=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;
+const prayer=d=>{const c=place();let list=times(d,c[1],c[2]);const now=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;
  let n=list.find(p=>p[1]>now),add=0;
  if(!n){const t=new Date(d);t.setDate(t.getDate()+1);n=times(t,c[1],c[2])[0];add=24}
  const left=Math.max(0,Math.round((n[1]+add-now)*60));
@@ -244,18 +248,20 @@ const prayer=d=>{const c=coords?[0,coords.latitude,coords.longitude]:C[ci];let l
 
 // day / night: day mode is brighter and bolder for sunlight
 let mode=store.get('ob_mode','auto');
-const applyMode=()=>{let day=mode==='day';if(mode==='auto'){const d=new Date(),c=coords?[0,coords.latitude,coords.longitude]:C[ci],t=times(d,c[1],c[2]),now=d.getHours()+d.getMinutes()/60;day=now>t[0][1]+1.2&&now<t[3][1]}
+const applyMode=()=>{let day=mode==='day';if(mode==='auto'){const d=new Date(),c=place(),t=times(d,c[1],c[2]),now=d.getHours()+d.getMinutes()/60;day=now>t[0][1]+1.2&&now<t[3][1]}
  document.body.classList.toggle('day',day);loadGlow();setGlow();document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))};
 $('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;store.set('ob_mode',mode);applyMode()});
 applyMode();setInterval(applyMode,60000);
-const showCity=()=>{if(!coords)$('city').textContent=C[ci][0];$('citySel').value=ci};
-$('citySel').addEventListener('change',e=>{ci=+e.target.value;store.set('ob_city',ci);showCity();tick();weather()});
+const showCity=()=>{if(locMode==='fixed'||!coords)$('city').textContent=C[ci][0];$('citySel').value=ci;$('citySel').style.display=locMode==='fixed'?'block':'none';document.querySelectorAll('#locSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===locMode))};
+$('locSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;locMode=b.dataset.l;store.set('ob_loc',locMode);lastCity=null;showCity();tick();weather();if(locMode==='auto'&&coords)updCity(coords.latitude,coords.longitude)});
+$('citySel').addEventListener('change',e=>{ci=+e.target.value;store.set('ob_city2',ci);showCity();tick();weather()});
 showCity();tick();setInterval(tick,15000);
 
 // speed + weather: work when the page runs in the screen's own browser
-const weather=()=>{const c=coords||{latitude:C[ci][1],longitude:C[ci][2]};
- fetch('https://api.open-meteo.com/v1/forecast?latitude='+c.latitude.toFixed(3)+'&longitude='+c.longitude.toFixed(3)+'&current=temperature_2m')
- .then(r=>r.json()).then(j=>{const t=j&&j.current&&j.current.temperature_2m;if(typeof t==='number')$('temp').textContent=Math.round(t)+'°'}).catch(()=>{})};
+const showTemp=()=>{const t=store.get('ob_temp_'+(locMode==='fixed'?ci:'gps'),'');$('temp').textContent=t?t+'°':'—'};
+const weather=()=>{const c=place();showTemp();
+ fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+c[1]).toFixed(3)+'&longitude='+(+c[2]).toFixed(3)+'&current=temperature_2m')
+ .then(r=>r.json()).then(j=>{const t=j&&j.current&&j.current.temperature_2m;if(typeof t==='number'){store.set('ob_temp_'+(locMode==='fixed'?ci:'gps'),Math.round(t));showTemp()}}).catch(()=>{})};
 const near=(la,ln)=>{let b=0,bd=1e9;C.forEach((c,i)=>{const dd=(c[1]-la)**2+(c[2]-ln)**2;if(dd<bd){bd=dd;b=i}});return b};
 
 // trip computer (works offline, from GPS)
@@ -272,6 +278,7 @@ const tripPoint=(k,kmh)=>{if(k.accuracy&&k.accuracy>40)return;
 $('tripReset').addEventListener('click',()=>{trip=newTrip();prevPt=null;store.set('ob_trip',JSON.stringify(trip));showTrip()});
 showTrip();setInterval(showTrip,30000);
 let map=null,me=null,follow=true;
+const updCity=(la,ln)=>{lastCity=[la,ln];$('city').textContent=C[near(la,ln)][0];cityName(la.toFixed(5),ln.toFixed(5))};
 const cityName=(la,ln)=>fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+ln+'&localityLanguage=ar').then(r=>r.json()).then(j=>{const a=j.locality||'',b=j.city||j.principalSubdivision||'';const t=a&&b&&a!==b?a+'، '+b:(a||b);if(t)$('city').textContent=t}).catch(()=>{});
 const live=(la,ln,hd)=>{if(typeof L==='undefined')return;
  if(!map){$('live').style.display='block';map=L.map('live',{zoomControl:false,attributionControl:true}).setView([la,ln],16);
@@ -280,18 +287,18 @@ const live=(la,ln,hd)=>{if(typeof L==='undefined')return;
   map.on('dragstart',()=>{follow=false;setTimeout(()=>follow=true,15000)})}
  me.setLatLng([la,ln]);const el=me.getElement&&me.getElement();if(el&&hd!=null&&!isNaN(hd)){const i=el.querySelector('i');if(i)i.style.transform='rotate('+hd+'deg)'}
  if(follow)map.panTo([la,ln],{animate:true})};
-let lastCity=null;
+
 try{navigator.geolocation.watchPosition(p=>{geoOK=true;const k=p.coords;let v=k.speed;
  if((v==null||isNaN(v))&&last){const dt=(p.timestamp-last.t)/1000,dx=Math.hypot((k.latitude-last.la)*111320,(k.longitude-last.ln)*111320*cos(k.latitude));v=dt>=1?dx/dt:lastKmh/3.6}
  last={t:p.timestamp,la:k.latitude,ln:k.longitude};
  let kmh=Math.max(0,Math.round((v||0)*3.6));if(kmh>250||(k.accuracy&&k.accuracy>50))kmh=lastKmh;$('speed').textContent=kmh;tripPoint(k,Math.min(kmh,lastKmh+25));lastKmh=kmh;
  const first=!coords;coords={latitude:k.latitude,longitude:k.longitude};
  live(k.latitude,k.longitude,k.heading);
- if(first){weather();tick()}
- if(!lastCity||Math.hypot(k.latitude-lastCity[0],k.longitude-lastCity[1])>0.02){lastCity=[k.latitude,k.longitude];$('city').textContent=C[near(k.latitude,k.longitude)][0];cityName(k.latitude.toFixed(5),k.longitude.toFixed(5))}
+ if(first&&locMode==='auto'){weather();tick()}
+ if(locMode==='auto'&&(!lastCity||Math.hypot(k.latitude-lastCity[0],k.longitude-lastCity[1])>0.02))updCity(k.latitude,k.longitude);
 },()=>{},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}catch(e){}
 weather();setInterval(weather,15*60000);
-setTimeout(()=>{$('note').textContent=geoOK?'الموقع شغال: الخريطة والسرعة ومواعيد الصلاة على موقعك الدقيق.':'الخريطة الحية والسرعة والحرارة تحتاج فتح الصفحة من رابط https والسماح بالموقع. مواعيد الصلاة محسوبة على تقويم أم القرى وقد تختلف دقيقة أو دقيقتين.'},4000);
+setTimeout(()=>{$('note').textContent=geoOK?'الموقع شغال. الصلاة والساعة والعداد والرحلة تشتغل بدون نت؛ الحرارة تتحدث لما يتوفر نت وتبقى آخر قراءة محفوظة.':'الخريطة الحية والسرعة والحرارة تحتاج فتح الصفحة من رابط https والسماح بالموقع. مواعيد الصلاة محسوبة على تقويم أم القرى وقد تختلف دقيقة أو دقيقتين.'},4000);
 
 // wake lock, fullscreen, settings
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
