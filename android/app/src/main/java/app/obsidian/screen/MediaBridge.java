@@ -51,6 +51,21 @@ public class MediaBridge {
         }
     }
 
+    /** The session that is playing right now, or null. */
+    private MediaController playing() {
+        if (!hasAccess()) return null;
+        try {
+            MediaSessionManager m = (MediaSessionManager) act.getSystemService(Context.MEDIA_SESSION_SERVICE);
+            List<MediaController> list = m.getActiveSessions(new ComponentName(act, MediaListener.class));
+            if (list == null) return null;
+            for (MediaController c : list) {
+                PlaybackState p = c.getPlaybackState();
+                if (p != null && p.getState() == PlaybackState.STATE_PLAYING) return c;
+            }
+        } catch (Exception ignored) { }
+        return null;
+    }
+
     private MediaController current() {
         if (!hasAccess()) return null;
         try {
@@ -135,7 +150,9 @@ public class MediaBridge {
 
     @JavascriptInterface
     public void cmd(String what) {
-        MediaController c = current();
+        // Something playing (an app here, or the phone over Bluetooth) gets the command directly.
+        // Otherwise the system media keys go to whatever played last, including the phone's Bluetooth audio.
+        MediaController c = playing();
         if (c == null) { key(what); return; }
         MediaController.TransportControls t = c.getTransportControls();
         PlaybackState p = c.getPlaybackState();
