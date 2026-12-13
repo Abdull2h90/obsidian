@@ -259,7 +259,7 @@ body.tex-leather .glass{background-image:radial-gradient(circle at 30% 20%,rgba(
 <div style="font-size:22px">الإعدادات</div>
 <div><label>الموقع (لمواعيد الصلاة والطقس)</label><div class="seg" id="locSeg"><button data-l="fixed">مدينة ثابتة</button><button data-l="auto">تلقائي من الـ GPS</button></div><select id="citySel" aria-label="المدينة"></select></div>
 <div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="night">ليلي</button></div></div>
-<div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label></div>
+<div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label class="chk"><input type="checkbox" id="sndOn" checked> نغمة الترحيب</label><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
 <div><label>الخط</label><div class="seg" id="fSeg" style="flex-wrap:wrap"></div></div>
 <div><label>خامة البطاقات</label><div class="seg" id="tSeg"><button data-t="none">بدون</button><button data-t="carbon">كربون</button><button data-t="metal">معدن</button><button data-t="leather">جلد</button></div></div>
 <div><label>شكل الساعة</label><div class="seg" id="hSeg"><button data-h="12">12 ساعة</button><button data-h="24">24 ساعة</button></div></div>
@@ -431,6 +431,20 @@ $('tSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 // travel dua
 $('duaBtn').addEventListener('click',()=>$('dua').classList.add('open'));$('dua').addEventListener('click',()=>$('dua').classList.remove('open'));
 
+// welcome chime: a soft bell arpeggio made in the browser, no sound file needed
+const chime=(ac,out)=>{const t0=ac.currentTime+.05,master=ac.createGain();master.gain.value=.55;
+ const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;master.connect(lp);lp.connect(out);
+ const dl=ac.createDelay(1);dl.delayTime.value=.27;const fb=ac.createGain();fb.gain.value=.32;const wet=ac.createGain();wet.gain.value=.35;
+ master.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(lp);
+ const bell=(f,t,v,len)=>{[[1,1],[2,.28],[3.01,.09],[.5,.18]].forEach(([m,g])=>{const o=ac.createOscillator(),e=ac.createGain();o.type='sine';o.frequency.value=f*m;
+  e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*g,t+.015);e.gain.exponentialRampToValueAtTime(.0001,t+len*(m>1?.55:1));o.connect(e);e.connect(master);o.start(t);o.stop(t+len+.1)})};
+ bell(587.33,t0,.32,2.6);bell(880,t0+.2,.28,2.6);bell(739.99,t0+.4,.26,2.8);bell(1174.66,t0+.7,.3,3.6);bell(293.66,t0+.7,.22,3.8);
+ return 4.6};
+let actx=null;const playChime=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const go=()=>chime(actx,actx.destination);
+ if(actx.state==='suspended'){actx.resume().then(()=>{if(actx.state==='running')go()}).catch(()=>{})}else go()}catch(e){}};
+$('sndOn').checked=store.get('ob_snd','1')==='1';$('sndOn').addEventListener('change',e=>store.set('ob_snd',e.target.checked?'1':'0'));
+$('sndTest').addEventListener('click',playChime);
+
 // welcome, clock format, speed limit, home, zoom, prayer list, history
 const nm=store.get('ob_name','');$('nameIn').value=nm;$('welOn').checked=store.get('ob_wel','1')==='1';
 {const d=new Date(),h=d.getHours(),wd=d.getDay();
@@ -444,7 +458,7 @@ const nm=store.get('ob_name','');$('nameIn').value=nm;$('welOn').checked=store.g
  if(hm===9)ph='رمضان كريم';else if((hm===10&&hd<=3)||(hm===12&&hd>=10&&hd<=13))ph='عيدكم مبارك';else if(wd===5)ph='جمعة مباركة';
  $('wSub').textContent=ph+' · '+fmt({weekday:'long'}).format(d)}
 const endWel=()=>{$('welcome').classList.add('out')};
-if($('welOn').checked){setTimeout(endWel,5300);$('welcome').addEventListener('click',()=>{endWel();$('ui').style.animation='uiIn .6s both'})}
+if($('welOn').checked){setTimeout(endWel,5300);if($('sndOn').checked){setTimeout(playChime,550);let once=false;$('welcome').addEventListener('pointerdown',()=>{if(!once&&actx&&actx.state!=='running'){once=true;playChime()}},{once:true})}$('welcome').addEventListener('click',()=>{endWel();$('ui').style.animation='uiIn .6s both'})}
 else{$('welcome').style.display='none';document.body.classList.add('nowel')}
 $('nameIn').addEventListener('input',e=>{store.set('ob_name',e.target.value.trim())});
 $('welOn').addEventListener('change',e=>store.set('ob_wel',e.target.checked?'1':'0'));
