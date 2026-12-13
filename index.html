@@ -21,6 +21,17 @@ body{color:var(--ink);font-family:'Noto Kufi Arabic',system-ui,sans-serif;-webki
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:2px}
+body.day{--mute:#DCD9E4;--dim:#C4C0CE;--line:rgba(255,255,255,.22)}
+body.day #clock{font-weight:300}
+body.day .trip b,body.day #speed{font-weight:400}
+body.day [style*="font-weight:300"]{font-weight:400!important}
+body.day [style*="font-weight:200"],body.day [style*="font-weight:100"]{font-weight:300!important}
+body.day .glass{background:#18181E;border-color:rgba(255,255,255,.24)}
+body.day .chip{background:#121216;border-color:rgba(255,255,255,.28)}
+body.day .dock{background:#18181E;border-color:rgba(255,255,255,.24)}
+body.day .amb{opacity:.35}
+body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(1.4) saturate(.75)}
+.seg{display:flex;gap:10px;margin-top:10px}.seg button{flex:1;height:52px;border-radius:16px;background:#1A1A22;border:1px solid var(--line);font-size:15px}.seg button[aria-pressed=true]{background:#F2EFF8;color:#0A0A0D}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -163,6 +174,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #fff
 <div class="sheet">
 <div style="font-size:22px">الإعدادات</div>
 <div><label for="citySel">المدينة (لمواعيد الصلاة والطقس)</label><select id="citySel"></select></div>
+<div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري (أوضح في الشمس)</button><button data-m="night">ليلي</button></div></div>
 <div><label>لون الإضاءة</label><div class="sw" id="sw"></div></div>
 <div id="note" style="font-size:13px;color:var(--dim);font-weight:300;line-height:1.7"></div>
 <button id="closeBtn" class="bigbtn" style="background:#F2EFF8;color:#0A0A0D;border:0;font-weight:500">تم</button>
@@ -190,7 +202,7 @@ $('citySel').innerHTML=C.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').j
 
 // glow colours
 const G=['#7A2333','#5B4BD6','#B8873A','#3F8FB8','#9AA0AA'];
-let gi=+store.get('ob_glow',0);if(!(gi>=0&&gi<G.length))gi=0;
+let gi=+store.get('ob_glow',2);if(!(gi>=0&&gi<G.length))gi=0;
 const setGlow=()=>{const r=document.documentElement.style;r.setProperty('--glow',G[gi]);r.setProperty('--glowS',G[gi]+'55');document.querySelectorAll('.gfill').forEach(e=>e.setAttribute('fill',G[gi]));
  $('sw').innerHTML=G.map((g,i)=>'<button style="background:'+g+'" aria-label="لون '+(i+1)+'" aria-pressed="'+(i===gi)+'" data-i="'+i+'"></button>').join('')};
 $('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gi=+b.dataset.i;store.set('ob_glow',gi);setGlow()});
@@ -228,6 +240,13 @@ const prayer=d=>{const c=coords?[0,coords.latitude,coords.longitude]:C[ci];let l
  $('pName').textContent=n[0];$('pTime').textContent=hm(n[1]);
  $('pLeft').textContent=left>=60?'بعد '+Math.floor(left/60)+' س و'+(left%60)+' د':'بعد '+left+' دقيقة'};
 
+
+// day / night: day mode is brighter and bolder for sunlight
+let mode=store.get('ob_mode','auto');
+const applyMode=()=>{let day=mode==='day';if(mode==='auto'){const d=new Date(),c=coords?[0,coords.latitude,coords.longitude]:C[ci],t=times(d,c[1],c[2]),now=d.getHours()+d.getMinutes()/60;day=now>t[0][1]+1.2&&now<t[3][1]}
+ document.body.classList.toggle('day',day);document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))};
+$('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;store.set('ob_mode',mode);applyMode()});
+applyMode();setInterval(applyMode,60000);
 const showCity=()=>{if(!coords)$('city').textContent=C[ci][0];$('citySel').value=ci};
 $('citySel').addEventListener('change',e=>{ci=+e.target.value;store.set('ob_city',ci);showCity();tick();weather()});
 showCity();tick();setInterval(tick,15000);
