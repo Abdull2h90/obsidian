@@ -32,12 +32,31 @@ body.day .dock{background:#18181E;border-color:rgba(255,255,255,.24)}
 body.day .amb{opacity:.35}
 body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(1.4) saturate(.75)}
 .seg{display:flex;gap:10px;margin-top:10px}.seg button{flex:1;height:52px;border-radius:16px;background:#1A1A22;border:1px solid var(--line);font-size:15px}.seg button[aria-pressed=true]{background:#F2EFF8;color:#0A0A0D}
-#welcome{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(40% 50% at 50% 50%,var(--glowS),transparent 70%),#050507;transition:opacity .8s}
-#welcome.out{opacity:0;pointer-events:none}
-#welcome{animation:wOut .8s 3.5s forwards}@keyframes wOut{to{opacity:0;visibility:hidden}}
-#welcome b{font-weight:300;font-size:56px;color:#F6F4FA;animation:wIn 1.2s ease-out}
-#welcome span{font-size:18px;color:var(--mute);font-weight:300}
-@keyframes wIn{from{opacity:0;transform:translateY(12px);letter-spacing:6px}to{opacity:1;transform:none}}
+#welcome{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#030304;cursor:pointer;animation:wOut .9s 5.2s forwards}
+#welcome.out{opacity:0;visibility:hidden;transition:opacity .9s,visibility 0s .9s}
+@keyframes wOut{to{opacity:0;visibility:hidden}}
+#welcome .halo{position:absolute;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,var(--glowS) 0%,transparent 62%);opacity:0;animation:fIn 2s .6s ease-out forwards}
+#welcome .beam{position:absolute;top:50%;height:1px;width:0;margin-top:-118px;background:linear-gradient(90deg,transparent,var(--glow),#fff,var(--glow),transparent);animation:beam 1.6s .15s cubic-bezier(.2,.7,.2,1) forwards}
+#welcome .emb{position:relative;width:170px;height:170px;margin-top:-40px}
+#welcome .emb svg{position:absolute;inset:0}
+#welcome .ring{stroke-dasharray:503;stroke-dashoffset:503;animation:draw 1.5s .7s cubic-bezier(.6,0,.2,1) forwards}
+#welcome .ring2{stroke-dasharray:440;stroke-dashoffset:-440;animation:draw 1.5s .9s cubic-bezier(.6,0,.2,1) forwards;opacity:.5}
+#welcome .mono{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;font-weight:300;color:#F6F4FA;opacity:0;transform:scale(.85);animation:mono 1.1s 1.5s ease-out forwards}
+#welcome .shine{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+#welcome .shine i{position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:shine 1s 2.3s ease-in-out forwards}
+#welcome b{margin-top:34px;font-weight:300;font-size:46px;letter-spacing:.5px;color:#F6F4FA;opacity:0;filter:blur(8px);transform:translateY(10px);animation:txt 1.2s 2.6s ease-out forwards}
+#welcome span{margin-top:10px;font-size:17px;font-weight:300;color:var(--mute);opacity:0;animation:fIn 1s 3.3s forwards}
+#welcome .line{margin-top:22px;height:2px;width:0;background:linear-gradient(90deg,transparent,var(--glow),transparent);animation:line 1.4s 3.1s ease-out forwards}
+@keyframes beam{0%{width:0;opacity:1}60%{width:900px;opacity:1}100%{width:1100px;opacity:0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes mono{to{opacity:1;transform:none}}
+@keyframes shine{to{left:130%}}
+@keyframes txt{to{opacity:1;filter:none;transform:none}}
+@keyframes fIn{to{opacity:1}}
+@keyframes line{to{width:260px}}
+#ui{animation:uiIn 1.1s 4.9s both ease-out}
+body.nowel #ui{animation:none}
+@keyframes uiIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 .chip.over{background:#7a1010!important;border-color:#ff5a5a!important}.chip.over #speed{color:#fff!important;font-weight:400!important}
 #prayBox{width:230px;display:flex;align-items:center;gap:12px;background:none;border:0;padding:6px 8px;border-radius:18px;text-align:right}
 #prayBox.soon{animation:pg 1.6s ease-in-out infinite}
@@ -68,7 +87,15 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 </style>
 <div id="wrap"><div id="stage">
 <div class="amb"></div><div class="strip"></div>
-<div id="welcome" aria-hidden="true"><b id="wName">أهلًا بك</b><span id="wSub"></span></div>
+<div id="welcome" aria-hidden="true">
+<div class="halo"></div><div class="beam"></div>
+<div class="emb">
+<svg viewBox="0 0 170 170" aria-hidden="true"><circle class="ring" cx="85" cy="85" r="80" fill="none" stroke="var(--glow)" stroke-width="1.6" transform="rotate(-90 85 85)"></circle><circle class="ring2" cx="85" cy="85" r="70" fill="none" stroke="#F6F4FA" stroke-width=".8" transform="rotate(90 85 85)"></circle></svg>
+<div class="mono" id="wMono"><svg width="46" height="56" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1 L22 26 L12 20 L2 26 Z" fill="#F6F4FA"></path></svg></div>
+<div class="shine"><i></i></div>
+</div>
+<b id="wName">أهلًا بك</b><div class="line"></div><span id="wSub"></span>
+</div>
 <div id="ui">
 
 <div class="top">
@@ -351,8 +378,12 @@ setTimeout(()=>{$('note').textContent=geoOK?'الموقع شغال. الصلاة
 
 // welcome, clock format, speed limit, home, zoom, prayer list, history
 const nm=store.get('ob_name','');$('nameIn').value=nm;$('welOn').checked=store.get('ob_wel','1')==='1';
-$('wName').textContent=nm?'مرحبًا '+nm:'أهلًا بك';$('wSub').textContent=fmt({weekday:'long'}).format(new Date())+' · طريق آمن';
-if($('welOn').checked)setTimeout(()=>$('welcome').classList.add('out'),2300);else $('welcome').classList.add('out');
+$('wName').textContent=nm?'مرحبًا '+nm:'أهلًا بك';
+if(nm){$('wMono').textContent=nm.trim().charAt(0)}
+{const d=new Date(),h=d.getHours(),g=h<12?'صباح الخير':h<18?'نهارك سعيد':'مساء الخير';$('wSub').textContent=g+' · '+fmt({weekday:'long'}).format(d)+' · رحلة آمنة'}
+const endWel=()=>{$('welcome').classList.add('out')};
+if($('welOn').checked){setTimeout(endWel,5300);$('welcome').addEventListener('click',()=>{endWel();$('ui').style.animation='uiIn .6s both'})}
+else{$('welcome').style.display='none';document.body.classList.add('nowel')}
 $('nameIn').addEventListener('input',e=>{store.set('ob_name',e.target.value.trim())});
 $('welOn').addEventListener('change',e=>store.set('ob_wel',e.target.checked?'1':'0'));
 const showH=()=>document.querySelectorAll('#hSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.h==='24')===h24));
