@@ -439,7 +439,7 @@ body.lite #call.ring .av{animation:none}
 <div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="light">فاتح</button><button data-m="night">ليلي</button></div><label class="chk"><input type="checkbox" id="autoLight"> في الوضع التلقائي: النهار يكون فاتح (أوضح تحت الشمس)</label></div>
 <div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label style="display:block;margin-top:12px">نغمة الترحيب</label><div class="seg" id="toneSeg"><button data-n="soft">ناعمة</button><button data-n="calm">سينمائية هادئة</button><button data-n="none">بدون نغمة</button></div><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
 <div><label>ثيمات جاهزة</label><div class="seg" id="thSeg"><button data-t="royal">ملكي</button><button data-t="sport">رياضي</button><button data-t="classic">كلاسيكي</button></div></div>
-<div><label>وضع الانتظار</label><div class="seg" id="sbSeg"><button data-s="digital">ساعة رقمية</button><button data-s="classic">ساعة كلاسيكية</button></div><label class="chk"><input type="checkbox" id="sbAuto" checked> تطلع الساعة تلقائي إذا وقفت السيارة دقيقتين، وترجع الواجهة إذا تحركت</label><label class="chk"><input type="checkbox" id="arOn" checked> ملخص الرحلة لما توصل المنزل</label></div>
+<div><label>وضع الانتظار</label><div class="seg" id="sbSeg"><button data-s="digital">ساعة رقمية</button><button data-s="classic">ساعة كلاسيكية</button></div><label class="chk"><input type="checkbox" id="sbAuto" checked> تطلع الساعة تلقائي إذا وقفت السيارة 4 دقايق، وترجع الواجهة إذا تحركت</label><label class="chk"><input type="checkbox" id="arOn" checked> ملخص الرحلة لما توصل المنزل</label></div>
 <div><label>الأداء</label><label class="chk"><input type="checkbox" id="liteOn"> وضع خفيف للشاشات الضعيفة (يوقف الحركات والتوهج المتحرك)</label><div id="devInfo" class="hist"></div></div>
 <div><label>الصيانة</label>
 <label for="odoIn" style="display:block;margin-top:6px;font-size:13px">عداد السيارة الحالي (كم) — تكتبه مرة وحدة والباقي يُحسب من الـ GPS</label><input id="odoIn" class="fld" type="number" inputmode="numeric" placeholder="مثال: 87000">
@@ -784,8 +784,13 @@ const chimeCalm=(ac,out)=>{const t0=ac.currentTime+.05,T=10;
 const toneKind=()=>{let v=store.get('ob_tone','calm');if(v==='cine')v='soft';return ['soft','calm','none'].includes(v)?v:'calm'};
 const longTone=()=>toneKind()!=='none';
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-let actx=null,curOut=null;const stopChime=()=>{if(!curOut||!actx)return;const o=curOut;curOut=null;try{o.gain.cancelScheduledValues(actx.currentTime);o.gain.setTargetAtTime(0,actx.currentTime,.06);setTimeout(()=>{try{o.disconnect()}catch(e){}},600)}catch(e){}};
-const playChime=()=>{if(toneKind()==='none')return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const go=()=>{stopChime();const out=actx.createGain();out.connect(actx.destination);curOut=out;({calm:chimeCalm,soft:chimeSoft})[toneKind()](actx,out)};
+let actx=null,curOut=null;const stopChime=()=>{try{if(toneEl){toneEl.pause();toneEl=null}}catch(e){}if(!curOut||!actx)return;const o=curOut;curOut=null;try{o.gain.cancelScheduledValues(actx.currentTime);o.gain.setTargetAtTime(0,actx.currentTime,.06);setTimeout(()=>{try{o.disconnect()}catch(e){}},600)}catch(e){}};
+// the tones are also saved as sound files: the car app plays files without a tap, which the screen's audio engine may not allow
+let toneEl=null;
+const playChime=()=>{if(toneKind()==='none')return;stopChime();
+ try{if(toneEl){toneEl.pause();toneEl=null}const a=new Audio('tone-'+toneKind()+'.mp3');a.volume=1;toneEl=a;
+  a.play().then(()=>{}).catch(()=>{toneEl=null;playSynth()})}catch(e){playSynth()}};
+const playSynth=()=>{if(toneKind()==='none')return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const go=()=>{stopChime();const out=actx.createGain();out.connect(actx.destination);curOut=out;({calm:chimeCalm,soft:chimeSoft})[toneKind()](actx,out)};
  if(actx.state==='suspended'){actx.resume().then(()=>{if(actx.state==='running')go()}).catch(()=>{})}else go()}catch(e){}};
 
 $('sndTest').addEventListener('click',playChime);
@@ -881,7 +886,7 @@ const showArrive=()=>{$('arTitle').textContent='وصلت '+(store.get('ob_hname'
 const motion=kmh=>{const now=Date.now();if(kmh>5){stillSince=null;arrived=false;sbDismissed=false;if(sbOn&&!sbManual)showSB(false);return}
  if(stillSince==null)stillSince=now;const st=now-stillSince;
  if(!arrived&&st>60e3&&trip.d>1000&&$('arOn').checked&&!sbOn&&atHome()){arrived=true;showArrive()}
- if(st>120e3&&!sbDismissed&&$('sbAuto').checked&&!sbOn&&!$('adhan').classList.contains('on')&&!$('dua').classList.contains('open')&&!$('mp').classList.contains('open')&&!$('panel').classList.contains('open')){$('arrive').classList.remove('on');showSB(true)}};
+ if(st>240e3&&!sbDismissed&&$('sbAuto').checked&&!sbOn&&!$('adhan').classList.contains('on')&&!$('dua').classList.contains('open')&&!$('mp').classList.contains('open')&&!$('panel').classList.contains('open')){$('arrive').classList.remove('on');showSB(true)}};
 // welcome, clock format, speed limit, home, zoom, prayer list, history
 const nm=store.get('ob_name','');$('nameIn').value=nm;$('welOn').checked=store.get('ob_wel','1')==='1';
 {const d=new Date(),h=d.getHours(),wd=d.getDay();
@@ -920,7 +925,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='44';
+const APPV='45';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
