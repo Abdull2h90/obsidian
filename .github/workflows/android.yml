@@ -31,11 +31,31 @@ jobs:
       - name: Name the APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Obsidian.apk
 
+      # Lite build: no notification access or phone permissions, so Play Protect does not block it.
+      # Music buttons still work through the media keys; song name and call alerts need the full build.
+      - name: Build lite APK
+        run: |
+          python3 - <<'PY'
+          import re
+          p='android/app/src/main/AndroidManifest.xml';s=open(p).read()
+          s=re.sub(r'\s*<service[\s\S]*?</service>','',s)
+          s=re.sub(r'\s*<uses-permission android:name="android.permission.(READ_PHONE_STATE|ANSWER_PHONE_CALLS)" />','',s)
+          open(p,'w').write(s)
+          p='android/app/src/main/java/app/obsidian/screen/MediaBridge.java';s=open(p).read()
+          s=s.replace('public String appVer() { return "2"; }','public String appVer() { return "2 lite"; }')
+          open(p,'w').write(s)
+          PY
+          grep -c "service" android/app/src/main/AndroidManifest.xml || true
+          gradle -p android assembleDebug --no-daemon
+          cp android/app/build/outputs/apk/debug/app-debug.apk Obsidian-lite.apk
+
       - name: Publish download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: app-latest
           name: Obsidian app
-          body: Download Obsidian.apk and install it on the car screen.
-          files: Obsidian.apk
+          body: Obsidian.apk is the full app. If Play Protect blocks it, install Obsidian-lite.apk.
+          files: |
+            Obsidian.apk
+            Obsidian-lite.apk
           make_latest: true

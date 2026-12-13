@@ -677,20 +677,20 @@ setInterval(()=>{if(!document.hidden)up()},700);
 
 // version + support info (runs once the rest of the page is set up)
 setTimeout(()=>{const M=window.ObsMedia;let av='';try{av=M&&M.appVer?M.appVer():''}catch(e){}
- $('verTx').textContent='الشاشة: '+APPV+' · التطبيق: '+(M?(av||'1 (قديم، حمّل الجديد)'):'غير مثبت (تفتحها من المتصفح)');
+ $('verTx').textContent='الشاشة: '+APPV+' · التطبيق: '+(M?(av?av.replace('lite','(خفيف)'):'1 (قديم، حمّل الجديد)'):'غير مثبت (تفتحها من المتصفح)');
  $('verChk').onclick=()=>{$('verChk').textContent='جاري التحقق…';fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{v=v.trim();if(v&&v!==APPV){$('verChk').textContent='فيه تحديث، جاري التحميل…';setTimeout(()=>location.reload(),700)}else $('verChk').textContent='عندك آخر إصدار ✓'}).catch(()=>$('verChk').textContent='ما فيه نت حاليًا')};
  $('diagBtn').onclick=()=>{const d=$('diagTx');let t='';try{t=M&&M.diag?M.diag():'غير متوفر في هذه النسخة'}catch(e){t='خطأ'}d.textContent=t;d.style.display='block'};
 },0);
 // music control (works inside the car app)
 (()=>{const M=window.ObsMedia;if(!M)return;
-let st={},artId='',lastAt=0,mpT=0,dragging=false,generic=false;
+let st={},artId='',lastAt=0,mpT=0,dragging=false,generic=false;let lite=false;try{lite=/lite/.test(M.appVer?M.appVer():'')}catch(e){}
 const fmt=ms=>{ms=Math.max(0,ms|0);const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const sub=$('musIdle').querySelector('div[style*="font-size:13px"]');
 if(sub){sub.textContent='من الجوال بالبلوتوث أو أي تطبيق';sub.insertAdjacentHTML('afterend','<div class="musQ"><button data-q="prev" aria-label="السابق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20L9 12l10-8zM5 19V5"></path></svg></button><button data-q="toggle" aria-label="تشغيل أو إيقاف"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l9 7-9 7z"></path><path d="M17 5v14M21 5v14"></path></svg></button><button data-q="next" aria-label="التالي"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8zM19 5v14"></path></svg></button></div>');
  $('musIdle').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>act(b.dataset.q))}
 const poll=()=>{let j;try{j=JSON.parse(M.state()||'{}')}catch(e){j={}}st=j;lastAt=Date.now();
  const has=!!(j.title||j.pkg);$('musNow').hidden=!has;$('musIdle').style.display=has?'none':'contents';
- if(!has&&sub){if(j.access===false){if(!$('musAcc')){sub.insertAdjacentHTML('afterend','<button id="musAcc" class="musAcc">فعّل التحكم بالموسيقى</button>');$('musAcc').onclick=()=>M.openAccess()}}else if($('musAcc'))$('musAcc').remove()}
+ if(!has&&sub){if(j.access===false&&!lite){if(!$('musAcc')){sub.insertAdjacentHTML('afterend','<button id="musAcc" class="musAcc">فعّل التحكم بالموسيقى</button>');$('musAcc').onclick=()=>M.openAccess()}}else if($('musAcc'))$('musAcc').remove()}
  const g=!has;if(g!==generic||!has){generic=g;$('mp').classList.toggle('gen',g)}
  if(!has){$('mpT').textContent='الموسيقى الحالية';$('mpA').textContent='من الجوال بالبلوتوث أو أي تطبيق';$('mpApp').textContent='';if(artId!==''){artId='';$('mnArt').style.backgroundImage=$('mpArt').style.backgroundImage=''}return}
  $('mnT').textContent=$('mpT').textContent=j.title||j.app||'';$('mnA').textContent=$('mpA').textContent=j.artist||'';$('mpApp').textContent=j.app||'';
@@ -920,7 +920,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='43';
+const APPV='44';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
