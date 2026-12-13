@@ -1,5 +1,5 @@
 // Obsidian offline cache: the page and its libraries load without internet; map tiles already seen stay available.
-const V='obsidian-v8', TILES='obsidian-tiles', MAX_TILES=1500;
+const V='obsidian-v9', TILES='obsidian-tiles', MAX_TILES=1500;
 const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
@@ -9,6 +9,8 @@ async function trim(){const c=await caches.open(TILES),k=await c.keys();for(let 
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
  if(u.hostname==='tile.openstreetmap.org'){e.respondWith(caches.open(TILES).then(async c=>{const hit=await c.match(r);if(hit)return hit;try{const res=await fetch(r);if(res.ok||res.type==='opaque'){c.put(r,res.clone());trim()}return res}catch(err){return hit||Response.error()}}));return}
  if(u.hostname.includes('open-meteo')||u.hostname.includes('bigdatacloud'))return;
- // page and libraries: use the saved copy at once, refresh it in the background when online
+ // the page itself: newest copy when online, saved copy when offline
+ if(r.mode==='navigate'||(u.origin===location.origin&&u.pathname.endsWith('.html'))){e.respondWith(caches.open(V).then(c=>fetch(r).then(res=>{if(res.ok)c.put('./index.html',res.clone());return res}).catch(()=>c.match('./index.html').then(h=>h||c.match('./')))));return}
+ // libraries, fonts, icons: saved copy first, refreshed in the background
  e.respondWith(caches.open(V).then(async c=>{const hit=await c.match(r,{ignoreSearch:u.origin===location.origin});const net=fetch(r).then(res=>{if(res.ok||res.type==='opaque')c.put(r,res.clone());return res}).catch(()=>hit);return hit||net}));
 });

@@ -11,13 +11,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@300;400;500&family=Inter:wght@100;200;300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--glow:#7A2333;--ink:#ECEAF0;--mute:#A9A5B4;--dim:#8E8A99;--line:rgba(255,255,255,.09)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{color:var(--ink);font-family:'Noto Kufi Arabic',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-.num{font-family:'Inter',system-ui,sans-serif}
+body{color:var(--ink);font-family:'Readex Pro','Segoe UI',Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+.num{font-family:'Readex Pro','Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -25,7 +25,7 @@ body.day{--mute:#DCD9E4;--dim:#C4C0CE;--line:rgba(255,255,255,.22)}
 body.day #clock{font-weight:300}
 body.day .trip b,body.day #speed{font-weight:400}
 body.day [style*="font-weight:300"]{font-weight:400!important}
-body.day [style*="font-weight:200"],body.day [style*="font-weight:100"]{font-weight:300!important}
+body.day [style*="font-weight:200"],body.day [style*="font-weight:200"]{font-weight:300!important}
 body.day .glass{background:#18181E;border-color:rgba(255,255,255,.24)}
 body.day .chip{background:#121216;border-color:rgba(255,255,255,.28)}
 body.day .dock{background:#18181E;border-color:rgba(255,255,255,.24)}
@@ -44,7 +44,7 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 #ui{position:absolute;inset:0;padding:18px 22px 16px;display:flex;flex-direction:column;gap:14px}
 .top{flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;padding:0 6px}
 .top .side{width:300px;display:flex;align-items:center;gap:10px}
-#clock{font-weight:100;font-size:50px;letter-spacing:3px;color:#F6F4FA;direction:ltr}
+#clock{font-weight:200;font-size:50px;letter-spacing:3px;color:#F6F4FA;direction:ltr}
 .glass{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 60%);border:1px solid var(--line);border-radius:28px}
 .chip{background:rgba(8,8,11,.84);border:1px solid rgba(255,255,255,.08)}
 </style>
@@ -165,7 +165,7 @@ body.day #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) contrast(
 #panel.open{display:flex}
 .sheet{width:600px;max-height:700px;overflow:auto;padding:24px 30px;border-radius:30px;background:#111117;border:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
 .sheet label{font-size:14px;color:var(--mute)}
-.sheet select{width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px 'Noto Kufi Arabic',sans-serif;padding:0 16px}
+.sheet select{width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px 'Readex Pro',sans-serif;padding:0 16px}
 .sw{display:flex;gap:8px;margin-top:8px}
 .sw button{width:44px;height:44px;border-radius:22px;border:2px solid transparent;flex:none}
 .sw button[aria-pressed=true]{border-color:#111117;box-shadow:0 0 0 3px #fff}
@@ -301,7 +301,7 @@ weather();setInterval(weather,15*60000);
 setTimeout(()=>{$('note').textContent=geoOK?'الموقع شغال. الصلاة والساعة والعداد والرحلة تشتغل بدون نت؛ الحرارة تتحدث لما يتوفر نت وتبقى آخر قراءة محفوظة.':'الخريطة الحية والسرعة والحرارة تحتاج فتح الصفحة من رابط https والسماح بالموقع. مواعيد الصلاة محسوبة على تقويم أم القرى وقد تختلف دقيقة أو دقيقتين.'},4000);
 
 // wake lock, fullscreen, settings
-try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}})}catch(e){}
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
 $('fsBtn').addEventListener('click',()=>{try{const el=document.documentElement;(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen()).catch(()=>{})}catch(e){}});
 $('setBtn').addEventListener('click',()=>$('panel').classList.add('open'));
