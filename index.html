@@ -55,6 +55,7 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #fff
 .mid{flex:1 1 auto;min-height:0;display:flex;gap:14px}
 .map{flex:1 1 0;position:relative;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#0B0C10}
 .music{flex:0 0 400px;padding:22px 26px;display:flex;flex-direction:column;justify-content:space-between}
+#live .dk{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.95) saturate(.6)}
 #live .leaflet-control-attribution{background:rgba(0,0,0,.5);color:#777;font-size:9px}#live .leaflet-control-attribution a{color:#999}
 .me{width:44px;height:44px;display:grid;place-items:center}
 .me i{display:block;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:30px solid #fff;filter:drop-shadow(0 0 10px var(--glow))}
@@ -226,7 +227,7 @@ let map=null,me=null,follow=true;
 const cityName=(la,ln)=>fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+ln+'&localityLanguage=ar').then(r=>r.json()).then(j=>{const a=j.locality||'',b=j.city||j.principalSubdivision||'';const t=a&&b&&a!==b?a+'، '+b:(a||b);if(t)$('city').textContent=t}).catch(()=>{});
 const live=(la,ln,hd)=>{if(typeof L==='undefined')return;
  if(!map){$('live').style.display='block';map=L.map('live',{zoomControl:false,attributionControl:true}).setView([la,ln],16);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'dk',attribution:'&copy; OpenStreetMap'}).addTo(map);
   me=L.marker([la,ln],{icon:L.divIcon({className:'',html:'<div class="me"><i></i></div>',iconSize:[44,44],iconAnchor:[22,22]})}).addTo(map);
   map.on('dragstart',()=>{follow=false;setTimeout(()=>follow=true,15000)})}
  me.setLatLng([la,ln]);const el=me.getElement&&me.getElement();if(el&&hd!=null&&!isNaN(hd)){const i=el.querySelector('i');if(i)i.style.transform='rotate('+hd+'deg)'}
