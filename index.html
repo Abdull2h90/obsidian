@@ -106,6 +106,8 @@ body.tex-leather .glass{background-image:radial-gradient(circle at 30% 20%,rgba(
 @keyframes orb{0%,100%{transform:translate(-120px,40px) scale(1)}50%{transform:translate(140px,-30px) scale(1.12)}}
 #sbRing{position:absolute;width:470px;height:470px;top:125px;left:50%;transform:translateX(-50%)}
 #sbClock{position:relative;margin-top:-40px;font-weight:200;font-size:150px;letter-spacing:6px;line-height:1;color:#F6F4FA;direction:ltr}
+#sbDial{position:relative;display:none;margin-top:-30px}
+#standby.an #sbDial{display:block}#standby.an #sbClock,#standby.an #sbRing{display:none}#standby.an #sbDate{margin-top:6px}#standby.an #sbSun{display:none}
 #sbDate{position:relative;margin-top:14px;font-size:22px;color:var(--mute);font-weight:300}
 #sbPray{position:relative;margin-top:10px;font-size:18px;color:#E9D9B0}
 #sbSun{position:absolute;bottom:6px;left:50%;transform:translateX(-50%)}
@@ -118,9 +120,6 @@ body.day #standby{background:#0b0b0e}body.day #sbClock{font-weight:300}body.day 
 #arrive .gr{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin-top:18px}
 #arrive b{display:block;font-size:40px;font-weight:200;color:#F6F4FA;direction:ltr}#arrive small{font-size:13px;color:var(--dim)}
 body.day #arrive b{font-weight:400}
-/* compass + altitude */
-#nav2{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:14px;height:52px;padding:0 16px;border-radius:26px}
-#nav2 .v{font-size:16px}#nav2 .s{font-size:11px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -221,8 +220,7 @@ body.day #arrive b{font-weight:400}
 <span><span style="display:block;font-size:19px;font-weight:500">خرائط Google</span><span style="display:block;font-size:13px;color:var(--mute);font-weight:300">اضغط لفتح الخرائط</span></span>
 </a>
 <a id="homeNav" href="#" target="_blank" rel="noopener" class="chip" style="position:absolute;top:18px;left:18px;z-index:5;display:flex;align-items:center;gap:10px;height:52px;padding:0 18px;border-radius:26px;font-size:16px">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>البيت</a>
-<div id="nav2" class="chip"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="3"></circle><g id="cmpN"><path d="M32 10 L38 32 L32 28 L26 32Z" fill="var(--glow)"></path><path d="M32 54 L38 32 L32 36 L26 32Z" fill="#666"></path></g></svg><div><div class="v" id="hdg">—</div><div class="s">الاتجاه</div></div><div style="width:1px;height:30px;background:rgba(255,255,255,.15)"></div><div><div class="v num" id="alt" style="direction:ltr">—</div><div class="s">الارتفاع</div></div></div>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg><span id="homeLbl">المنزل</span></a>
 <button class="mbtn chip" id="zIn" aria-label="تكبير الخريطة" style="top:84px">+</button>
 <button class="mbtn chip" id="zOut" aria-label="تصغير الخريطة" style="top:144px">−</button>
 <div class="chip" id="spdChip" style="position:absolute;bottom:18px;left:18px;z-index:5;display:flex;align-items:baseline;gap:8px;padding:10px 22px;border-radius:22px;direction:ltr">
@@ -279,10 +277,25 @@ body.day #arrive b{font-weight:400}
 <div id="standby" role="dialog" aria-label="وضع الانتظار"><div class="orb"></div>
 <svg id="sbRing" viewBox="0 0 560 560" aria-hidden="true"><circle cx="280" cy="280" r="270" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="2"></circle><circle id="sbSec" cx="280" cy="280" r="270" fill="none" stroke="var(--glow)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1696" stroke-dashoffset="1696" transform="rotate(-90 280 280)" style="filter:drop-shadow(0 0 6px var(--glow))"></circle></svg>
 <div id="sbHint">اضغط في أي مكان للرجوع</div>
-<div id="sbClock" class="num">--:--</div><div id="sbDate"></div><div id="sbPray"></div>
+<button id="sbStyle" class="chip" style="position:absolute;top:16px;left:18px;height:44px;padding:0 18px;border-radius:22px;font-size:14px;z-index:2">رقمية / كلاسيكية</button>
+<div id="sbClock" class="num">--:--</div>
+<svg id="sbDial" width="430" height="430" viewBox="0 0 430 430" aria-hidden="true">
+<defs><radialGradient id="face" cx=".42" cy=".38" r=".75"><stop offset="0" stop-color="#1d1c22"></stop><stop offset=".7" stop-color="#0b0b0e"></stop><stop offset="1" stop-color="#050506"></stop></radialGradient>
+<linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="390" y2="390"><stop offset="0" stop-color="#F3DFA8"></stop><stop offset=".45" stop-color="#B8873A"></stop><stop offset=".7" stop-color="#E9CF8E"></stop><stop offset="1" stop-color="#8A6424"></stop></linearGradient>
+<pattern id="guil" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="5" fill="none" stroke="rgba(255,255,255,.035)" stroke-width="1"></circle></pattern></defs>
+<circle cx="215" cy="215" r="210" fill="url(#gold)"></circle><circle cx="215" cy="215" r="200" fill="#0a0a0c"></circle><circle cx="215" cy="215" r="196" fill="url(#gold)"></circle>
+<circle cx="215" cy="215" r="190" fill="url(#face)"></circle><circle cx="215" cy="215" r="150" fill="url(#guil)"></circle>
+<g id="dTicks"></g>
+<text x="215" y="150" text-anchor="middle" font-size="11" letter-spacing="4" fill="#B8873A" font-family="serif">OBSIDIAN</text>
+<rect x="318" y="203" width="38" height="24" rx="3" fill="#F2EEE3" stroke="url(#gold)" stroke-width="1.5"></rect><text id="dDate" x="337" y="221" text-anchor="middle" font-size="15" fill="#111" font-family="serif" font-weight="bold">13</text>
+<g id="dH"><path d="M215 222 L209 215 L215 100 L221 215 Z" fill="url(#gold)"></path><path d="M215 205 L215 112" stroke="#fff" stroke-width="2" opacity=".55"></path></g>
+<g id="dM"><path d="M215 224 L210 215 L215 52 L220 215 Z" fill="url(#gold)"></path><path d="M215 205 L215 64" stroke="#fff" stroke-width="1.6" opacity=".55"></path></g>
+<g id="dS"><line x1="215" y1="250" x2="215" y2="44" stroke="#B3262E" stroke-width="1.6"></line><circle cx="215" cy="215" r="5" fill="#B3262E"></circle></g>
+<circle cx="215" cy="215" r="9" fill="url(#gold)"></circle><circle cx="215" cy="215" r="3" fill="#0b0b0e"></circle>
+</svg><div id="sbDate"></div><div id="sbPray"></div>
 <svg id="sbSun" width="420" height="110" viewBox="0 0 420 110" aria-hidden="true"><line x1="10" y1="88" x2="410" y2="88" stroke="rgba(255,255,255,.15)"></line><path d="M30 88 Q210 -40 390 88" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="3 6"></path><circle id="sunDot" cx="30" cy="88" r="9" fill="#F3D27A" style="filter:drop-shadow(0 0 10px #F3D27A)"></circle><text id="srT" x="70" y="106" text-anchor="middle" font-size="12" fill="#A9A5B4"></text><text id="ssT" x="350" y="106" text-anchor="middle" font-size="12" fill="#A9A5B4"></text></svg>
 </div>
-<div id="arrive" role="dialog" aria-label="ملخص الرحلة"><div class="box"><div style="font-size:32px">وصلت بالسلامة</div><div id="arSub" style="font-size:14px;color:var(--mute);margin-top:4px"></div>
+<div id="arrive" role="dialog" aria-label="ملخص الرحلة"><div class="box"><div style="font-size:32px" id="arTitle">وصلت بالسلامة</div><div id="arSub" style="font-size:14px;color:var(--mute);margin-top:4px"></div>
 <div class="gr"><div><b id="arD">0</b><small>كم · المسافة</small></div><div><b id="arT">0:00</b><small>المدة</small></div><div><b id="arA">0</b><small>كم/س · المتوسط</small></div><div><b id="arF">—</b><small>لتر تقريبًا</small></div></div>
 <div style="font-size:12px;color:var(--dim);margin-top:16px">اضغط في أي مكان للإغلاق</div></div></div>
 <div id="dua" role="dialog" aria-label="دعاء السفر"><div class="box">
@@ -297,12 +310,12 @@ body.day #arrive b{font-weight:400}
 <div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="night">ليلي</button></div></div>
 <div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label style="display:block;margin-top:12px">نغمة الترحيب</label><div class="seg" id="toneSeg"><button data-n="calm">سينمائية هادئة</button><button data-n="cine">سينمائية</button><button data-n="none">بدون نغمة</button></div><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
 <div><label>ثيمات جاهزة</label><div class="seg" id="thSeg"><button data-t="royal">ملكي</button><button data-t="sport">رياضي</button><button data-t="classic">كلاسيكي</button></div></div>
-<div><label>وضع الانتظار</label><label class="chk"><input type="checkbox" id="sbAuto" checked> يشتغل تلقائي إذا وقفت أكثر من 5 دقايق</label><label class="chk"><input type="checkbox" id="arOn" checked> ملخص «وصلت بالسلامة» بعد الرحلات الطويلة</label></div>
+<div><label>وضع الانتظار</label><div class="seg" id="sbSeg"><button data-s="digital">ساعة رقمية</button><button data-s="classic">ساعة كلاسيكية</button></div><label class="chk"><input type="checkbox" id="sbAuto" checked> يشتغل تلقائي إذا وقفت أكثر من 5 دقايق</label><label class="chk"><input type="checkbox" id="arOn" checked> ملخص الرحلة لما توصل المنزل</label></div>
 <div><label>الخط</label><div class="seg" id="fSeg" style="flex-wrap:wrap"></div></div>
 <div><label>خامة البطاقات</label><div class="seg" id="tSeg"><button data-t="none">بدون</button><button data-t="carbon">كربون</button><button data-t="metal">معدن</button><button data-t="leather">جلد</button></div></div>
 <div><label>شكل الساعة</label><div class="seg" id="hSeg"><button data-h="12">12 ساعة</button><button data-h="24">24 ساعة</button></div></div>
 <div><label for="limIn">تنبيه السرعة (كم/س) — 0 يوقفه</label><input id="limIn" class="fld" type="number" inputmode="numeric" min="0" max="250" step="10"></div>
-<div><label>البيت</label><button id="setHome" class="bigbtn chip" style="width:100%;margin-top:8px">احفظ موقعي الحالي كبيت</button><div id="homeInfo" class="hist"></div></div>
+<div><label>المنزل</label><input id="homeName" class="fld" type="text" maxlength="20" placeholder="اسم المنزل (اختياري)، مثال: منزل العائلة"><button id="setHome" class="bigbtn chip" style="width:100%;margin-top:8px">احفظ موقعي الحالي كمنزل</button><div id="homeInfo" class="hist"></div></div>
 <div><label>آخر الرحلات</label><div id="histList" class="hist">ما فيه رحلات محفوظة بعد</div></div>
 <div><label for="fuelIn">متوسط صرف سيارتك (كم لكل لتر) — يبقى محفوظ</label><input id="fuelIn" type="number" inputmode="decimal" min="1" max="40" step="0.1" placeholder="مثال: 14.5" style="width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px var(--ff),'Readex Pro',sans-serif;padding:0 16px"></div>
 <div><label>لون النهار</label><div class="sw" id="sw_day"></div></div>
@@ -441,7 +454,7 @@ const live=(la,ln,hd)=>{if(typeof L==='undefined')return;
 try{navigator.geolocation.watchPosition(p=>{geoOK=true;const k=p.coords;let v=k.speed;
  if((v==null||isNaN(v))&&last){const dt=(p.timestamp-last.t)/1000,dx=Math.hypot((k.latitude-last.la)*111320,(k.longitude-last.ln)*111320*cos(k.latitude));v=dt>=1?dx/dt:lastKmh/3.6}
  last={t:p.timestamp,la:k.latitude,ln:k.longitude};
- let kmh=Math.max(0,Math.round((v||0)*3.6));if(kmh>250||(k.accuracy&&k.accuracy>50))kmh=lastKmh;setSpeed(kmh);motion(kmh);navInfo(k);{const lim=+store.get('ob_lim','120');$('spdChip').classList.toggle('over',lim>0&&kmh>lim)}tripPoint(k,Math.min(kmh,lastKmh+25));lastKmh=kmh;
+ let kmh=Math.max(0,Math.round((v||0)*3.6));if(kmh>250||(k.accuracy&&k.accuracy>50))kmh=lastKmh;setSpeed(kmh);motion(kmh);{const lim=+store.get('ob_lim','120');$('spdChip').classList.toggle('over',lim>0&&kmh>lim)}tripPoint(k,Math.min(kmh,lastKmh+25));lastKmh=kmh;
  const first=!coords;coords={latitude:k.latitude,longitude:k.longitude};
  live(k.latitude,k.longitude,k.heading);
  if(first&&locMode==='auto'){weather();tick()}
@@ -557,24 +570,30 @@ const sbDraw=()=>{if(!sbOn)return;const d=new Date();$('sbClock').textContent=(h
  $('sbSec').style.strokeDashoffset=1696*(1-(d.getSeconds()+d.getMilliseconds()/1000)/60);
  const c=place(),t=times(d,c[1],c[2]),now=d.getHours()+d.getMinutes()/60,sr=t.sr,ss=t[3][1],k=Math.max(0,Math.min(1,(now-sr)/(ss-sr))),x=30+360*k,y=88-(1-Math.pow(2*k-1,2))*64;
  $('sunDot').setAttribute('cx',x);$('sunDot').setAttribute('cy',y);$('sunDot').style.opacity=now<sr||now>ss?.25:1;$('srT').textContent='الشروق '+hm(sr);$('ssT').textContent='الغروب '+hm(ss)};
+(()=>{let g='';for(let i=0;i<60;i++){const a=i*6*Math.PI/180,big=i%5===0,r1=big?(i%15===0?150:158):178,r2=184,x1=215+r1*Math.sin(a),y1=215-r1*Math.cos(a),x2=215+r2*Math.sin(a),y2=215-r2*Math.cos(a);
+ g+=big?(i===0?'<g><rect x="205" y="34" width="7" height="34" fill="url(#gold)"></rect><rect x="218" y="34" width="7" height="34" fill="url(#gold)"></rect></g>':'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="url(#gold)" stroke-width="'+(i%15===0?9:6)+'" stroke-linecap="square"></line>'):'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="rgba(233,207,142,.55)" stroke-width="1.2"></line>'}
+ $('dTicks').innerHTML=g})();
+const dialDraw=()=>{const d=new Date(),s2=d.getSeconds()+d.getMilliseconds()/1000,m=d.getMinutes()+s2/60,h=d.getHours()%12+m/60;
+ $('dH').setAttribute('transform','rotate('+h*30+' 215 215)');$('dM').setAttribute('transform','rotate('+m*6+' 215 215)');$('dS').setAttribute('transform','rotate('+s2*6+' 215 215)');$('dDate').textContent=d.getDate()};
+const sbStyle=()=>$('standby').classList.toggle('an',store.get('ob_sbstyle','digital')==='classic');sbStyle();
+$('sbStyle').addEventListener('click',e=>{e.stopPropagation();store.set('ob_sbstyle',store.get('ob_sbstyle','digital')==='classic'?'digital':'classic');sbStyle();dialDraw();showSbSeg()});
+(function loop(){if(sbOn&&$('standby').classList.contains('an'))dialDraw();requestAnimationFrame(loop)})();
 const showSB=v=>{sbOn=v;$('standby').classList.toggle('on',v);if(v)sbDraw()};
 setInterval(sbDraw,1000);
-$('sbBtn').addEventListener('click',()=>showSB(true));$('standby').addEventListener('click',()=>showSB(false));
+$('sbBtn').addEventListener('click',()=>showSB(true));
+const showSbSeg=()=>document.querySelectorAll('#sbSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===store.get('ob_sbstyle','digital')));showSbSeg();
+$('sbSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_sbstyle',b.dataset.s);sbStyle();showSbSeg()});$('standby').addEventListener('click',()=>showSB(false));
 $('sbAuto').checked=store.get('ob_sbauto','1')==='1';$('sbAuto').addEventListener('change',e=>store.set('ob_sbauto',e.target.checked?'1':'0'));
 $('arOn').checked=store.get('ob_arrive','1')==='1';$('arOn').addEventListener('change',e=>store.set('ob_arrive',e.target.checked?'1':'0'));
 $('arrive').addEventListener('click',()=>$('arrive').classList.remove('on'));
-const showArrive=()=>{const el=(trip.last-trip.start)/1000,f=fuelK();$('arD').textContent=(trip.d/1000).toFixed(1);$('arT').textContent=Math.floor(el/3600)+':'+pad(Math.floor(el%3600/60));
- $('arA').textContent=el>60?Math.round(trip.d/el*3.6):0;$('arF').textContent=f?(trip.d/1000/f).toFixed(1):'—';$('arSub').textContent=$('city').textContent+' · '+$('clock').textContent;
+const atHome=()=>{const h=store.get('ob_home','').split(',').map(Number);if(h.length!==2||!coords)return false;return Math.hypot((coords.latitude-h[0])*111320,(coords.longitude-h[1])*111320*cos(h[0]))<200};
+const showArrive=()=>{$('arTitle').textContent='وصلت '+(store.get('ob_hname','').trim()||'المنزل')+' بالسلامة';const el=(trip.last-trip.start)/1000,f=fuelK();$('arD').textContent=(trip.d/1000).toFixed(1);$('arT').textContent=Math.floor(el/3600)+':'+pad(Math.floor(el%3600/60));
+ $('arA').textContent=el>60?Math.round(trip.d/el*3.6):0;$('arF').textContent=f?(trip.d/1000/f).toFixed(1):'—';$('arSub').textContent='الحمد لله على السلامة · '+$('clock').textContent;
  $('arrive').classList.add('on');setTimeout(()=>$('arrive').classList.remove('on'),25000)};
 const motion=kmh=>{const now=Date.now();if(kmh>5){stillSince=null;arrived=false;if(sbOn&&$('sbAuto').checked)showSB(false);return}
  if(stillSince==null)stillSince=now;const st=now-stillSince;
- if(!arrived&&st>90e3&&trip.d>5000&&$('arOn').checked&&!sbOn){arrived=true;showArrive()}
+ if(!arrived&&st>60e3&&trip.d>1000&&$('arOn').checked&&!sbOn&&atHome()){arrived=true;showArrive()}
  if(st>300e3&&$('sbAuto').checked&&!sbOn&&!$('panel').classList.contains('open')){$('arrive').classList.remove('on');showSB(true)}};
-// compass + altitude
-const DIRS=['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
-const navInfo=k=>{if(k.heading!=null&&!isNaN(k.heading)&&lastKmh>3){$('hdg').textContent=DIRS[Math.round(k.heading/45)%8];$('cmpN').setAttribute('transform','rotate('+(-k.heading)+' 32 32)')}
- if(k.altitude!=null&&!isNaN(k.altitude))$('alt').textContent=Math.round(k.altitude).toLocaleString('en')+' م'};
-
 // welcome, clock format, speed limit, home, zoom, prayer list, history
 const nm=store.get('ob_name','');$('nameIn').value=nm;$('welOn').checked=store.get('ob_wel','1')==='1';
 {const d=new Date(),h=d.getHours(),wd=d.getDay();
@@ -595,7 +614,9 @@ $('welOn').addEventListener('change',e=>store.set('ob_wel',e.target.checked?'1':
 const showH=()=>document.querySelectorAll('#hSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.h==='24')===h24));
 $('hSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;h24=b.dataset.h==='24';store.set('ob_h24',h24?'1':'0');showH();tick()});showH();tick();
 $('limIn').value=store.get('ob_lim','120');$('limIn').addEventListener('input',e=>store.set('ob_lim',String(Math.max(0,+e.target.value||0))));
-const homeLink=()=>{const h=store.get('ob_home','');$('homeNav').href=h?'https://www.google.com/maps/dir/?api=1&destination='+h+'&travelmode=driving':'#';$('homeInfo').textContent=h?'محفوظ: '+h:'افتح هذي الصفحة وأنت في البيت واضغط الزر'};
+const homeLink=()=>{const h=store.get('ob_home','');$('homeNav').href=h?'https://www.google.com/maps/dir/?api=1&destination='+h+'&travelmode=driving':'#';$('homeInfo').textContent=h?'محفوظ: '+h:'افتح هذي الصفحة وأنت في المنزل واضغط الزر'};
+const hName=()=>store.get('ob_hname','').trim()||'المنزل';$('homeLbl').textContent=hName();$('homeName').value=store.get('ob_hname','');
+$('homeName').addEventListener('input',e=>{store.set('ob_hname',e.target.value);$('homeLbl').textContent=hName()});
 $('homeNav').addEventListener('click',e=>{if(!store.get('ob_home','')){e.preventDefault();$('panel').classList.add('open')}});
 $('setHome').addEventListener('click',()=>{if(coords){store.set('ob_home',coords.latitude.toFixed(5)+','+coords.longitude.toFixed(5));homeLink()}else $('homeInfo').textContent='ما وصلني موقعك بعد، تأكد إن الموقع مسموح وانتظر ثواني'});homeLink();
 $('zIn').addEventListener('click',()=>{if(map){manualZ=Date.now()+30000;map.zoomIn()}});
