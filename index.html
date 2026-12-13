@@ -57,29 +57,40 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #fff
 <style>
 .mid{flex:1 1 auto;min-height:0;display:flex;gap:14px}
 .map{flex:1 1 0;position:relative;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#0B0C10}
-.music{flex:0 0 400px;padding:22px 26px;display:flex;flex-direction:column;justify-content:space-between}
+.rcol{flex:0 0 400px;display:flex;flex-direction:column;gap:14px}
+.card{flex:1 1 0;min-height:0;padding:18px 24px;display:flex;flex-direction:column;justify-content:space-between}
+.hd{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dim)}
+.trip{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.trip b{display:block;font-weight:200;font-size:32px;line-height:1.1;color:#F6F4FA;direction:ltr;text-align:right}
+.trip span{font-size:12px;color:var(--dim);font-weight:300}
 #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.05) contrast(1.1) saturate(.6)}
 #live .leaflet-control-attribution{background:rgba(0,0,0,.5);color:#777;font-size:9px}#live .leaflet-control-attribution a{color:#999}
 .me{width:44px;height:44px;display:grid;place-items:center}
 .me i{display:block;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:30px solid #fff;filter:drop-shadow(0 0 10px var(--glow))}
-.bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:58px;border-radius:29px;font-size:17px}
+.bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:52px;border-radius:26px;font-size:16px}
 </style>
 <div class="mid">
-<div class="music glass">
-<div style="display:flex;justify-content:space-between;align-items:center">
-<div style="font-size:13px;color:var(--dim)">الموسيقى</div>
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8E8A99" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0v5M4 12v5M3 15h3v5H3zM18 15h3v5h-3z"></path></svg>
+<div class="rcol">
+<div class="card glass">
+<div class="hd"><span>الموسيقى</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8E8A99" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0v5M4 12v5M3 15h3v5H3zM18 15h3v5h-3z"></path></svg></div>
+<div style="display:flex;align-items:center;gap:16px">
+<div style="width:84px;height:84px;flex:none;border-radius:20px;background:radial-gradient(circle at 30% 25%,var(--glowS),transparent 65%),linear-gradient(145deg,#24232C,#0E0E13);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#8A8695" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg></div>
+<div><div style="font-size:20px;color:#F6F4FA">شغّلي موسيقاك</div><div style="font-size:13px;color:var(--dim);font-weight:300">وتحكمي من أزرار الدركسون</div></div>
 </div>
-<div style="align-self:center;width:200px;height:200px;border-radius:26px;background:radial-gradient(circle at 30% 25%,var(--glowS),transparent 65%),linear-gradient(145deg,#24232C,#0E0E13);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center">
-<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#6F6B7A" stroke-width="1.1" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+<div style="display:flex;gap:10px">
+<a class="bigbtn" href="https://play.anghami.com" target="_blank" rel="noopener" style="flex:1;background:#F2EFF8;color:#0A0A0D;font-weight:500">أنغامي</a>
+<a class="bigbtn chip" href="https://open.spotify.com" target="_blank" rel="noopener" style="flex:1">Spotify</a>
 </div>
-<div style="text-align:center">
-<div style="font-size:22px;color:#F6F4FA">اختاري تطبيق الموسيقى</div>
-<div style="font-size:14px;color:var(--dim);font-weight:300">يفتح التطبيق وتتحكمين من أزرار الدركسون</div>
 </div>
-<div style="display:flex;flex-direction:column;gap:10px">
-<a class="bigbtn" href="https://play.anghami.com" target="_blank" rel="noopener" style="background:#F2EFF8;color:#0A0A0D;font-weight:500">أنغامي</a>
-<a class="bigbtn chip" href="https://open.spotify.com" target="_blank" rel="noopener">Spotify</a>
+<div class="card glass">
+<div class="hd"><span>رحلتك</span><button id="tripReset" class="chip" style="height:40px;padding:0 16px;border-radius:20px;font-size:13px;color:var(--mute)">تصفير</button></div>
+<div class="trip">
+<div><b id="tDist" class="num">0.0</b><span>كم · المسافة</span></div>
+<div><b id="tTime" class="num">0:00</b><span>المدة</span></div>
+<div><b id="tAvg" class="num">0</b><span>كم/س · المتوسط</span></div>
+<div><b id="tMax" class="num">0</b><span>كم/س · الأعلى</span></div>
+</div>
 </div>
 </div>
 
@@ -226,6 +237,20 @@ const weather=()=>{const c=coords||{latitude:C[ci][1],longitude:C[ci][2]};
  fetch('https://api.open-meteo.com/v1/forecast?latitude='+c.latitude.toFixed(3)+'&longitude='+c.longitude.toFixed(3)+'&current=temperature_2m')
  .then(r=>r.json()).then(j=>{const t=j&&j.current&&j.current.temperature_2m;if(typeof t==='number')$('temp').textContent=Math.round(t)+'°'}).catch(()=>{})};
 const near=(la,ln)=>{let b=0,bd=1e9;C.forEach((c,i)=>{const dd=(c[1]-la)**2+(c[2]-ln)**2;if(dd<bd){bd=dd;b=i}});return b};
+
+// trip computer (works offline, from GPS)
+let trip=null;try{trip=JSON.parse(store.get('ob_trip','null'))}catch(e){}
+const newTrip=()=>({d:0,start:Date.now(),max:0,last:Date.now()});
+if(!trip||Date.now()-trip.last>2*3600e3)trip=newTrip();
+let prevPt=null;
+const showTrip=()=>{const el=(Date.now()-trip.start)/1000,h=Math.floor(el/3600),m=Math.floor(el%3600/60);
+ $('tDist').textContent=(trip.d/1000).toFixed(1);$('tTime').textContent=h+':'+pad(m);
+ $('tAvg').textContent=el>60?Math.round(trip.d/el*3.6):0;$('tMax').textContent=Math.round(trip.max)};
+const tripPoint=(k,kmh)=>{if(k.accuracy&&k.accuracy>40)return;
+ if(prevPt){const dx=Math.hypot((k.latitude-prevPt[0])*111320,(k.longitude-prevPt[1])*111320*cos(k.latitude));if(dx>4&&dx<2000)trip.d+=dx}
+ prevPt=[k.latitude,k.longitude];if(kmh>trip.max&&kmh<300)trip.max=kmh;trip.last=Date.now();store.set('ob_trip',JSON.stringify(trip));showTrip()};
+$('tripReset').addEventListener('click',()=>{trip=newTrip();prevPt=null;store.set('ob_trip',JSON.stringify(trip));showTrip()});
+showTrip();setInterval(showTrip,30000);
 let map=null,me=null,follow=true;
 const cityName=(la,ln)=>fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+ln+'&localityLanguage=ar').then(r=>r.json()).then(j=>{const a=j.locality||'',b=j.city||j.principalSubdivision||'';const t=a&&b&&a!==b?a+'، '+b:(a||b);if(t)$('city').textContent=t}).catch(()=>{});
 const live=(la,ln,hd)=>{if(typeof L==='undefined')return;
@@ -239,7 +264,7 @@ let lastCity=null;
 try{navigator.geolocation.watchPosition(p=>{geoOK=true;const k=p.coords;let v=k.speed;
  if((v==null||isNaN(v))&&last){const dt=(p.timestamp-last.t)/1000,dx=Math.hypot((k.latitude-last.la)*111320,(k.longitude-last.ln)*111320*cos(k.latitude));v=dt>0?dx/dt:0}
  last={t:p.timestamp,la:k.latitude,ln:k.longitude};
- $('speed').textContent=Math.max(0,Math.round((v||0)*3.6));
+ const kmh=Math.max(0,Math.round((v||0)*3.6));$('speed').textContent=kmh;tripPoint(k,kmh);
  const first=!coords;coords={latitude:k.latitude,longitude:k.longitude};
  live(k.latitude,k.longitude,k.heading);
  if(first){weather();tick()}
