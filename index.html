@@ -385,9 +385,16 @@ $('fSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 
 // welcome, clock format, speed limit, home, zoom, prayer list, history
 const nm=store.get('ob_name','');$('nameIn').value=nm;$('welOn').checked=store.get('ob_wel','1')==='1';
-$('wName').textContent=nm?'مرحبًا '+nm:'أهلًا بك';
-if(nm){$('wMono').textContent=nm.trim().charAt(0)}
-{const d=new Date(),h=d.getHours(),g=h<12?'صباح الخير':h<18?'نهارك سعيد':'مساء الخير';$('wSub').textContent=g+' · '+fmt({weekday:'long'}).format(d)+' · رحلة آمنة'}
+{const d=new Date(),h=d.getHours(),wd=d.getDay();
+ const greet=h>=4&&h<12?'صباح الخير':h<16&&h>=12?'طاب يومك':'مساء الخير';
+ $('wName').textContent=greet+(nm?' يا '+nm:'');
+ if(nm)$('wMono').textContent=nm.trim().charAt(0);
+ let hm=0,hd=0;try{const q=fmt({month:'numeric',day:'numeric'},'islamic-umalqura').formatToParts(d);hm=+q.find(x=>x.type==='month').value;hd=+q.find(x=>x.type==='day').value}catch(e){}
+ const P=['رحلة آمنة','قيادة ممتعة','الله يحفظك في طريقك','استمتع بالطريق','يومك سعيد','الطريق لك','بالسلامة إن شاء الله','خلّها رحلة هادية'];
+ const doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
+ let ph=P[(doy+(h>=12?3:0))%P.length];
+ if(hm===9)ph='رمضان كريم';else if((hm===10&&hd<=3)||(hm===12&&hd>=10&&hd<=13))ph='عيدكم مبارك';else if(wd===5)ph='جمعة مباركة';
+ $('wSub').textContent=ph+' · '+fmt({weekday:'long'}).format(d)}
 const endWel=()=>{$('welcome').classList.add('out')};
 if($('welOn').checked){setTimeout(endWel,5300);$('welcome').addEventListener('click',()=>{endWel();$('ui').style.animation='uiIn .6s both'})}
 else{$('welcome').style.display='none';document.body.classList.add('nowel')}
