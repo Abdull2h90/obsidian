@@ -368,6 +368,12 @@ body.light .uf .lbl{color:#6a6672}body.light .uf-dock svg *{stroke:#3a3742}body.
 .sy-shoot{position:absolute;left:30%;top:70px;width:220px;height:2px;transform:rotate(-24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.95));border-radius:2px;opacity:0;animation:syShoot 47s linear infinite}
 @keyframes syShoot{0%,96%{opacity:0;transform:rotate(-24deg) translateX(0)}97%{opacity:1}100%{opacity:0;transform:rotate(-24deg) translateX(-260px)}}
 body.lite .sy-shoot{display:none!important}
+.sy-rain{position:absolute;inset:0;display:none;pointer-events:none;opacity:.55;
+ background:repeating-linear-gradient(103deg,transparent 0 22px,rgba(210,225,240,.0) 22px 23px,rgba(210,225,240,.38) 23px 24px,transparent 24px 46px),repeating-linear-gradient(100deg,transparent 0 37px,rgba(210,225,240,.28) 37px 38px,transparent 38px 71px);
+ background-size:100% 140px,100% 220px;animation:syRain .9s linear infinite}
+@keyframes syRain{to{background-position:-30px 140px,-40px 220px}}
+body.lite .sy-rain{animation:none}
+.sy-clouds.dark i{filter:brightness(.55) saturate(.6)}
 .sy-glow{position:absolute;top:270px;width:700px;height:120px;margin-left:-350px;pointer-events:none}
 .sy-world{position:absolute;left:0;right:0;top:262px;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.18) 50px,rgba(0,0,0,.55) 110px,rgba(0,0,0,.85) 160px,#000 210px);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.18) 50px,rgba(0,0,0,.55) 110px,rgba(0,0,0,.85) 160px,#000 210px)}
 .sy-map{position:absolute;inset:0}
@@ -657,7 +663,7 @@ body.lite #call.ring .av{animation:none}
 <div><label>شكل الواجهة</label><div class="seg" id="layRot" style="margin-top:8px"><button data-r="fixed">ثابتة</button><button data-r="daily">تتغير كل يوم</button><button data-r="week">حسب أيام الأسبوع</button></div>
 <div class="seg" id="laySeg" style="margin-top:8px"></div><div id="layWeek" style="margin-top:8px"></div>
 <div id="skyOpt" style="margin-top:10px"><label>سماء أفق السماء</label><div class="seg" id="skyT" style="margin-top:6px"><button data-v="auto">تلقائي</button><button data-v="fajr">فجر</button><button data-v="day">نهار</button><button data-v="sunset">غروب</button><button data-v="night">ليل</button></div>
-<div class="seg" id="skyW" style="margin-top:6px"><button data-v="auto">الجو تلقائي</button><button data-v="clear">صافي</button><button data-v="cloudy">غائم</button><button data-v="dust">غبار</button></div></div></div>
+<div class="seg" id="skyW" style="margin-top:6px"><button data-v="auto">الجو تلقائي</button><button data-v="clear">صافي</button><button data-v="cloudy">غائم</button><button data-v="dust">غبار</button><button data-v="rain">مطر</button></div></div></div>
 <div><label>ثيمات جاهزة</label><div class="seg" id="thSeg"><button data-t="royal">ملكي</button><button data-t="sport">رياضي</button><button data-t="classic">كلاسيكي</button><button data-t="star">سماء الليل</button><button data-t="aurora">شفق</button></div></div>
 <div><label>وضع الانتظار</label><div class="seg" id="sbSeg"><button data-s="digital">ساعة رقمية</button><button data-s="classic">ساعة كلاسيكية</button></div><label class="chk"><input type="checkbox" id="sbAuto" checked> تطلع الساعة تلقائي إذا وقفت السيارة 4 دقايق، وترجع الواجهة إذا تحركت</label><label class="chk"><input type="checkbox" id="arOn" checked> ملخص الرحلة لما توصل المنزل</label></div>
 <div><label>الأداء</label><label class="chk"><input type="checkbox" id="liteOn"> وضع خفيف للشاشات الضعيفة (يوقف الحركات والتوهج المتحرك)</label><div id="devInfo" class="hist"></div></div>
@@ -1054,8 +1060,8 @@ const prayFrac=d=>{ // how far we are between the previous and the next prayer (
  return Math.max(0,Math.min(1,(now-prev)/(next-prev)))};
 const wxNow=()=>{let w=window.obWx;if(!w)try{w=JSON.parse(store.get('ob_wx','null'))}catch(e){}return w};
 const wxKind=()=>{const w=wxNow();if(!w||w.c==null)return 'clear';const c=+w.c;
- if(c===45||c===48||(w.v!=null&&w.v<5000&&c<50))return 'dust';if(c>=2)return 'cloudy';return 'clear'};
-const wxText=()=>({clear:'صافٍ',cloudy:'غائم',dust:'غبار'})[wxKind()];
+ if((c>=51&&c<=67)||(c>=80&&c<=82)||c>=95)return 'rain';if(c===45||c===48||(w.v!=null&&w.v<5000&&c<50))return 'dust';if(c>=2)return 'cloudy';return 'clear'};
+const wxText=()=>({clear:'صافٍ',cloudy:'غائم',dust:'غبار',rain:'ممطر'})[wxKind()];
 
 // ---------- سكون ----------
 LAYS.sukoon={name:'سكون',night:'#D89A6A',day:'#C98A58',
@@ -1103,6 +1109,7 @@ ${musHTML('uf-mus')}</div>`;
   sunset:{sky:'linear-gradient(180deg,#0b0a16 0%,#1d1430 38%,#4a2a3c 70%,#8a4a3a 88%,#c27a45 100%)',glow:'rgba(255,170,90,.6)',hz:'rgba(255,200,140,.85)',fog:'rgba(214,140,80,.42)',stars:.6,acc:'#F2B544',col:'#FFB45C',halo:'rgba(255,150,70,.6)'},
   night:{sky:'linear-gradient(180deg,#03040a 0%,#070b1a 45%,#0d1630 80%,#1b2a4a 100%)',glow:'rgba(120,160,255,.25)',hz:'rgba(150,180,255,.55)',fog:'rgba(70,100,170,.28)',stars:1,acc:'#A9C4FF',col:'#F3EFE2',halo:'rgba(220,225,255,.35)'}};
  const WX={cloudy:{day:'linear-gradient(180deg,#4a6d93 0%,#7f9bb8 45%,#b9c8d6 80%,#dfe6ec 100%)',fajr:'linear-gradient(180deg,#2a2f44 0%,#55566e 45%,#a08f98 80%,#d3b9ae 100%)',sunset:'linear-gradient(180deg,#17151f 0%,#3a2e3a 45%,#7a5a50 80%,#b98a66 100%)'},
+  rain:{day:'linear-gradient(180deg,#2c3a4a 0%,#4a5a6c 45%,#7c8a98 80%,#a9b4bf 100%)',fajr:'linear-gradient(180deg,#1c2130 0%,#363b50 45%,#6a6478 80%,#988a94 100%)',sunset:'linear-gradient(180deg,#121218 0%,#2a2630 45%,#4e4048 80%,#7a5e58 100%)',night:'linear-gradient(180deg,#040508 0%,#0a0d16 45%,#141a26 80%,#202838 100%)'},
   dust:{day:'linear-gradient(180deg,#8d7a5a 0%,#b59a6c 45%,#d3b986 80%,#e6d2a4 100%)',fajr:'linear-gradient(180deg,#4a4038 0%,#8a7458 45%,#c4a27a 80%,#e3c79a 100%)',sunset:'linear-gradient(180deg,#2a2016 0%,#6a4a2a 45%,#b07a42 80%,#d9a45e 100%)',night:'linear-gradient(180deg,#0a0906 0%,#1a160f 45%,#2e2618 80%,#4a3d26 100%)'}};
  const moonSvg=(ph,r)=>{const k=Math.cos(2*Math.PI*ph),wax=ph<.5,rx=Math.abs(k)*r,inner=wax?(k>0?0:1):(k>0?1:0);
   return `<svg width="${2*r}" height="${2*r}" viewBox="0 0 ${2*r} ${2*r}"><circle cx="${r}" cy="${r}" r="${r}" fill="rgba(255,255,255,.07)"/><path d="M${r} 0 A${r} ${r} 0 0 ${wax?1:0} ${r} ${2*r} A${rx.toFixed(1)} ${r} 0 0 ${inner} ${r} 0Z" fill="#F3EFE2"/></svg>`};
@@ -1116,7 +1123,7 @@ ${musHTML('uf-mus')}</div>`;
  const wx=()=>{const o=store.get('ob_skyw','auto');return o==='auto'?wxKind():o};
  LAYS.sky={name:'أفق السماء',night:'#F2B544',day:'#FFD24A',
   build(root){root.innerHTML=`<div class="sy"><div class="sy-sky" id="syS"></div><div class="sy-stars" id="syStars"></div><div class="sy-stars2" id="syStars2"></div>
-<div class="sy-clip"><div id="syBody"></div><div class="sy-clouds" id="syClouds">${clouds}</div><div class="sy-shoot" id="syShoot"></div></div><div class="sy-glow" id="syGlow"></div>
+<div class="sy-clip"><div id="syBody"></div><div class="sy-clouds" id="syClouds">${clouds}</div><div class="sy-shoot" id="syShoot"></div></div><div class="sy-rain" id="syRain"></div><div class="sy-glow" id="syGlow"></div>
 <div class="sy-world"><div class="sy-map"></div></div><div class="sy-fog" id="syFog"></div><div class="sy-haze" id="syHaze"></div><div class="sy-hz" id="syHz"></div><div class="sy-bot"></div>
 <div class="sy-top"><div><div class="lbl" id="syDay">—</div><div class="val" id="syDate">—</div><button class="sy-pr" id="syPray"><div class="lbl">الصلاة القادمة · <span id="syPL"></span></div><div class="val"><span id="syPN">—</span> <b id="syPT" class="sacc">--:--</b></div></button></div>
 <div class="sy-c"><div class="sy-t" id="syClock">--:--</div><div class="lbl sy-g" id="syGreet">—</div></div>
@@ -1137,17 +1144,17 @@ ${musHTML('sy-mus')}</div>`;
     if(moving){const az=110+140*Math.max(0,Math.min(1,f)),rel=((az-hd+540)%360)-180;if(Math.abs(rel)<75)bx=50+rel/75*40}
     if(by2<235)by2=235;
     const r=p==='day'?30:p==='sunset'?40:34;
-    body=`<i style="left:${bx}%;top:${by2-5*r}px;width:${10*r}px;height:${10*r}px;margin-left:-${5*r}px;background:radial-gradient(circle,${P.halo} 0%,transparent 60%)"></i><i style="left:${bx}%;top:${by2-r}px;width:${2*r}px;height:${2*r}px;margin-left:-${r}px;border-radius:50%;background:radial-gradient(circle,#fff 0%,${P.col} 60%);box-shadow:0 0 24px 6px ${P.halo};opacity:${w==='dust'?.55:w==='cloudy'?.7:1}"></i>`}
+    body=`<i style="left:${bx}%;top:${by2-5*r}px;width:${10*r}px;height:${10*r}px;margin-left:-${5*r}px;background:radial-gradient(circle,${P.halo} 0%,transparent 60%)"></i><i style="left:${bx}%;top:${by2-r}px;width:${2*r}px;height:${2*r}px;margin-left:-${r}px;border-radius:50%;background:radial-gradient(circle,#fff 0%,${P.col} 60%);box-shadow:0 0 24px 6px ${P.halo};opacity:${w==='dust'?.55:w==='rain'?.25:w==='cloudy'?.7:1}"></i>`}
    else{const hp=hijriParts(d),hd2=+String(hp.d).replace(/\D/g,'')||1,ph=Math.max(.02,Math.min(.98,(hd2-1)/29.5));
     const nf=n>=ss?(n-ss)/(24-ss+L[0][1]):(n+24-ss)/(24-ss+L[0][1]);bx=80-60*Math.max(0,Math.min(1,nf));by2=150-Math.sin(Math.PI*Math.max(0,Math.min(1,nf)))*60;const r=26;
-    body=`<i style="left:${bx}%;top:${by2-5*r}px;width:${10*r}px;height:${10*r}px;margin-left:-${5*r}px;background:radial-gradient(circle,${P.halo} 0%,transparent 55%)"></i><i style="left:${bx}%;top:${by2-r}px;margin-left:-${r}px">${moonSvg(ph,r)}</i>`}
+    body=`<i style="left:${bx}%;top:${by2-5*r}px;width:${10*r}px;height:${10*r}px;margin-left:-${5*r}px;background:radial-gradient(circle,${P.halo} 0%,transparent 55%)"></i><i style="left:${bx}%;top:${by2-r}px;margin-left:-${r}px;opacity:${w==='rain'?.3:w==='cloudy'?.6:w==='dust'?.5:1}">${moonSvg(ph,r)}</i>`}
    const key=p+w+Math.round(bx)+'|'+Math.round(by2);
    if(key!==lastKey){lastKey=key;$('syBody').innerHTML=body;
-    $('syS').style.background=(WX[w]&&WX[w][p])||P.sky;$('syStars').style.background=ST1;$('syStars').style.opacity=w==='clear'?P.stars:P.stars*.3;
+    $('syS').style.background=(WX[w]&&WX[w][p])||P.sky;$('syStars').style.background=ST1;$('syStars').style.opacity=w==='clear'?P.stars:w==='rain'?0:P.stars*.3;
     const desert=p==='night'&&w==='clear'&&/^قرب /.test(T('city'));$('syStars2').style.background=desert?ST2:'none';
     $('syGlow').style.cssText=`left:${bx}%;background:radial-gradient(50% 50% at 50% 60%,${P.glow},transparent 70%)`;
     $('syHz').style.background=`linear-gradient(90deg,transparent,${P.hz},transparent)`;$('syFog').style.background=`linear-gradient(180deg,transparent,${P.fog} 30%,${P.fog} 45%,transparent)`;
-    $('syClouds').style.display=w==='cloudy'?'block':'none';$('syHaze').style.display=w==='dust'?'block':'none';
+    $('syClouds').style.display=(w==='cloudy'||w==='rain')?'block':'none';$('syClouds').classList.toggle('dark',w==='rain');$('syRain').style.display=w==='rain'?'block':'none';$('syHaze').style.display=w==='dust'?'block':'none';
     $('syShoot').style.display=p==='night'&&w==='clear'?'block':'none'}
    const h=d.getHours();$('syGreet').textContent=(h>=4&&h<12?'صباح الخير':h>=12&&h<16?'طاب يومك':'مساء الخير')+(store.get('ob_name','')?' يا '+store.get('ob_name',''):'');
    $('syClock').textContent=T('clock');$('syDay').textContent=T('day')+' · '+T('hijri');$('syDate').textContent=T('greg');
@@ -1534,7 +1541,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='57';
+const APPV='58';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
