@@ -1245,7 +1245,7 @@ $('tSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 (()=>{const M=window.ObsMedia;if(!M||!M.setKeyMode||!M.mediaAppList)return;
  let L=[];try{L=JSON.parse(M.mediaAppList())}catch(e){}
  const ways=[...((M.hasPkg&&M.hasPkg('com.syu.music'))?[{k:'fyt',n:'موسيقى بلوتوث FYT'}]:[]),{k:'bt',n:'برنامج البلوتوث'},{k:'all',n:'كل برامج الموسيقى'},{k:'system',n:'زر الوسائط العام'},...L.map(o=>({k:o.pkg,n:o.name||o.pkg}))];
- const btn=$('mpTry');btn.style.display='';
+ const btn=$('mpTry');btn.style.display='none'; // method 1 (FYT Bluetooth music) is confirmed working; the choice stays in settings
  const cur=()=>Math.max(0,ways.findIndex(w=>w.k===store.get('ob_keymode',ways[0].k)));
  const label=i=>btn.textContent='الطريقة '+(i+1)+' من '+ways.length+': '+ways[i].n+' · ما اشتغلت؟ اضغط للتالية';
  label(cur());
@@ -2175,7 +2175,7 @@ $('setBtn').addEventListener('click',showHist);
 })();
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='69';
+const APPV='70';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
