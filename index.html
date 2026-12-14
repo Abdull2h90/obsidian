@@ -271,7 +271,7 @@ body.light .mk-gir{opacity:.10}body.light .mk-mash{opacity:0}
 .mk-spd{font:200 44px 'Readex Pro';fill:var(--ink)}
 .mk-sml{font:12px 'Reem Kufi';fill:var(--sub)}
 .mk-tiny{font:12px 'Reem Kufi';fill:var(--sub);opacity:.8}
-.mk-qt{font:16px 'Reem Kufi';fill:var(--g1)}
+.mk-qt{font:14px 'Reem Kufi';fill:var(--g1)}
 .mk-kaaba{fill:var(--medal);stroke:var(--g1);stroke-width:1.2}
 #mkNeedle{transition:transform .8s ease}
 .mk-track{stroke:var(--ink);stroke-opacity:.12}
@@ -289,7 +289,7 @@ body.light .mk-clock b{background:linear-gradient(180deg,#8a6a26,var(--glow));-w
 .mk-greg{font-size:15px;color:var(--sub);margin-top:2px}
 .mk-next{position:absolute;left:560px;top:50px;background:none;border:0;color:inherit;font:inherit;text-align:right;padding:0}
 .mk-next .k{font-size:14px;color:var(--sub)}.mk-next .v{font-size:30px;margin-top:2px}.mk-next .c{font-size:16px;color:var(--g1);margin-top:4px}
-.mk-info{position:absolute;right:62px;top:572px;display:flex;gap:56px}
+.mk-info{position:absolute;right:62px;top:580px;display:flex;gap:56px}
 .mk-info span{display:block;font-size:13px;color:var(--sub)}
 .mk-info b{font-weight:400;font-size:24px}.mk-info i{font-style:normal}
 .mk-mus{position:absolute;right:62px;bottom:18px;width:600px;height:66px;display:flex;align-items:center;gap:14px;padding:0 16px;border-top:1px solid rgba(216,180,106,.25);border-bottom:1px solid rgba(216,180,106,.25)}
@@ -814,8 +814,8 @@ const layMusic=root=>{const tt=root.querySelector('[data-mt]'),ta=root.querySele
  const local=`M0 ${ah} V${spring-ay} A${R} ${R} 0 0 1 ${aw/2} 0 A${R} ${R} 0 0 1 ${aw} ${spring-ay} V${ah} Z`;
  const mask="url('data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${aw}" height="${ah}"><path d="${local}" fill="#000"/></svg>`)+"')";
  const star=(cx,cy,r)=>{let p=[];for(let i=0;i<16;i++){const rr=i%2?r*.8:r,a=(i*22.5-90)*Math.PI/180;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return p.join(' ')};
- const x0=700,x1=1150,by=468,top=290,rx=(x1-x0)/2,ry=by-top,cxa=(x0+x1)/2;
- const mx=ax+aw/2,my=ay+ah-70,qx=cxa,qy=by-108,lx=ax+aw/2,ly=ay-62;
+ const x0=670,x1=1170,by=480,top=240,rx=(x1-x0)/2,ry=by-top,cxa=(x0+x1)/2;
+ const mx=ax+aw/2,my=ay+ah-70,qx=cxa,qy=by-78,lx=ax+aw/2,ly=ay-62;
  const html=`<div class="mk">
 <svg class="mk-bg" width="1280" height="720" aria-hidden="true"><defs>
 <pattern id="mkG" width="96" height="96" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" stroke-width="1"><rect x="28" y="28" width="40" height="40"/><rect x="28" y="28" width="40" height="40" transform="rotate(45 48 48)"/><path d="M0 48h20M76 48h20M48 0v20M48 76v20M0 0l20 20M96 0L76 20M0 96l20-20M96 96L76 76"/><circle cx="48" cy="48" r="8"/></g></pattern>
@@ -829,7 +829,7 @@ const layMusic=root=>{const tt=root.querySelector('[data-mt]'),ta=root.querySele
 <linearGradient id="mkGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="g1"/><stop offset=".55" class="g2"/><stop offset="1" class="g1"/></linearGradient>
 <linearGradient id="mkArc" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#E7A6A0"/><stop offset=".5" stop-color="#FFF1C9"/><stop offset="1" stop-color="#E8923F"/></linearGradient>
 <radialGradient id="mkSun"><stop offset="0" stop-color="#fff7df"/><stop offset=".35" class="g1"/><stop offset="1" stop-color="#E9CF8F" stop-opacity="0"/></radialGradient>
-<linearGradient id="mkFade" x1="0" y1="0" x2="0" y2="1"><stop offset=".72" stop-color="#050b0a" stop-opacity="0"/><stop offset="1" stop-color="#050b0a" stop-opacity=".9"/></linearGradient></defs>
+<linearGradient id="mkFade" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="#050b0a" stop-opacity="0"/><stop offset="1" stop-color="#050b0a" stop-opacity=".6"/></linearGradient></defs>
 <path d="${arch}" fill="url(#mkFade)" class="mk-fade"/>
 <path d="${arch}" fill="none" stroke="url(#mkGold)" stroke-width="2"/>
 <path d="${arch}" fill="none" class="mk-thin" stroke-width="1" transform="translate(${ax+aw/2} ${ay+ah}) scale(1.035) translate(${-(ax+aw/2)} ${-(ay+ah)})"/>
@@ -839,13 +839,13 @@ const layMusic=root=>{const tt=root.querySelector('[data-mt]'),ta=root.querySele
 <polygon points="${star(mx,my,52)}" fill="none" class="mk-thin"/>
 <text id="mkSpd" x="${mx}" y="${my+12}" text-anchor="middle" class="mk-spd">--</text>
 <text x="${mx}" y="${my+34}" text-anchor="middle" class="mk-sml">كم/س</text>
-<g id="mkQ" class="mk-q"><circle cx="${qx}" cy="${qy}" r="52" class="mk-medal" stroke="url(#mkGold)" stroke-width="1.4"/>
-<circle cx="${qx}" cy="${qy}" r="43" fill="none" class="mk-thin" stroke-dasharray="1 5"/>
-<polygon points="${star(qx,qy,20)}" fill="none" class="mk-thin"/>
-<g id="mkNeedle" style="transform-origin:${qx}px ${qy}px"><path d="M${qx} ${qy-40} L${qx+9} ${qy} L${qx} ${qy+8} L${qx-9} ${qy}Z" fill="url(#mkGold)"/>
-<rect x="${qx-7}" y="${qy-50}" width="14" height="14" rx="2" class="mk-kaaba"/></g>
+<g id="mkQ" class="mk-q"><circle cx="${qx}" cy="${qy}" r="38" class="mk-medal" stroke="url(#mkGold)" stroke-width="1.4"/>
+<circle cx="${qx}" cy="${qy}" r="31" fill="none" class="mk-thin" stroke-dasharray="1 4"/>
+<polygon points="${star(qx,qy,14)}" fill="none" class="mk-thin"/>
+<g id="mkNeedle" style="transform-origin:${qx}px ${qy}px"><path d="M${qx} ${qy-28} L${qx+7} ${qy} L${qx} ${qy+6} L${qx-7} ${qy}Z" fill="url(#mkGold)"/>
+<rect x="${qx-5}" y="${qy-35}" width="10" height="10" rx="1.5" class="mk-kaaba"/></g>
 <circle cx="${qx}" cy="${qy}" r="4" class="mk-acc"/>
-<text x="${qx}" y="${qy+74}" text-anchor="middle" class="mk-qt">القبلة</text><text id="mkQs" x="${qx}" y="${qy+92}" text-anchor="middle" class="mk-sml">—</text></g>
+<text x="${qx}" y="${qy-50}" text-anchor="middle" class="mk-qt">القبلة</text><text id="mkQs" x="${qx}" y="${qy+56}" text-anchor="middle" class="mk-sml">—</text></g>
 <g id="mkArcG"></g></svg>
 <div class="mk-tag" id="mkTag">—</div>
 <div class="mk-clock"><b id="mkClock">--:--</b><div class="mk-hij" id="mkHij">—</div><div class="mk-greg" id="mkGreg">—</div></div>
@@ -865,13 +865,13 @@ const layMusic=root=>{const tt=root.querySelector('[data-mt]'),ta=root.querySele
   const fn=fr(now),up=fn>=0&&fn<=1;
   if(up){const [sx,sy]=pt(fn);o+=`<path d="M${x1} ${by} A${rx} ${ry} 0 0 0 ${sx.toFixed(1)} ${sy.toFixed(1)}" fill="none" stroke="url(#mkArc)" stroke-width="2.4"/>`}
   L.forEach(([n,h])=>{const f=fr(h),isN=n===nxt,done=h<now&&!(isN);let x,y;
-   if(f<0){x=x1+70;y=by+26}else if(f>1){x=x0-80;y=by+26}else[x,y]=pt(f);
+   if(f<0){x=x1+48;y=by+26}else if(f>1){x=x0-60;y=by+26}else[x,y]=pt(f);
    const below=y>by-4,ty1=below?y+28:y-32,ty2=below?y+46:y-14,cls=isN?'nx':done?'dn':'';
    o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isN?7:5}" class="mk-dot ${cls}"/><text x="${x.toFixed(1)}" y="${ty1.toFixed(1)}" text-anchor="middle" class="mk-pn ${cls}">${n}</text><text x="${x.toFixed(1)}" y="${ty2.toFixed(1)}" text-anchor="middle" class="mk-pt ${cls}">${hm(h)}</text>`});
   if(up){const [sx,sy]=pt(fn);o+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="40" fill="url(#mkSun)" opacity=".7"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="9" fill="#FFF3D1"/>`}
   else{ // moon below the horizon, between maghrib and fajr
    const isha=L[4][1],fajr=L[0][1];let k=now>ss?(now-ss)/(24-ss+fajr):(now+24-ss)/(24-ss+fajr);k=Math.max(0,Math.min(1,k));
-   const mxp=x0-80+(x1+70-(x0-80))*k,myp=by+70-Math.sin(Math.PI*k)*22;
+   const mxp=x0-60+(x1+48-(x0-60))*k,myp=by+70-Math.sin(Math.PI*k)*22;
    o+=`<circle cx="${mxp.toFixed(1)}" cy="${myp.toFixed(1)}" r="24" fill="url(#mkSun)" opacity=".35"/><circle cx="${mxp.toFixed(1)}" cy="${myp.toFixed(1)}" r="8" fill="#F3EFE2"/><circle cx="${(mxp+4).toFixed(1)}" cy="${(myp-3).toFixed(1)}" r="7" class="mk-moonCut"/>`}
   $('mkArcG').innerHTML=o};
  LAYS.mishkat={name:'مشكاة',night:'#D8B46A',day:'#C9A24E',
@@ -1179,7 +1179,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='49';
+const APPV='50';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
