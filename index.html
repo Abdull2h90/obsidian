@@ -35,6 +35,25 @@ body.day.map-inv #live .dk{filter:invert(1) hue-rotate(180deg) brightness(1.4) c
 body.day.map-std #live .dk{filter:none}
 .seg{display:flex;gap:10px;margin-top:10px}.seg button{flex:1;height:52px;border-radius:16px;background:#1A1A22;border:1px solid var(--line);font-size:15px}.seg button[aria-pressed=true]{background:#F2EFF8;color:#0A0A0D}
 #welcome{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#030304;cursor:pointer;animation:wOut .9s 5.2s forwards}
+
+/* opening clips */
+#wVid,#wvW,#wvG{display:none}
+#welcome.vid{animation:none;background:#000}
+#welcome.vid>*{display:none}
+#welcome.vid #wVid{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#welcome.vid #wvW,#welcome.vid #wvG{display:block;position:absolute;left:0;right:0;text-align:center;opacity:0;pointer-events:none}
+#wvW{font:200 40px 'Readex Pro',sans-serif;color:#F2F3F8;direction:ltr;letter-spacing:26px;padding-left:26px;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+#wvG{font:300 22px 'Readex Pro',sans-serif;color:#C3C8D8;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+#welcome.vid.go #wvW{animation:wvIn var(--wd) var(--wi) cubic-bezier(.2,.7,.2,1) forwards,wvOut 1s var(--wo) forwards}
+#welcome.vid.go #wvG{animation:wvG .9s var(--gi) ease-out forwards,wvOut 1s var(--wo) forwards}
+#welcome[data-clip=earth] #wvW,#welcome[data-clip=earth] #wvG{text-shadow:0 0 12px #000,0 0 26px #000,0 0 40px rgba(0,0,0,.8)}
+@keyframes wvIn{from{opacity:0;letter-spacing:30px;padding-left:30px}to{opacity:1;letter-spacing:14px;padding-left:14px}}
+@keyframes wvG{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes wvOut{to{opacity:0}}
+.intro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.intro-grid button{padding:6px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.intro-grid img{width:100%;aspect-ratio:16/9;border-radius:11px;display:block;background:#000;object-fit:cover}
+.intro-grid button[aria-pressed=true]{border:2px solid var(--glow);background:var(--glowS)}
 #welcome.out{opacity:0;visibility:hidden;transition:opacity .9s,visibility 0s .9s}
 @keyframes wOut{to{opacity:0;visibility:hidden}}
 #welcome .halo{position:absolute;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,var(--glowS) 0%,transparent 62%);opacity:0;animation:fIn 2s .6s ease-out forwards}
@@ -230,7 +249,7 @@ body.dimmed #dimmer{opacity:.4}
 </style>
 <div id="wrap"><div id="stage">
 <div class="amb"></div><div class="strip"></div>
-<div id="welcome" aria-hidden="true">
+<div id="welcome" aria-hidden="true"><video id="wVid" muted playsinline preload="auto" disablepictureinpicture></video><div id="wvW"></div><div id="wvG"></div>
 <div class="halo"></div><div class="beam"></div>
 <div class="emb">
 <svg viewBox="0 0 170 170" aria-hidden="true"><circle class="ring" cx="85" cy="85" r="80" fill="none" stroke="var(--glow)" stroke-width="1.6" transform="rotate(-90 85 85)"></circle><circle class="ring2" cx="85" cy="85" r="70" fill="none" stroke="#F6F4FA" stroke-width=".8" transform="rotate(90 85 85)"></circle></svg>
@@ -969,6 +988,13 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 <div class="grp"><div class="gt">آخر الرحلات</div><div id="histList" class="hist">ما فيه رحلات محفوظة بعد</div></div>
 </section>
 <section data-tab="wel" aria-label="الترحيب والنغمة">
+<div class="grp"><div class="gt">مقطع الافتتاح</div>
+<div class="seg" id="inMode"><button data-v="fixed">مقطع ثابت</button><button data-v="week">مقطع لكل يوم</button><button data-v="random">جديد كل تشغيل</button></div>
+<div class="intro-grid" id="inGrid"></div><div id="inWeek" style="margin-top:8px"></div>
+<label for="inWord" style="display:block;margin-top:14px">الكلمة تحت الشعار</label><input id="inWord" class="fld" type="text" maxlength="18" placeholder="مثال: OBSIDIAN أو MAZDA 6">
+<label class="chk"><input type="checkbox" id="inWordOff"> بدون كلمة</label>
+<label class="chk"><input type="checkbox" id="inGreet" checked> أظهر الترحيب تحت المقطع (صباح الخير يا …)</label>
+<button id="inTest" class="chip" style="margin-top:10px;height:46px;padding:0 20px;border-radius:23px">جرّب المقطع</button></div>
 <div class="grp"><div class="gt">شاشة الترحيب</div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label style="display:block;margin-top:12px">نغمة الترحيب</label><div class="seg" id="toneSeg"><button data-n="soft">ناعمة</button><button data-n="calm">سينمائية هادئة</button><button data-n="none">بدون نغمة</button></div><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
 </section>
 <section data-tab="care" aria-label="الصيانة">
@@ -2002,10 +2028,53 @@ const nm=store.get('ob_name','');$('nameIn').value=nm;$('welOn').checked=store.g
  let ph=P[(doy+(h>=12?3:0))%P.length];
  if(hm===9)ph='رمضان كريم';else if((hm===10&&hd<=3)||(hm===12&&hd>=10&&hd<=13))ph='عيدكم مبارك';else if(wd===5)ph='جمعة مباركة';
  $('wSub').textContent=ph+' · '+fmt({weekday:'long'}).format(d)}
+
+// ---------- opening clips: one fixed clip, one for each weekday, or a new one every start ----------
+const INTRO={classic:{n:'الترحيب الكلاسيكي'},navy:{n:'الكحلي',wy:510,gy:562,wi:3.6,gi:4.0,wo:4.9,end:6.0},silver:{n:'الفضي',wy:510,gy:576,wi:2.4,gi:3.1,wo:4.6,end:5.6},
+ rise:{n:'شروق الكوكب',wy:212,gy:276,wi:2.9,gi:3.5,wo:5.3,end:6.2},earth:{n:'الأرض إلى تربة',wy:84,gy:142,wi:4.0,gi:4.3,wo:5.4,end:6.3},moon:{n:'الهلال',wy:568,gy:622,wi:3.4,gi:3.8,wo:5.4,end:6.3}};
+const INTRO_IDS=Object.keys(INTRO);
+const introPick=()=>{const mode=store.get('ob_in_mode','fixed');
+ if(mode==='week'){let w=[];try{w=JSON.parse(store.get('ob_in_week','[]'))}catch(e){}const v=w[new Date().getDay()];return INTRO[v]?v:'navy'}
+ if(mode==='random'){const pool=INTRO_IDS.filter(k=>k!=='classic'&&k!==store.get('ob_in_last',''));const v=pool[Math.floor(Math.random()*pool.length)];store.set('ob_in_last',v);return v}
+ const v=store.get('ob_in','navy');return INTRO[v]?v:'navy'};
+const introWord=()=>store.get('ob_in_wordoff','0')==='1'?'':(store.get('ob_in_word','')||'OBSIDIAN');
+const runIntro=(id,test)=>{const W=$('welcome'),C=INTRO[id];if(!W)return false;
+ if(!C||id==='classic'){W.classList.remove('vid','go');return false}
+ const v=$('wVid');let done=false;const fin=()=>{if(done)return;done=true;W.classList.add('out');setTimeout(()=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}},1200)};
+ const back=()=>{if(done)return;W.classList.remove('vid','go');if(test){fin();return}};
+ W.style.setProperty('--wi',C.wi+'s');W.style.setProperty('--gi',C.gi+'s');W.style.setProperty('--wo',C.wo+'s');W.style.setProperty('--wd','1.2s');
+ $('wvW').style.top=C.wy+'px';$('wvG').style.top=C.gy+'px';$('wvW').textContent=introWord();
+ $('wvG').textContent=store.get('ob_in_greet','1')==='1'?($('wName').textContent||''):'';
+ W.dataset.clip=id;W.classList.remove('out','go');W.classList.add('vid');W.style.display='';
+ v.onerror=back;v.onended=fin;v.src='intro/'+id+'.mp4';
+ const pr=v.play();if(pr&&pr.then)pr.then(()=>{W.classList.add('go')}).catch(back);else W.classList.add('go');
+ setTimeout(()=>{if(!W.classList.contains('go'))back()},2500); // never stay on a black screen
+ setTimeout(fin,(C.end+.6)*1000);
+ if(!test){const ui=$('ui');ui.style.animationDelay=(C.end-.5)+'s'}
+ return true};
+window.runIntro=runIntro;
 const endWel=()=>{$('welcome').classList.add('out')};
-if($('welOn').checked){const lw=longTone();if(lw){$('welcome').classList.add('long');document.body.classList.add('wlong')}setTimeout(endWel,lw?10000:5300);if(longTone()){setTimeout(playChime,550);let once=false;$('welcome').addEventListener('pointerdown',()=>{if(!once&&actx&&actx.state!=='running'){once=true;playChime()}},{once:true})}$('welcome').addEventListener('click',()=>{endWel();$('ui').style.animation='uiIn .6s both'})}
+if($('welOn').checked&&runIntro(introPick())){if(longTone()){setTimeout(playChime,300);let once=false;$('welcome').addEventListener('pointerdown',()=>{if(!once&&actx&&actx.state!=='running'){once=true;playChime()}},{once:true})}$('welcome').addEventListener('click',()=>{endWel();$('ui').style.animation='uiIn .6s both'})}
+else if($('welOn').checked){const lw=longTone();if(lw){$('welcome').classList.add('long');document.body.classList.add('wlong')}setTimeout(endWel,lw?10000:5300);if(longTone()){setTimeout(playChime,550);let once=false;$('welcome').addEventListener('pointerdown',()=>{if(!once&&actx&&actx.state!=='running'){once=true;playChime()}},{once:true})}$('welcome').addEventListener('click',()=>{endWel();$('ui').style.animation='uiIn .6s both'})}
 else{$('welcome').style.display='none';document.body.classList.add('nowel')}
 $('nameIn').addEventListener('input',e=>{store.set('ob_name',e.target.value.trim())});
+(()=>{const g=$('inGrid'),wk=$('inWeek'),days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ g.innerHTML=INTRO_IDS.map(k=>`<button data-v="${k}"><img src="intro/${k}.jpg" alt="" loading="lazy"><span>${INTRO[k].n}</span></button>`).join('');
+ const opts=INTRO_IDS.map(k=>`<option value="${k}">${INTRO[k].n}</option>`).join('');
+ wk.innerHTML=days.map((n,i)=>`<label class="lw"><span>${n}</span><select data-i="${i}">${opts}</select></label>`).join('');
+ const show=()=>{const m=store.get('ob_in_mode','fixed');$('inMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m));
+  g.style.display=m==='fixed'?'':'none';wk.style.display=m==='week'?'':'none';g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===store.get('ob_in','navy')));
+  let w=[];try{w=JSON.parse(store.get('ob_in_week','[]'))}catch(e){}wk.querySelectorAll('select').forEach(s=>s.value=w[+s.dataset.i]||'navy')};
+ $('inMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_in_mode',b.dataset.v);show()});
+ g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_in',b.dataset.v);show()});
+ wk.addEventListener('change',()=>store.set('ob_in_week',JSON.stringify([...wk.querySelectorAll('select')].map(s=>s.value))));
+ $('inWord').value=store.get('ob_in_word','');$('inWord').addEventListener('input',e=>store.set('ob_in_word',e.target.value.trim()));
+ $('inWordOff').checked=store.get('ob_in_wordoff','0')==='1';$('inWordOff').addEventListener('change',e=>store.set('ob_in_wordoff',e.target.checked?'1':'0'));
+ $('inGreet').checked=store.get('ob_in_greet','1')==='1';$('inGreet').addEventListener('change',e=>store.set('ob_in_greet',e.target.checked?'1':'0'));
+ $('inTest').addEventListener('click',()=>{const m=store.get('ob_in_mode','fixed'),id=m==='fixed'?store.get('ob_in','navy'):introPick();$('panel').classList.remove('open');
+  if(id==='classic'){location.reload();return}if(runIntro(id,true)&&longTone())playChime()});
+ show()})();
+
 $('welOn').addEventListener('change',e=>store.set('ob_wel',e.target.checked?'1':'0'));
 const showH=()=>document.querySelectorAll('#hSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.h==='24')===h24));
 $('hSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;h24=b.dataset.h==='24';store.set('ob_h24',h24?'1':'0');showH();tick()});showH();tick();
@@ -2106,7 +2175,7 @@ $('setBtn').addEventListener('click',showHist);
 })();
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='68';
+const APPV='69';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
