@@ -63,7 +63,7 @@ public class SysBridge implements SensorEventListener {
     /** Bridge version and what it can do, so the page knows which features to show. */
     @JavascriptInterface
     public String caps() {
-        return "{\"v\":2,\"side\":1,\"float\":1,\"track\":1,\"events\":1,\"keys\":1,\"notify\":1,\"media\":1,\"perm\":1,\"apps\":1,\"split\":1,\"intent\":1,\"sensors\":1,\"voice\":1,\"tts\":1,\"bright\":1,\"volume\":1,\"files\":1,\"bt\":1}";
+        return "{\"v\":3,\"local\":1,\"download\":1,\"serial\":1,\"duck\":1,\"net\":1,\"side\":1,\"float\":1,\"track\":1,\"events\":1,\"keys\":1,\"notify\":1,\"media\":1,\"perm\":1,\"apps\":1,\"split\":1,\"intent\":1,\"sensors\":1,\"voice\":1,\"tts\":1,\"bright\":1,\"volume\":1,\"files\":1,\"bt\":1}";
     }
 
     // ---------- apps ----------
@@ -334,12 +334,57 @@ public class SysBridge implements SensorEventListener {
 
     // ---------- files (tracks, logs) kept inside the app ----------
 
-    private File file(String name) {
+    static File pageFile(Context c, String name) {
         String n = name.replaceAll("[^A-Za-z0-9_.-]", "_");
-        File dir = new File(act.getFilesDir(), "page");
+        File dir = new File(c.getFilesDir(), "page");
         dir.mkdirs();
         return new File(dir, n);
     }
+
+    private File file(String name) { return pageFile(act, name); }
+
+    /**
+     * Download a big file into the app (offline map of the region, Quran recitations, adhan).
+     * Progress arrives in window.obsDl({name, done, total, ok, end}); the page then reads it at
+     * https://abdull2h90.github.io/obsidian/_local/NAME — works with no internet.
+     */
+    @JavascriptInterface
+    public void download(String url, String name) {
+        new Thread(() -> {
+            File tmp = pageFile(act, name + ".part"), out = pageFile(act, name);
+            long done = 0, total = -1;
+            boolean ok = false;
+            try {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                c.setInstanceFollowRedirects(true);
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(30000);
+                total = c.getContentLengthLong();
+                long lastSent = 0;
+                try (java.io.InputStream in = c.getInputStream(); FileOutputStream o = new FileOutputStream(tmp)) {
+                    byte[] b = new byte[65536];
+                    int n;
+                    while ((n = in.read(b)) > 0) {
+                        o.write(b, 0, n);
+                        done += n;
+                        long now = System.currentTimeMillis();
+                        if (now - lastSent > 700) { lastSent = now; send("obsDl", "{\"name\":" + JSONObject.quote(name) + ",\"done\":" + done + ",\"total\":" + total + "}"); }
+                    }
+                }
+                ok = (total < 0 || done == total) && tmp.renameTo(out);
+            } catch (Exception ignored) { }
+            if (!ok) tmp.delete();
+            send("obsDl", "{\"name\":" + JSONObject.quote(name) + ",\"done\":" + done + ",\"total\":" + total + ",\"ok\":" + ok + ",\"end\":true}");
+        }).start();
+    }
+
+    /** Size in bytes of a saved file, or -1. */
+    @JavascriptInterface
+    public long size(String name) { File f = file(name); return f.exists() ? f.length() : -1; }
+
+    /** Free space left for downloads, in MB. */
+    @JavascriptInterface
+    public long freeMb() { return act.getFilesDir().getUsableSpace() / (1024 * 1024); }
 
     @JavascriptInterface
     public boolean save(String name, String text) {
@@ -610,6 +655,121 @@ public class SysBridge implements SensorEventListener {
         act.runOnUiThread(() -> { try { if (ms != null) { ms.setActive(false); ms.release(); ms = null; } } catch (Exception ignored) { } });
     }
 
+
+    // ---------- Bluetooth serial: OBD readers (ELM327) and other Bluetooth gadgets ----------
+
+    private android.bluetooth.BluetoothSocket sock;
+
+    /** Paired Bluetooth devices [{n:name, a:address}]. */
+    @JavascriptInterface
+    public String btPaired() {
+        JSONArray a = new JSONArray();
+        try {
+            for (BluetoothDevice d : BluetoothAdapter.getDefaultAdapter().getBondedDevices()) {
+                JSONObject o = new JSONObject();
+                o.put("n", d.getName());
+                o.put("a", d.getAddress());
+                a.put(o);
+            }
+        } catch (Exception ignored) { }
+        return a.toString();
+    }
+
+    /** Connect to a paired device; text it sends arrives in window.obsSerial(text), state in window.obsSerialState(state). */
+    @JavascriptInterface
+    public void serialOpen(String address) {
+        serialClose();
+        new Thread(() -> {
+            try {
+                BluetoothAdapter ad = BluetoothAdapter.getDefaultAdapter();
+                try { ad.cancelDiscovery(); } catch (Exception ignored) { }
+                BluetoothDevice d = ad.getRemoteDevice(address);
+                android.bluetooth.BluetoothSocket s = d.createRfcommSocketToServiceRecord(java.util.UUID.fromString("00001101-0000-1000-8000-00805F9B34FB"));
+                s.connect();
+                sock = s;
+                send("obsSerialState", "open");
+                java.io.InputStream in = s.getInputStream();
+                byte[] b = new byte[1024];
+                int n;
+                while ((n = in.read(b)) > 0) send("obsSerial", new String(b, 0, n, "ISO-8859-1"));
+            } catch (Exception e) {
+                send("obsSerialState", "error");
+            }
+            send("obsSerialState", "closed");
+        }).start();
+    }
+
+    @JavascriptInterface
+    public boolean serialWrite(String text) {
+        try { sock.getOutputStream().write(text.getBytes("ISO-8859-1")); return true; } catch (Exception e) { return false; }
+    }
+
+    @JavascriptInterface
+    public void serialClose() {
+        try { if (sock != null) sock.close(); } catch (Exception ignored) { }
+        sock = null;
+    }
+
+    // ---------- sound: lower the music while the page speaks (adhan, directions, reminders) ----------
+
+    private AudioManager.OnAudioFocusChangeListener focus;
+
+    @SuppressWarnings("deprecation")
+    @JavascriptInterface
+    public void duck(boolean on) {
+        try {
+            AudioManager am = (AudioManager) act.getSystemService(Context.AUDIO_SERVICE);
+            if (focus == null) focus = f -> { };
+            if (on) am.requestAudioFocus(focus, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+            else am.abandonAudioFocus(focus);
+        } catch (Exception ignored) { }
+    }
+
+    /** Pause other music fully (true) for something important, or give it back (false). */
+    @SuppressWarnings("deprecation")
+    @JavascriptInterface
+    public void hush(boolean on) {
+        try {
+            AudioManager am = (AudioManager) act.getSystemService(Context.AUDIO_SERVICE);
+            if (focus == null) focus = f -> { };
+            if (on) am.requestAudioFocus(focus, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
+            else am.abandonAudioFocus(focus);
+        } catch (Exception ignored) { }
+    }
+
+    // ---------- network ----------
+
+    /** {online, wifi, name} — name is the Wi-Fi network (the phone's hotspot) when Android allows it. */
+    @SuppressWarnings("deprecation")
+    @JavascriptInterface
+    public String net() {
+        try {
+            JSONObject o = new JSONObject();
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) act.getSystemService(Context.CONNECTIVITY_SERVICE);
+            android.net.NetworkInfo ni = cm.getActiveNetworkInfo();
+            o.put("online", ni != null && ni.isConnected());
+            o.put("wifi", ni != null && ni.getType() == android.net.ConnectivityManager.TYPE_WIFI);
+            try {
+                android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) act.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                String n = wm.getConnectionInfo().getSSID();
+                if (n != null) o.put("name", n.replace("\"", ""));
+            } catch (Exception ignored) { }
+            return o.toString();
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
+    /** Open one of Android's settings pages, e.g. "android.settings.WIFI_SETTINGS", "android.settings.BLUETOOTH_SETTINGS". */
+    @JavascriptInterface
+    public void settings(String action) {
+        try {
+            Intent i = new Intent(action == null || action.isEmpty() ? android.provider.Settings.ACTION_SETTINGS : action);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            act.startActivity(i);
+        } catch (Exception ignored) { }
+    }
+
     // ---------- helpers ----------
 
     /** Call window[fn](arg) on the page; arg is passed as a JSON value or a string. */
@@ -621,6 +781,7 @@ public class SysBridge implements SensorEventListener {
     }
 
     void destroy() {
+        serialClose();
         for (String a : new java.util.ArrayList<>(rx.keySet())) off(a);
         mediaOff();
         try { if (sm != null) sm.unregisterListener(this); } catch (Exception ignored) { }

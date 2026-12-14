@@ -18,6 +18,7 @@ import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -75,6 +76,13 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return openOutside(Uri.parse(url));
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                String u = req.getUrl().toString();
+                if (!u.startsWith(HOME_URL + "_local/")) return null;
+                return local(Uri.decode(req.getUrl().getLastPathSegment()), req.getRequestHeaders());
             }
         });
 
@@ -236,6 +244,44 @@ public class MainActivity extends Activity {
 
     void sideJs(String js) {
         runOnUiThread(() -> { if (side != null) side.evaluateJavascript(js, null); });
+    }
+
+    /** Files saved by the page (downloads, tracks) served at HOME_URL/_local/NAME, with byte ranges for maps and audio. */
+    private WebResourceResponse local(String name, java.util.Map<String, String> headers) {
+        java.util.Map<String, String> h = new java.util.HashMap<>();
+        h.put("Access-Control-Allow-Origin", "*");
+        h.put("Accept-Ranges", "bytes");
+        h.put("Cache-Control", "no-cache");
+        try {
+            java.io.File f = SysBridge.pageFile(this, name == null ? "" : name);
+            if (!f.exists() || f.isDirectory()) return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, new java.io.ByteArrayInputStream(new byte[0]));
+            String mime = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(android.webkit.MimeTypeMap.getFileExtensionFromUrl(f.getName()));
+            if (mime == null) mime = "application/octet-stream";
+            long len = f.length();
+            String range = null;
+            if (headers != null) for (java.util.Map.Entry<String, String> e : headers.entrySet()) if (e.getKey().equalsIgnoreCase("Range")) range = e.getValue();
+            java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "r");
+            if (range != null && range.startsWith("bytes=")) {
+                String[] p = range.substring(6).split("-", 2);
+                long start, end;
+                if (p[0].isEmpty()) { start = Math.max(0, len - Long.parseLong(p[1].trim())); end = len - 1; }
+                else { start = Long.parseLong(p[0].trim()); end = p.length > 1 && !p[1].trim().isEmpty() ? Math.min(len - 1, Long.parseLong(p[1].trim())) : len - 1; }
+                if (start > end || start >= len) { raf.close(); h.put("Content-Range", "bytes */" + len); return new WebResourceResponse(mime, null, 416, "Range Not Satisfiable", h, new java.io.ByteArrayInputStream(new byte[0])); }
+                long n = end - start + 1;
+                byte[] buf = new byte[(int) Math.min(n, 64L * 1024 * 1024)];
+                raf.seek(start);
+                raf.readFully(buf);
+                raf.close();
+                h.put("Content-Range", "bytes " + start + "-" + (start + buf.length - 1) + "/" + len);
+                h.put("Content-Length", String.valueOf(buf.length));
+                return new WebResourceResponse(mime, null, 206, "Partial Content", h, new java.io.ByteArrayInputStream(buf));
+            }
+            raf.close();
+            h.put("Content-Length", String.valueOf(len));
+            return new WebResourceResponse(mime, null, 200, "OK", h, new java.io.FileInputStream(f));
+        } catch (Exception e) {
+            return new WebResourceResponse("text/plain", "utf-8", 500, "Error", h, new java.io.ByteArrayInputStream(new byte[0]));
+        }
     }
 
     /** Links to other sites (Google Maps, Anghami, Spotify, YouTube) open in their own apps. */
