@@ -212,6 +212,12 @@ public class MediaBridge {
         } catch (Exception ignored) { }
         String mode = act.getSharedPreferences("obs", Context.MODE_PRIVATE).getString("keymode", "bt");
         if (mode.equals("system")) return;
+        // FYT screens (SYU-Android): the Bluetooth music is driven by com.syu.music services
+        if (mode.equals("bt") || mode.equals("fyt")) {
+            String svc = what.equals("next") ? "BtavNextService" : what.equals("prev") ? "BtavPrevService" : "BtavPlayPauseService";
+            if (startSvc("com.syu.music", "com.syu.music." + svc) && mode.equals("fyt")) return;
+        }
+        if (mode.equals("fyt")) return;
         for (String pkg : mediaApps()) {
             if (mode.equals("bt") && !btLike(pkg)) continue;
             if (!mode.equals("all") && !mode.equals("bt") && !mode.equals(pkg)) continue;
@@ -229,6 +235,23 @@ public class MediaBridge {
     private static boolean btLike(String p) {
         String l = p.toLowerCase();
         return l.contains("bt") || l.contains("bluetooth") || l.contains("a2dp");
+    }
+
+    /** Start another app's service; true if Android accepted it. */
+    @JavascriptInterface
+    public boolean startSvc(String pkg, String cls) {
+        try {
+            Intent i = new Intent();
+            i.setComponent(new ComponentName(pkg, cls));
+            return act.startService(i) != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @JavascriptInterface
+    public boolean hasPkg(String pkg) {
+        try { act.getPackageManager().getPackageInfo(pkg, 0); return true; } catch (Exception e) { return false; }
     }
 
     /** Apps (other than this one) that receive media buttons, Bluetooth / music apps first. */
@@ -390,7 +413,7 @@ public class MediaBridge {
     // ---------- version and support info ----------
 
     @JavascriptInterface
-    public String appVer() { return "4"; }
+    public String appVer() { return "5"; }
 
     /** What the screen exposes: players and notifications (helps match this head unit's call app). */
     @JavascriptInterface
@@ -420,6 +443,7 @@ public class MediaBridge {
         } catch (Exception ignored) { }
         b.append("keymode=").append(act.getSharedPreferences("obs", Context.MODE_PRIVATE).getString("keymode", "bt")).append('\n');
         b.append("mediaButtons=").append(mediaApps()).append('\n');
+        b.append("syuMusic=").append(hasPkg("com.syu.music")).append(" syuBt=").append(hasPkg("com.syu.bt")).append('\n');
         b.append("apps=").append(apps()).append('\n');
         b.append("phone=").append(sysState());
         return b.toString();

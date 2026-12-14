@@ -42,7 +42,7 @@ jobs:
           s=re.sub(r'\s*<uses-permission android:name="android.permission.(READ_PHONE_STATE|ANSWER_PHONE_CALLS)" />','',s)
           open(p,'w').write(s)
           p='android/app/src/main/java/app/obsidian/screen/MediaBridge.java';s=open(p).read()
-          s=s.replace('public String appVer() { return "4"; }','public String appVer() { return "4 lite"; }')
+          s=s.replace('public String appVer() { return "5"; }','public String appVer() { return "5 lite"; }')
           open(p,'w').write(s)
           PY
           grep -c "service" android/app/src/main/AndroidManifest.xml || true

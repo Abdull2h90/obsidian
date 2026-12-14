@@ -13,6 +13,8 @@
 
     <!-- lets the app find the screen's music / Bluetooth apps to pass the media buttons to -->
     <queries>
+        <package android:name="com.syu.music" />
+        <package android:name="com.syu.bt" />
         <intent>
             <action android:name="android.intent.action.MEDIA_BUTTON" />
         </intent>
