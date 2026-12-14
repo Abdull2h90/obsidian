@@ -446,6 +446,34 @@ body.light .cl{background:radial-gradient(80% 90% at 40% 30%,#c9a57e,#8a6440 75%
 /* long-drive tips */
 #driveTip{position:absolute;top:16px;left:50%;z-index:71;width:640px;margin-left:-320px;padding:20px 24px;border-radius:28px;display:flex;align-items:center;gap:18px;background:#111117;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.7);transform:translateY(-150%);transition:transform .4s cubic-bezier(.2,.8,.2,1);visibility:hidden;color:#F3F1F6}
 #driveTip.on{transform:none;visibility:visible}
+/* arrange your screen */
+#ed{position:absolute;inset:0;z-index:90;display:none;background:rgba(0,0,0,.25)}
+#ed.on{display:block}
+#ed .eb{position:absolute;border:2px dashed rgba(255,255,255,.55);border-radius:14px;background:rgba(255,255,255,.04);touch-action:none;cursor:grab}
+#ed .eb.sel{border:2px solid var(--glow);background:var(--glowS);box-shadow:0 0 0 4px rgba(0,0,0,.35)}
+#ed .eb.hid{border-color:rgba(255,120,120,.6);background:repeating-linear-gradient(45deg,rgba(255,80,80,.10) 0 8px,transparent 8px 16px)}
+#edBar{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:26px;background:#111117;border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 50px rgba(0,0,0,.6);white-space:nowrap}
+#edBar span{font-size:14px;color:#BDB8CB;padding:0 8px}
+#edBar button{height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:1px solid rgba(255,255,255,.16);background:#1C1C25;color:#EDEAF4;font:inherit;font-size:15px}
+#edBar button.y{background:#F2EFF8;color:#0A0A0D;border:0;font-weight:500}
+#edBar button:disabled{opacity:.35}
+/* valet */
+#valBadge{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:80;display:none;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;background:rgba(17,17,23,.92);border:1px solid var(--glow);color:#F2E3BF;font-size:14px}
+body.valet #valBadge{display:flex}
+body.valet #homeNav,body.valet .mk-dock a[href],body.valet [data-home]{visibility:hidden}
+#vpad{position:absolute;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72)}
+#vpad.on{display:flex}
+#vpad .box{width:420px;padding:24px 28px;border-radius:30px;background:#111117;border:1px solid rgba(255,255,255,.12);text-align:center}
+#vpad h3{margin:0;font-weight:400;font-size:21px}#vpad p{margin:6px 0 0;color:#A7A3B0;font-size:14px;min-height:20px}
+#vpad .dots{display:flex;justify-content:center;gap:14px;margin:18px 0}
+#vpad .dots i{width:16px;height:16px;border-radius:50%;border:2px solid #BDB8CB}#vpad .dots i.f{background:var(--glow);border-color:var(--glow)}
+#vpad .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#vpad .keys button{height:58px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:#1C1C25;color:#EDEAF4;font:inherit;font-size:24px}
+#vpad .row2{display:flex;gap:10px;margin-top:12px}#vpad .row2 button{flex:1;height:46px;border-radius:23px;border:1px solid rgba(255,255,255,.14);background:none;color:#CFCBD8;font:inherit;font-size:14px}
+#vpad.shake .box{animation:vsh .35s}@keyframes vsh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#vsum .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+#vsum .grid div{background:#191921;border-radius:18px;padding:12px}#vsum .grid b{display:block;font-size:26px;font-weight:300}#vsum .grid span{font-size:13px;color:#A7A3B0}
+
 #driveTip .ic{font-size:34px;flex:none}
 #driveTip .tx{flex:1}#driveTip .tx b{display:block;font-weight:400;font-size:21px}#driveTip .tx span{display:block;font-size:14px;color:#A7A3B0;margin-top:4px}
 #driveTip button{height:48px;padding:0 20px;border-radius:24px;border:1px solid rgba(255,255,255,.16);background:none;color:#E8E5EE;font:inherit;font-size:15px}
@@ -658,6 +686,12 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 <div style="font-size:12px;color:var(--dim);margin-top:16px">اضغط في أي مكان للإغلاق</div></div></div>
 <div id="dimmer"></div>
 <div id="adhan" role="alertdialog" aria-label="تنبيه الأذان"><div class="box"><div style="font-size:16px;color:var(--mute)">حان الآن وقت</div><div id="adName" style="font-size:46px;margin:6px 0">صلاة العصر</div><div style="font-size:24px;color:#E9D9B0">اللهُ أكبر، اللهُ أكبر</div><div class="eq" id="adEq" style="display:none"><i></i><i></i><i></i><i></i><i></i></div><div style="font-size:13px;color:var(--dim);margin-top:12px">المس للإغلاق</div></div></div>
+<div id="ed"><div id="edBar"><span id="edHint">اسحب أي بطاقة لمكانها الجديد</span><button id="edS" disabled>أصغر</button><button id="edB" disabled>أكبر</button><button id="edH" disabled>إخفاء</button><button id="edR" disabled>إرجاع</button><button id="edAll">إرجاع الكل</button><button id="edDone" class="y">تم</button></div></div>
+<button id="valBadge" aria-label="وضع الحارس مفعّل">🛡️ وضع الحارس</button>
+<div id="vpad" role="dialog" aria-modal="true"><div class="box"><div id="vpIn"><h3 id="vpT"></h3><p id="vpS"></p><div class="dots" id="vpD"><i></i><i></i><i></i><i></i></div>
+<div class="keys" id="vpK"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button data-k="x">⌫</button><button>0</button><button data-k="c">إلغاء</button></div>
+<div class="row2"><button id="vpForgot">نسيت الرمز</button></div></div>
+<div id="vsum" style="display:none"><h3>ملخص وضع الحارس</h3><p id="vsT"></p><div class="grid" id="vsG"></div><button id="vsOk" class="bigbtn" style="width:100%;background:#F2EFF8;color:#0A0A0D;border:0">تمام</button></div></div></div>
 <div id="driveTip" role="alertdialog" aria-live="polite"><div class="ic" id="dtIc">☕</div><div class="tx"><b id="dtT"></b><span id="dtS"></span></div><button class="y" id="dtY">تمام</button><button id="dtN" style="display:none">لا شكرًا</button></div>
 <div id="call" role="alertdialog" aria-label="مكالمة">
 <div class="av"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg></div>
@@ -706,6 +740,7 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 <div class="sh-main"><div class="sh-top"><div id="shT" class="sh-t"></div><button id="closeBtn" class="chip sh-done">تم</button></div>
 <div class="sh-pane" id="shPane">
 <section data-tab="look" aria-label="الواجهة والألوان">
+<div class="grp"><div class="gt">رتّب واجهتك بنفسك</div><div class="hist">حرّك البطاقات، كبّرها أو صغّرها، أو أخفِ اللي ما تحتاجه. كل واجهة تحفظ ترتيبها</div><button id="edGo" class="chip" style="height:48px;padding:0 22px;border-radius:24px;margin-top:10px">ابدأ الترتيب</button></div>
 <div class="grp"><div class="gt">اختر الواجهة</div><div class="seg" id="layRot" style="margin-top:8px"><button data-r="fixed">ثابتة</button><button data-r="daily">تتغير كل يوم</button><button data-r="week">حسب أيام الأسبوع</button></div>
 <div class="lay-grid" id="laySeg" style="margin-top:8px"></div><div id="layWeek" style="margin-top:8px"></div></div>
 <div class="grp" id="layCfg"><div class="gt"><span id="layCfgT">واجهة «الأساسية»</span>: الوضع والألوان</div><label>الوضع</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="light">فاتح</button><button data-m="night">ليلي</button></div><label class="chk"><input type="checkbox" id="autoLight"> في الوضع التلقائي: النهار يكون فاتح (أوضح تحت الشمس)</label>
@@ -734,7 +769,8 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 <div class="grp"><div class="gt">تنبيه الأذان</div><label class="chk"><input type="checkbox" id="adOn" checked> تنبيه وقت دخول الصلاة</label><input id="adFile" type="file" accept="audio/*" style="display:none"><div class="act" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="adPick" class="chip" style="height:44px;padding:0 16px;border-radius:22px">اختر مقطع الأذان</button><button id="adTest" class="chip" style="height:44px;padding:0 16px;border-radius:22px">جرّب التنبيه</button></div><label class="chk"><input type="checkbox" id="adSnd" checked> تشغيل بداية الأذان بالصوت (20 ثانية)</label><div id="adInfo" class="hist">يشتغل صوت الأذان المدمج، أو المقطع اللي تختاره أنت</div></div>
 </section>
 <section data-tab="drive" aria-label="القيادة والرحلات">
-<div class="grp"><div class="gt">أثناء السواقة</div><label for="limIn">تنبيه السرعة (كم/س) — 0 يوقفه</label><input id="limIn" class="fld" type="number" inputmode="numeric" min="0" max="250" step="10"><label class="chk"><input type="checkbox" id="restOn" checked> تذكير بالاستراحة بعد كل ساعتين سواقة متواصلة</label></div>
+<div class="grp"><div class="gt">أثناء السواقة</div><label for="limIn">تنبيه السرعة (كم/س) — 0 يوقفه</label><input id="limIn" class="fld" type="number" inputmode="numeric" min="0" max="250" step="10"><label class="chk"><input type="checkbox" id="restOn" checked> تذكير بالاستراحة بعد كل ساعتين سواقة متواصلة</label><label class="chk"><input type="checkbox" id="dustOn" checked> تنبيه إذا فيه غبار أو ضباب والرؤية ضعيفة</label></div>
+<div class="grp"><div class="gt">وضع الحارس</div><div class="hist">لما تعطي السيارة للمغسلة أو الفاليه: يخفي معلوماتك، ويقفل الإعدادات برمز، ويسجّل لك المسافة وأعلى سرعة والوقفات</div><button id="valGo" class="chip" style="height:48px;padding:0 22px;border-radius:24px;margin-top:10px">فعّل وضع الحارس</button></div>
 <div class="grp"><div class="gt">المنزل</div><input id="homeName" class="fld" type="text" maxlength="20" placeholder="اسم المنزل (اختياري)، مثال: منزل العائلة"><button id="setHome" class="bigbtn chip" style="width:100%;margin-top:8px">احفظ موقعي الحالي كمنزل</button><div id="homeInfo" class="hist"></div><label class="chk"><input type="checkbox" id="arOn" checked> ملخص الرحلة لما توصل المنزل</label></div>
 <div class="grp"><div class="gt">الوقود</div><label for="fuelIn">متوسط صرف سيارتك (كم لكل لتر) — يبقى محفوظ</label><input id="fuelIn" type="number" inputmode="decimal" min="1" max="40" step="0.1" placeholder="مثال: 14.5" style="width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px var(--ff),'Readex Pro',sans-serif;padding:0 16px"></div>
 <div class="grp"><div class="gt">آخر الرحلات</div><div id="histList" class="hist">ما فيه رحلات محفوظة بعد</div></div>
@@ -876,8 +912,9 @@ showCity();tick();setInterval(tick,15000);
 // speed + weather: work when the page runs in the screen's own browser
 const showTemp=()=>{const t=store.get('ob_temp_'+(locMode==='fixed'?ci:'gps'),'');$('temp').textContent=t?t+'°':'—'};
 const weather=()=>{const c=place();showTemp();
+ fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+(+c[1]).toFixed(3)+'&longitude='+(+c[2]).toFixed(3)+'&current=dust').then(r=>r.json()).then(j=>{if(j&&j.current&&typeof j.current.dust==='number'){window.obWx=Object.assign(window.obWx||{},{dust:j.current.dust,dat:Date.now()});store.set('ob_wx',JSON.stringify(window.obWx))}}).catch(()=>{});
  fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+c[1]).toFixed(3)+'&longitude='+(+c[2]).toFixed(3)+'&current=temperature_2m,weather_code,visibility')
- .then(r=>r.json()).then(j=>{const t=j&&j.current&&j.current.temperature_2m;try{if(j&&j.current){window.obWx={c:j.current.weather_code,v:j.current.visibility,at:Date.now()};store.set('ob_wx',JSON.stringify(window.obWx))}}catch(e){}if(typeof t==='number'){store.set('ob_temp_'+(locMode==='fixed'?ci:'gps'),Math.round(t));showTemp()}}).catch(()=>{})};
+ .then(r=>r.json()).then(j=>{const t=j&&j.current&&j.current.temperature_2m;try{if(j&&j.current){window.obWx=Object.assign(window.obWx||{},{c:j.current.weather_code,v:j.current.visibility,at:Date.now()});store.set('ob_wx',JSON.stringify(window.obWx))}}catch(e){}if(typeof t==='number'){store.set('ob_temp_'+(locMode==='fixed'?ci:'gps'),Math.round(t));showTemp()}}).catch(()=>{})};
 const near=(la,ln)=>{let b=0,bd=1e9;C.forEach((c,i)=>{const dd=(c[1]-la)**2+((c[2]-ln)*Math.cos(la*Math.PI/180))**2;if(dd<bd){bd=dd;b=i}});return b};
 const nearName=(la,ln)=>{const i=near(la,ln),km=Math.hypot(C[i][1]-la,(C[i][2]-ln)*Math.cos(la*Math.PI/180))*111;return km<35?C[i][0]:'قرب '+C[i][0]};
 
@@ -1369,7 +1406,18 @@ $('mapAuto').checked=store.get('ob_mapauto','1')==='1';$('mapAuto').addEventList
   if(store.get('ob_nightsoft','1')==='1'&&!document.body.classList.contains('day')&&mins>=60&&!st.dim){st.dim=1;save();
    tip('🌙','صار لك ساعة تسوق بالليل','تبي أخفف إضاءة الشاشة عشان ما تتعب عيونك؟','خففها','لا شكرًا',()=>{st.soft=1;save();document.body.classList.add('tripdim')})}
  },10000);
- [['nsOn','ob_nightsoft'],['restOn','ob_rest'],['smOn','ob_smooth']].forEach(([id,k])=>{$(id).checked=store.get(k,'1')==='1';$(id).addEventListener('change',e=>store.set(k,e.target.checked?'1':'0'))});
+ window.obTip=tip;
+ // low visibility: dust, sand or fog on the road
+ let wxAt=+store.get('ob_wxalert','0');
+ setInterval(()=>{if(store.get('ob_dust','1')!=='1'||lastKmh<25)return;let w=window.obWx;if(!w)try{w=JSON.parse(store.get('ob_wx','null'))}catch(e){}if(!w||Date.now()-(w.at||0)>90*60e3)return;
+  const fog=w.c===45||w.c===48,dust=(w.dust||0)>=250,vis=typeof w.v==='number'?w.v:99999;if(!(fog||dust||vis<3000))return;
+  if(Date.now()-wxAt<30*60e3)return;wxAt=Date.now();store.set('ob_wxalert',wxAt);
+  const what=fog?'ضباب':dust?'غبار':'رؤية ضعيفة',vt=vis<1000?Math.round(vis/100)*100+' متر':vis<3000?(vis/1000).toFixed(1)+' كم':'';
+  const hard=vis<1000||(w.dust||0)>=800;
+  tip(fog?'🌫️':'🌪️',what+(vt?' · الرؤية '+vt:'')+(hard?' — انتبه':''),'خفف السرعة، وخل مسافة أكبر من اللي قدامك، وشغّل الأنوار'+(hard?'. ولا تشغّل الفلاشر وأنت ماشي':''),'تمام');
+  try{window.ObsSys&&ObsSys.duck&&(ObsSys.duck(true),setTimeout(()=>ObsSys.duck(false),5000))}catch(e){}
+ },15000);
+ [['nsOn','ob_nightsoft'],['restOn','ob_rest'],['smOn','ob_smooth'],['dustOn','ob_dust']].forEach(([id,k])=>{$(id).checked=store.get(k,'1')==='1';$(id).addEventListener('change',e=>store.set(k,e.target.checked?'1':'0'))});
 })();
 
 // ---------- choosing the layout: fixed, a different one each day, or one per weekday ----------
@@ -1382,8 +1430,8 @@ const applyLay=id=>{if(id===layCur)return;const root=$('lay');
  if(layCur){document.body.classList.remove('L','L-'+layCur);try{LAYS[layCur].leave&&LAYS[layCur].leave()}catch(e){}}
  placeMap(null);root.innerHTML='';layCur=id||'';try{$('layCfgT').textContent='واجهة «'+(layCur?LAYS[layCur].name:'الأساسية')+'»';$('skyOpt').style.display=layCur==='sky'?'':'none'}catch(e){}window.layCurName=layCur;window.LAYDEF=window.LAYDEF||{};Object.keys(LAYS).forEach(k=>window.LAYDEF[k]={night:LAYS[k].night,day:LAYS[k].day});
  try{setGlow();if(typeof showSw==='function')showSw();window.setBg&&window.setBg()}catch(e){}
- if(!layCur)return;
- const slot=LAYS[layCur].build(root);document.body.classList.add('L','L-'+layCur);placeMap(slot);LAYS[layCur].tick()};
+ if(!layCur){setTimeout(()=>window.edApply&&edApply(),300);return}
+ const slot=LAYS[layCur].build(root);document.body.classList.add('L','L-'+layCur);placeMap(slot);LAYS[layCur].tick();setTimeout(()=>window.edApply&&edApply(),300)};
 setInterval(()=>{if(layCur&&!document.hidden)try{LAYS[layCur].tick()}catch(e){}},1000);
 setInterval(()=>{const want=layFor(new Date());if(want!==layCur)applyLay(want)},60000);
 // settings
@@ -1659,8 +1707,86 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
  $('histList').innerHTML=h.map(t=>'<div>'+fmt({weekday:'short',day:'numeric',month:'short'}).format(new Date(t.s))+' · '+(t.d/1000).toFixed(1)+' كم · '+Math.floor(t.m/60)+':'+pad(t.m%60)+'</div>').join('')};
 $('setBtn').addEventListener('click',showHist);
 
+// ---------- arrange your screen: move, resize or hide any card; each layout keeps its own arrangement ----------
+(()=>{const ed=$('ed'),bar=$('edBar'),stage=$('stage');let sel=null,boxes=[];
+ const key=()=>'ob_ed_'+(window.layCurName||'base');
+ const load=()=>{try{return JSON.parse(store.get(key(),'{}'))||{}}catch(e){return {}}};
+ let cfg=load();
+ const rootEl=()=>window.layCurName?document.querySelector('#lay > *'):$('ui');
+ const blocks=()=>{const r=rootEl();if(!r)return [];const out=[],sr=stage.getBoundingClientRect(),f=sr.width/1280,S=1280*720;
+  const ok=e=>{if(e.id==='lay'||e.id==='live'||/^(SCRIPT|STYLE|CANVAS)$/.test(e.tagName))return 0;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'&&!e.dataset.t0)return 0;
+   if(cs.pointerEvents==='none'&&!e.querySelector('button,a'))return 0;if(!e.children.length&&!e.textContent.trim()&&!/^(IMG|svg|BUTTON|A)$/i.test(e.tagName))return 0;const b=e.getBoundingClientRect(),a=(b.width/f)*(b.height/f);return a<1500?0:a};
+  const walk=(par,pre,depth)=>{const seen={};[...par.children].forEach(e=>{const a=ok(e);if(!a)return;const base=(e.id||e.classList[0]||e.tagName);seen[base]=(seen[base]||0)+1;const k=pre+base+'#'+seen[base];
+   const big=a>S*.6,lim=window.layCurName?S*.2:S*.08;if(big||(depth<2&&a>lim&&!e.querySelector('#live'))){const kids=[...e.children].filter(ok);if(kids.length>=2||big&&kids.length){walk(e,k+'>',depth+1);return}if(big)return}
+   out.push({e,k})})};
+  walk(r,'',0);return out};
+ const apply=()=>{cfg=load();blocks().forEach(({e,k})=>{const c=cfg[k];
+  if(e.dataset.t0===undefined){const pt=e.style.transform;e.style.transform='';e.dataset.t0=getComputedStyle(e).transform;e.dataset.p0=pt||''}
+  const t0=e.dataset.t0==='none'?'':e.dataset.t0;
+  if(c&&(c.x||c.y||(c.s&&c.s!==1)))e.style.transform=`translate(${c.x||0}px,${c.y||0}px) scale(${c.s||1}) ${t0}`;else e.style.transform=e.dataset.p0||'';
+  e.style.visibility=c&&c.h&&!ed.classList.contains('on')?'hidden':'';e.style.pointerEvents=c&&c.h&&!ed.classList.contains('on')?'none':''})};
+ window.edApply=()=>{try{apply()}catch(e){}};
+ const save=()=>store.set(key(),JSON.stringify(cfg));
+ const draw=()=>{[...ed.querySelectorAll('.eb')].forEach(x=>x.remove());const sr=stage.getBoundingClientRect(),f=sr.width/1280;
+  boxes=blocks().map(({e,k})=>{const b=e.getBoundingClientRect(),d=document.createElement('div');d.className='eb'+(k===sel?' sel':'')+(cfg[k]&&cfg[k].h?' hid':'');
+   d.style.left=(b.left-sr.left)/f+'px';d.style.top=(b.top-sr.top)/f+'px';d.style.width=b.width/f+'px';d.style.height=b.height/f+'px';d.dataset.k=k;ed.insertBefore(d,bar);return {d,e,k}});
+  ['edS','edB','edH','edR'].forEach(i=>$(i).disabled=!sel);$('edH').textContent=sel&&cfg[sel]&&cfg[sel].h?'إظهار':'إخفاء';
+  $('edHint').textContent=sel?'البطاقة المختارة: اسحبها أو استخدم الأزرار':'اسحب أي بطاقة لمكانها الجديد'};
+ let drag=null;
+ ed.addEventListener('pointerdown',e=>{const d=e.target.closest('.eb');if(!d)return;sel=d.dataset.k;const c=cfg[sel]||(cfg[sel]={});
+  const f=stage.getBoundingClientRect().width/1280;drag={x0:e.clientX,y0:e.clientY,cx:c.x||0,cy:c.y||0,f,moved:false};try{d.setPointerCapture(e.pointerId)}catch(_){}
+  ed.querySelectorAll('.eb').forEach(x=>x.classList.toggle('sel',x===d));['edS','edB','edH','edR'].forEach(i=>$(i).disabled=false);$('edH').textContent=c.h?'إظهار':'إخفاء'});
+ ed.addEventListener('pointermove',e=>{if(!drag||!sel)return;const dx=(e.clientX-drag.x0)/drag.f,dy=(e.clientY-drag.y0)/drag.f;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
+  const c=cfg[sel];c.x=Math.round((drag.cx+dx)/4)*4;c.y=Math.round((drag.cy+dy)/4)*4;save();apply();
+  const bx=boxes.find(b=>b.k===sel);if(bx){const sr=stage.getBoundingClientRect(),b=bx.e.getBoundingClientRect();bx.d.style.left=(b.left-sr.left)/drag.f+'px';bx.d.style.top=(b.top-sr.top)/drag.f+'px'}});
+ const up=()=>{if(drag){drag=null;draw()}};ed.addEventListener('pointerup',up);ed.addEventListener('pointercancel',up);
+ const upd=fn=>{if(!sel)return;const c=cfg[sel]||(cfg[sel]={});fn(c);save();apply();draw()};
+ $('edS').onclick=()=>upd(c=>c.s=Math.max(.5,Math.round(((c.s||1)-.1)*10)/10));
+ $('edB').onclick=()=>upd(c=>c.s=Math.min(1.8,Math.round(((c.s||1)+.1)*10)/10));
+ $('edH').onclick=()=>upd(c=>c.h=!c.h);
+ $('edR').onclick=()=>upd(c=>{delete cfg[sel]});
+ $('edAll').onclick=()=>{cfg={};save();sel=null;apply();draw()};
+ const open=()=>{$('panel').classList.remove('open');sel=null;ed.classList.add('on');apply();setTimeout(draw,60)};
+ const close=()=>{ed.classList.remove('on');sel=null;apply()};
+ $('edGo').addEventListener('click',open);$('edDone').addEventListener('click',close);
+ window.edOpen=open;setTimeout(apply,800);
+})();
+
+// ---------- valet mode: hides your things, locks settings with a PIN, and logs what happened ----------
+(()=>{let V=null;try{V=JSON.parse(store.get('ob_valet','null'))}catch(e){}
+ const save=()=>store.set('ob_valet',JSON.stringify(V)),pad=$('vpad');let buf='',mode='',first='',forgotT=0;
+ const dots=()=>[...$('vpD').children].forEach((d,i)=>d.classList.toggle('f',i<buf.length));
+ const show=(m,t,sub)=>{mode=m;buf='';dots();$('vpT').textContent=t;$('vpS').textContent=sub||'';$('vpIn').style.display='';$('vsum').style.display='none';$('vpForgot').style.display=m==='exit'?'':'none';pad.classList.add('on')};
+ const hide=()=>{pad.classList.remove('on');clearInterval(forgotT)};
+ const shake=msg=>{$('vpS').textContent=msg;pad.classList.remove('shake');void pad.offsetWidth;pad.classList.add('shake');buf='';dots()};
+ const start=pin=>{V={on:1,pin,t0:Date.now(),km:0,max:0,stops:0,over:0,mv:0,still:0,forced:0};save();document.body.classList.add('valet');$('panel').classList.remove('open')};
+ const fmtDur=ms=>{const m=Math.round(ms/60e3);return m<60?m+' دقيقة':Math.floor(m/60)+' س '+(m%60)+' د'};
+ const summary=()=>{const v=V;V=null;store.set('ob_valet','null');document.body.classList.remove('valet');
+  $('vpIn').style.display='none';$('vsum').style.display='';pad.classList.add('on');
+  const t=new Date(v.t0);$('vsT').textContent='من الساعة '+(t.getHours()%12||12)+':'+String(t.getMinutes()).padStart(2,'0')+' · المدة '+fmtDur(Date.now()-v.t0)+(v.forced?' · انلغى بدون الرمز':'');
+  $('vsG').innerHTML=[[v.km.toFixed(1),'كم مشوا'],[Math.round(v.max),'أعلى سرعة (كم/س)'],[v.stops,'وقفات'],[v.over,'مرات تجاوز 120']].map(([b,s])=>'<div><b>'+b+'</b><span>'+s+'</span></div>').join('')};
+ $('vsOk').onclick=hide;
+ $('vpK').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+  if(k==='c'){hide();return}if(k==='x'){buf=buf.slice(0,-1);dots();return}if(buf.length>=4)return;buf+=b.textContent;dots();
+  if(buf.length<4)return;
+  setTimeout(()=>{if(mode==='set1'){first=buf;show('set2','أكّد الرمز','اكتبه مرة ثانية')}
+   else if(mode==='set2'){if(buf===first){hide();start(buf)}else{show('set1','اختر رمز من 4 أرقام','الرمزين مو نفس بعض، جرب مرة ثانية')}}
+   else if(mode==='exit'){if(buf===V.pin)summary();else shake('الرمز غلط')}},150)});
+ $('vpForgot').onclick=()=>{if(lastKmh>3){$('vpS').textContent='وقّف السيارة أول';return}let n=60;clearInterval(forgotT);
+  forgotT=setInterval(()=>{n--;$('vpS').textContent='ينلغى بعد '+n+' ثانية، والملخص بيبيّن إنه انلغى بدون الرمز';if(lastKmh>3){clearInterval(forgotT);$('vpS').textContent='انلغى العد لأن السيارة تحركت'}if(n<=0){clearInterval(forgotT);V.forced=1;summary()}},1000)};
+ $('valGo').addEventListener('click',()=>show('set1','اختر رمز من 4 أرقام','تحتاجه عشان تطفي وضع الحارس'));
+ $('valBadge').addEventListener('click',()=>show('exit','اكتب الرمز','عشان تطفي وضع الحارس'));
+ // settings stay locked while valet mode is on
+ document.addEventListener('click',e=>{if(!V||!V.on)return;const t=e.target.closest('#setBtn,[aria-label="الإعدادات"],#mtBtn,#homeNav');if(t&&!t.closest('#panel')){e.preventDefault();e.stopPropagation();show('exit','الإعدادات مقفلة','اكتب الرمز عشان تفتحها وتطفي وضع الحارس')}},true);
+ setInterval(()=>{if(!V||!V.on)return;if($('panel').classList.contains('open')){$('panel').classList.remove('open');show('exit','الإعدادات مقفلة','اكتب الرمز')}
+  const k=lastKmh;V.km+=k/3600;if(k>V.max)V.max=k;if(k>120&&!V.ov){V.over++;V.ov=1}if(k<110)V.ov=0;
+  if(k>10)V.mv=1;if(k<3&&V.mv){V.still++;if(V.still===30){V.stops++;V.mv=0}}else V.still=0;
+  if(Date.now()%10000<1000)save()},1000);
+ if(V&&V.on)document.body.classList.add('valet');
+})();
+
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='64';
+const APPV='65';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
