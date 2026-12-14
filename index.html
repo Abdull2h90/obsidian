@@ -815,7 +815,7 @@ const layMusic=root=>{const tt=root.querySelector('[data-mt]'),ta=root.querySele
  const mask="url('data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${aw}" height="${ah}"><path d="${local}" fill="#000"/></svg>`)+"')";
  const star=(cx,cy,r)=>{let p=[];for(let i=0;i<16;i++){const rr=i%2?r*.8:r,a=(i*22.5-90)*Math.PI/180;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return p.join(' ')};
  const x0=700,x1=1150,by=468,top=290,rx=(x1-x0)/2,ry=by-top,cxa=(x0+x1)/2;
- const mx=ax+aw/2,my=ay+ah-70,qx=cxa,qy=by-122,lx=ax+aw/2,ly=ay-62;
+ const mx=ax+aw/2,my=ay+ah-70,qx=cxa,qy=by-108,lx=ax+aw/2,ly=ay-62;
  const html=`<div class="mk">
 <svg class="mk-bg" width="1280" height="720" aria-hidden="true"><defs>
 <pattern id="mkG" width="96" height="96" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" stroke-width="1"><rect x="28" y="28" width="40" height="40"/><rect x="28" y="28" width="40" height="40" transform="rotate(45 48 48)"/><path d="M0 48h20M76 48h20M48 0v20M48 76v20M0 0l20 20M96 0L76 20M0 96l20-20M96 96L76 76"/><circle cx="48" cy="48" r="8"/></g></pattern>
@@ -839,13 +839,13 @@ const layMusic=root=>{const tt=root.querySelector('[data-mt]'),ta=root.querySele
 <polygon points="${star(mx,my,52)}" fill="none" class="mk-thin"/>
 <text id="mkSpd" x="${mx}" y="${my+12}" text-anchor="middle" class="mk-spd">--</text>
 <text x="${mx}" y="${my+34}" text-anchor="middle" class="mk-sml">كم/س</text>
-<g id="mkQ" class="mk-q"><circle cx="${qx}" cy="${qy}" r="58" class="mk-medal" stroke="url(#mkGold)" stroke-width="1.4"/>
-<circle cx="${qx}" cy="${qy}" r="48" fill="none" class="mk-thin" stroke-dasharray="1 5"/>
+<g id="mkQ" class="mk-q"><circle cx="${qx}" cy="${qy}" r="52" class="mk-medal" stroke="url(#mkGold)" stroke-width="1.4"/>
+<circle cx="${qx}" cy="${qy}" r="43" fill="none" class="mk-thin" stroke-dasharray="1 5"/>
 <polygon points="${star(qx,qy,20)}" fill="none" class="mk-thin"/>
 <g id="mkNeedle" style="transform-origin:${qx}px ${qy}px"><path d="M${qx} ${qy-40} L${qx+9} ${qy} L${qx} ${qy+8} L${qx-9} ${qy}Z" fill="url(#mkGold)"/>
 <rect x="${qx-7}" y="${qy-50}" width="14" height="14" rx="2" class="mk-kaaba"/></g>
 <circle cx="${qx}" cy="${qy}" r="4" class="mk-acc"/>
-<text x="${qx}" y="${qy+82}" text-anchor="middle" class="mk-qt">القبلة</text><text id="mkQs" x="${qx}" y="${qy+100}" text-anchor="middle" class="mk-sml">—</text></g>
+<text x="${qx}" y="${qy+74}" text-anchor="middle" class="mk-qt">القبلة</text><text id="mkQs" x="${qx}" y="${qy+92}" text-anchor="middle" class="mk-sml">—</text></g>
 <g id="mkArcG"></g></svg>
 <div class="mk-tag" id="mkTag">—</div>
 <div class="mk-clock"><b id="mkClock">--:--</b><div class="mk-hij" id="mkHij">—</div><div class="mk-greg" id="mkGreg">—</div></div>
