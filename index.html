@@ -155,33 +155,47 @@ body.lite #prayBox.soon{animation:none;box-shadow:0 0 0 2px var(--glow)}
 #adhan{position:absolute;inset:0;z-index:59;display:none;cursor:default;background:none}
 #adhan.on{display:block;animation:fIn .6s both}
 #adhan .adv{display:none;position:absolute;inset:0;overflow:hidden;font-family:'Readex Pro',sans-serif}
-#adhan.s-min .ad-min,#adhan.s-ring .ad-ring,#adhan.s-bar .ad-bar{display:block}
+#adhan.s-min .ad-min,#adhan.s-bar .ad-bar{display:block}#adhan{--adA:var(--glow);--adG:var(--glowS);--adT:#FFF2DC}
 #adhan.s-bar{pointer-events:none}#adhan.s-bar .ad-bar{pointer-events:auto}
 #adhan button{font:inherit;color:inherit;cursor:pointer}
 .ad-min{background:#050710;color:#F6EFE0}
-.ad-sky{position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 100%,#3A2A55 0%,#141A3A 45%,#050710 85%)}
-.ad-stars{position:absolute;inset:0;background-image:radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 28% 8%,#fff,transparent),radial-gradient(1.2px 1.2px at 44% 30%,#fff,transparent),radial-gradient(1px 1px at 63% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 26%,#fff,transparent),radial-gradient(1px 1px at 90% 9%,#fff,transparent),radial-gradient(1px 1px at 6% 40%,#fff,transparent),radial-gradient(1.2px 1.2px at 36% 46%,#fff,transparent),radial-gradient(1px 1px at 70% 44%,#fff,transparent),radial-gradient(1.3px 1.3px at 95% 38%,#fff,transparent),radial-gradient(1px 1px at 20% 52%,#fff,transparent),radial-gradient(1px 1px at 55% 6%,#fff,transparent);opacity:.7}
-.ad-beam{position:absolute;left:50%;bottom:290px;width:2px;height:440px;margin-left:-1px;background:linear-gradient(0deg,rgba(255,220,160,.9),rgba(255,220,160,0));box-shadow:0 0 30px 8px rgba(255,200,120,.25)}
-.ad-mosque{position:absolute;left:50%;bottom:0;margin-left:-300px;width:600px;height:330px}
-.ad-nm{position:absolute;top:60px;left:0;right:0;text-align:center;font:700 120px/1.1 'Aref Ruqaa','Amiri',serif;color:#FFE7B8;text-shadow:0 0 40px rgba(255,190,110,.45)}
-.ad-sub{position:absolute;top:214px;left:0;right:0;text-align:center;font-size:22px;opacity:.85}
+.ad-sky{position:absolute;inset:0;transition:background 1s}
+#adhan.p-fajr .ad-sky{background:linear-gradient(180deg,#070A22 0%,#1C2350 50%,#4A4672 80%,#8A6C86 100%)}
+#adhan.p-dhuhr .ad-sky{background:linear-gradient(180deg,#1F5FB0 0%,#4C8FD6 50%,#A9CFF0 85%,#E8F1F8 100%)}
+#adhan.p-asr .ad-sky{background:linear-gradient(180deg,#2E5C9A 0%,#7FA6C8 45%,#E7C38A 85%,#F4D9A6 100%)}
+#adhan.p-maghrib .ad-sky{background:linear-gradient(180deg,#141230 0%,#3E2848 45%,#9A4A48 78%,#E08A5A 100%)}
+#adhan.p-isha .ad-sky{background:radial-gradient(60% 70% at 50% 100%,#2A2650 0%,#121836 45%,#050710 85%)}
+#adhan.p-dhuhr .ad-stars,#adhan.p-asr .ad-stars{opacity:0}#adhan.p-maghrib .ad-stars{opacity:.35}#adhan.p-fajr .ad-stars{opacity:.6}
+.ad-orb{position:absolute;border-radius:50%;pointer-events:none}
+#adhan.p-fajr .ad-orb{left:74%;top:18%;width:34px;height:34px;background:transparent;box-shadow:inset -9px 4px 0 0 #F2ECDD;opacity:.8}
+#adhan.p-dhuhr .ad-orb{left:70%;top:10%;width:64px;height:64px;background:#FFFFFF;box-shadow:0 0 80px 40px rgba(255,255,255,.5)}
+#adhan.p-asr .ad-orb{left:78%;top:34%;width:62px;height:62px;background:#FFF1C8;box-shadow:0 0 70px 34px rgba(255,210,140,.45)}
+#adhan.p-maghrib .ad-orb{left:22%;top:44%;width:30px;height:30px;background:transparent;box-shadow:inset 8px -3px 0 0 #FFF3DA;opacity:.85;transform:rotate(-25deg)}
+#adhan.p-isha .ad-orb{left:78%;top:12%;width:46px;height:46px;background:transparent;box-shadow:inset -12px 6px 0 0 #F4EEDC;filter:drop-shadow(0 0 14px rgba(255,240,200,.5))}
+.ad-stars{position:absolute;inset:0;background-image:radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 28% 8%,#fff,transparent),radial-gradient(1.2px 1.2px at 44% 30%,#fff,transparent),radial-gradient(1px 1px at 63% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 26%,#fff,transparent),radial-gradient(1px 1px at 90% 9%,#fff,transparent),radial-gradient(1px 1px at 6% 40%,#fff,transparent),radial-gradient(1.2px 1.2px at 36% 46%,#fff,transparent),radial-gradient(1px 1px at 70% 44%,#fff,transparent),radial-gradient(1.3px 1.3px at 95% 38%,#fff,transparent),radial-gradient(1px 1px at 20% 52%,#fff,transparent),radial-gradient(1px 1px at 55% 6%,#fff,transparent);opacity:.75;transition:opacity 1s}
+.ad-beam{position:absolute;left:50%;top:312px;bottom:290px;width:2px;margin-left:-1px;background:linear-gradient(0deg,var(--adA),transparent);box-shadow:0 0 30px 8px var(--adG)}
+#adhan.p-dhuhr .ad-beam,#adhan.p-asr .ad-beam{opacity:.45}
+.ad-scene{position:absolute;left:50%;bottom:0;display:none}
+#adhan.sc-min .sc-min{display:block;width:600px;height:330px;margin-left:-300px}
+#adhan.sc-haram .sc-haram{display:block;width:1200px;height:330px;margin-left:-600px}
+#adhan.sc-nabawi .sc-nabawi{display:block;width:800px;height:330px;margin-left:-400px}
+#adhan.sc-haram .ad-beam{bottom:316px}#adhan.sc-nabawi .ad-beam{bottom:262px}
+.ad-sil{fill:#0C0A18;stroke:var(--adG);stroke-width:1.2}
+#adhan.p-dhuhr .ad-sil,#adhan.p-asr .ad-sil{fill:#1C2230;stroke:rgba(255,255,255,.35)}
+.ad-arch{fill:var(--adA);opacity:.55}#adhan.p-dhuhr .ad-arch,#adhan.p-asr .ad-arch{opacity:.3}
+.ad-acc,.ad-kiswa,.ad-clock{fill:var(--adA)}.ad-clock{opacity:.9}
+.ad-dome{fill:#2E8B57;stroke:rgba(255,255,255,.25)}
+.ad-win{fill:var(--adA);opacity:.85}#adhan.p-dhuhr .ad-win,#adhan.p-asr .ad-win{opacity:.35}
+.ad-nm{position:absolute;top:60px;left:0;right:0;text-align:center;font:700 120px/1.1 'Aref Ruqaa','Amiri',serif;color:var(--adT);text-shadow:0 0 40px var(--adG),0 2px 12px rgba(0,0,0,.35)}
+.ad-sub{position:absolute;top:214px;left:0;right:0;text-align:center;font-size:22px;opacity:.92;text-shadow:0 1px 8px rgba(0,0,0,.4)}
 .adw{position:absolute;top:262px;left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:center;height:40px}
-.adw i{width:4px;height:6px;border-radius:2px;background:#FFD89A;opacity:.5;transition:height .3s}
+.adw i{width:4px;height:6px;border-radius:2px;background:var(--adA);opacity:.6;transition:height .3s}
 #adhan.play .adw i{animation:adw 1.1s ease-in-out infinite alternate;opacity:1}
 #adhan.play .adw i:nth-child(3n){animation-delay:-.4s}#adhan.play .adw i:nth-child(3n+1){animation-delay:-.8s}#adhan.play .adw i:nth-child(4n){animation-duration:.8s}
 @keyframes adw{from{height:6px}to{height:calc(var(--h)*1px)}}
-.ad-btns{position:absolute;bottom:40px;left:0;right:0;display:flex;justify-content:center;gap:14px}
-.ad-btns button{height:58px;padding:0 26px;border-radius:29px;font-size:17px;background:rgba(20,16,30,.75);border:1px solid rgba(255,220,160,.3)}
-.ad-btns .y{background:#FFD89A;color:#2A1A08;border:0;font-weight:500}
-.ad-ring{background:radial-gradient(70% 80% at 50% 45%,#13224A,#060B1A 70%);color:#F2E6C8}
-.ad-pat{position:absolute;inset:0;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M30 4l7 19 19 7-19 7-7 19-7-19-19-7 19-7z' fill='none' stroke='%23E3C58A'/%3E%3C/svg%3E")}
-.ad-rg{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-230px 0 0 -210px}
-#adhan.play .ad-prog{animation:adp 20s linear forwards}@keyframes adp{to{stroke-dasharray:1232 1232}}
-.ad-rn{position:absolute;left:0;right:0;top:262px;text-align:center;font:700 96px/1 'Aref Ruqaa','Amiri',serif;color:#F4D99A}
-.ad-rl{position:absolute;left:0;right:0;top:372px;text-align:center;font-size:16px;letter-spacing:3px;color:#C9B488}
-.ad-rt{position:absolute;left:0;right:0;top:404px;text-align:center;font-size:26px;font-weight:300}
-.ad-card{position:absolute;bottom:34px;width:330px;padding:18px 22px;border-radius:24px;background:rgba(10,16,34,.8);border:1px solid rgba(227,197,138,.3);text-align:right}
-.ad-card b{display:block;font-weight:400;font-size:19px;margin-top:4px}.ad-card span{font-size:13px;color:#A99B7C}
+.ad-btns{position:absolute;bottom:34px;left:0;right:0;display:flex;justify-content:center;gap:14px;z-index:2}
+.ad-btns button{height:58px;padding:0 26px;border-radius:29px;font-size:17px;background:rgba(12,10,22,.78);border:1px solid var(--adG);backdrop-filter:blur(10px)}
+#adhan .ad-btns .y{background:var(--adA);color:#1A1208;border:0;font-weight:500}
 .ad-bar{top:18px!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%);width:800px;height:96px;border-radius:48px;background:linear-gradient(90deg,rgba(18,14,10,.95),rgba(40,28,14,.95));border:1px solid rgba(255,210,140,.35);box-shadow:0 20px 50px rgba(0,0,0,.55);color:#fff}
 #adhan.s-bar .ad-bar{display:flex;align-items:center;padding:0 14px 0 22px;gap:14px}
 .ad-bi{width:66px;height:66px;flex:none;border-radius:33px;background:radial-gradient(circle at 40% 35%,#FFE3AE,#C98A3A);display:grid;place-items:center;box-shadow:0 0 24px rgba(255,190,110,.5)}
@@ -842,21 +856,24 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 <div id="dimmer"></div>
 <div id="adhan" role="alertdialog" aria-label="تنبيه الأذان">
 <div class="adv ad-min"><div class="ad-sky"></div><div class="ad-stars"></div><div class="ad-beam"></div>
-<svg class="ad-mosque" viewBox="0 0 600 330" aria-hidden="true"><defs><linearGradient id="admg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A1530"/><stop offset="1" stop-color="#07060E"/></linearGradient></defs>
-<g fill="url(#admg)" stroke="rgba(255,220,160,.35)" stroke-width="1.2"><path d="M0 330 V250 Q150 200 300 250 Q450 200 600 250 V330Z"/><path d="M180 330 V230 Q240 150 300 130 Q360 150 420 230 V330Z"/>
+<div class="ad-orb"></div><svg class="ad-scene sc-min" viewBox="0 0 600 330" aria-hidden="true"><g class="ad-sil"><path d="M0 330 V250 Q150 200 300 250 Q450 200 600 250 V330Z"/><path d="M180 330 V230 Q240 150 300 130 Q360 150 420 230 V330Z"/>
 <path d="M286 330 V80 h28 V330Z"/><path d="M280 80 h40 l-6 -14 h-28z"/><path d="M290 66 Q300 30 310 66Z"/><path d="M96 330 V170 h18 V330Z"/><path d="M486 330 V170 h18 V330Z"/></g>
-<path d="M300 22 a8 8 0 1 0 6 13 a6 6 0 1 1 -6 -13z" fill="#FFD89A"/><g fill="#FFD27A" opacity=".85"><rect x="230" y="270" width="10" height="16" rx="5"/><rect x="250" y="270" width="10" height="16" rx="5"/><rect x="340" y="270" width="10" height="16" rx="5"/><rect x="360" y="270" width="10" height="16" rx="5"/><rect x="296" y="120" width="8" height="12" rx="4"/></g></svg>
+<path class="ad-acc" d="M300 22 a8 8 0 1 0 6 13 a6 6 0 1 1 -6 -13z"/><g class="ad-win"><rect x="230" y="270" width="10" height="16" rx="5"/><rect x="250" y="270" width="10" height="16" rx="5"/><rect x="340" y="270" width="10" height="16" rx="5"/><rect x="360" y="270" width="10" height="16" rx="5"/><rect x="296" y="120" width="8" height="12" rx="4"/></g></svg><svg class="ad-scene sc-haram" viewBox="0 0 1200 330" aria-hidden="true"><g class="ad-sil">
+<path d="M560 330 V70 h80 V330Z"/><path d="M570 70 V40 h60 V70Z"/><path d="M584 40 V18 h32 V40Z"/><path d="M596 18 V4 h8 V18Z"/>
+<path d="M150 330 V150 h12 V330Z"/><path d="M148 150 h16 l-8 -16z"/><path d="M260 330 V130 h12 V330Z"/><path d="M258 130 h16 l-8 -16z"/><path d="M390 330 V150 h12 V330Z"/><path d="M388 150 h16 l-8 -16z"/><path d="M800 330 V150 h12 V330Z"/><path d="M798 150 h16 l-8 -16z"/><path d="M930 330 V130 h12 V330Z"/><path d="M928 130 h16 l-8 -16z"/><path d="M1040 330 V150 h12 V330Z"/><path d="M1038 150 h16 l-8 -16z"/>
+<path d="M0 330 V270 H1200 V330Z"/></g><g class="ad-arch"><path d="M30 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M70 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M110 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M150 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M190 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M230 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M270 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M310 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M350 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M390 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M430 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M470 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M510 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M550 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M590 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M630 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M670 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M710 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M750 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M790 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M830 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M870 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M910 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M950 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M990 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M1030 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M1070 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M1110 330 V292 a14 14 0 0 1 28 0 V330Z"/><path d="M1150 330 V292 a14 14 0 0 1 28 0 V330Z"/></g>
+<circle class="ad-clock" cx="600" cy="56" r="12"/>
+<g transform="translate(190 236)"><rect width="104" height="94" fill="#0A0A0C" stroke="rgba(255,255,255,.15)"/><rect y="22" width="104" height="12" class="ad-kiswa"/><rect x="66" y="52" width="18" height="38" class="ad-kiswa" opacity=".9"/></g>
+<path class="ad-acc" d="M600 -6 a6 6 0 1 0 4 10 a4.5 4.5 0 1 1 -4 -10z"/></svg><svg class="ad-scene sc-nabawi" viewBox="0 0 800 330" aria-hidden="true"><g class="ad-sil"><path d="M0 330 V246 H800 V330Z"/>
+<path d="M150 330 V70 h22 V330Z"/><path d="M146 70 h30 l-15 -26z"/><path d="M628 330 V70 h22 V330Z"/><path d="M624 70 h30 l-15 -26z"/>
+<path d="M60 330 V120 h16 V330Z"/><path d="M57 120 h22 l-11 -20z"/><path d="M724 330 V120 h16 V330Z"/><path d="M721 120 h22 l-11 -20z"/>
+<path d="M300 246 V200 h200 V246Z"/></g>
+<path class="ad-dome" d="M330 200 Q330 120 400 104 Q470 120 470 200Z"/><path class="ad-dome" d="M396 104 V82 h8 V104Z"/>
+<path class="ad-acc" d="M400 58 a9 9 0 1 0 7 14 a7 7 0 1 1 -7 -14z"/>
+<g class="ad-win"><rect x="40" y="276" width="9" height="16" rx="4.5"/><rect x="86" y="276" width="9" height="16" rx="4.5"/><rect x="132" y="276" width="9" height="16" rx="4.5"/><rect x="178" y="276" width="9" height="16" rx="4.5"/><rect x="224" y="276" width="9" height="16" rx="4.5"/><rect x="270" y="276" width="9" height="16" rx="4.5"/><rect x="316" y="276" width="9" height="16" rx="4.5"/><rect x="362" y="276" width="9" height="16" rx="4.5"/><rect x="408" y="276" width="9" height="16" rx="4.5"/><rect x="454" y="276" width="9" height="16" rx="4.5"/><rect x="500" y="276" width="9" height="16" rx="4.5"/><rect x="546" y="276" width="9" height="16" rx="4.5"/><rect x="592" y="276" width="9" height="16" rx="4.5"/><rect x="638" y="276" width="9" height="16" rx="4.5"/><rect x="684" y="276" width="9" height="16" rx="4.5"/><rect x="730" y="276" width="9" height="16" rx="4.5"/><rect x="776" y="276" width="9" height="16" rx="4.5"/></g></svg>
 <div class="ad-nm" data-adn>المغرب</div><div class="ad-sub">حان الآن موعد أذان <span data-adn></span> · <span data-adt></span> · <span data-adc></span></div>
 <div class="adw"><i style="--h:10"></i><i style="--h:18"></i><i style="--h:26"></i><i style="--h:14"></i><i style="--h:30"></i><i style="--h:22"></i><i style="--h:12"></i><i style="--h:28"></i><i style="--h:34"></i><i style="--h:20"></i><i style="--h:16"></i><i style="--h:30"></i><i style="--h:24"></i><i style="--h:12"></i><i style="--h:26"></i><i style="--h:32"></i><i style="--h:18"></i><i style="--h:14"></i><i style="--h:28"></i><i style="--h:22"></i><i style="--h:10"></i><i style="--h:24"></i><i style="--h:30"></i><i style="--h:16"></i><i style="--h:20"></i><i style="--h:12"></i></div>
 <div class="ad-btns"><button class="y" data-admq>🕌 أقرب مسجد</button><button data-admute>🔇 إيقاف الصوت</button><button data-adx>تم</button></div></div>
-<div class="adv ad-ring"><div class="ad-pat"></div>
-<svg class="ad-rg" viewBox="0 0 420 420" aria-hidden="true"><defs><linearGradient id="adgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A6A2E"/><stop offset=".4" stop-color="#F6E0A6"/><stop offset=".7" stop-color="#C9A24E"/><stop offset="1" stop-color="#7A5A20"/></linearGradient></defs>
-<circle cx="210" cy="210" r="196" fill="none" stroke="rgba(227,197,138,.15)" stroke-width="6"/><circle class="ad-prog" cx="210" cy="210" r="196" fill="none" stroke="url(#adgd)" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 1232" transform="rotate(-90 210 210)"/>
-<circle cx="210" cy="210" r="178" fill="none" stroke="rgba(227,197,138,.25)" stroke-width="1"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(0 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(15 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(30 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(45 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(60 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(75 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(90 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(105 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(120 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(135 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(150 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(165 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(180 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(195 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(210 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(225 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(240 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(255 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(270 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(285 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(300 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(315 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(330 210 210)"/><line x1="210" y1="20" x2="210" y2="30" stroke="#E3C58A" stroke-opacity=".5" transform="rotate(345 210 210)"/>
-<path d="M222 66 a18 18 0 1 0 0 26 a14 14 0 1 1 0 -26z" fill="url(#adgd)"/></svg>
-<div class="ad-rn" data-adn>العشاء</div><div class="ad-rl">حان وقت الصلاة</div><div class="ad-rt"><span data-adt></span> · <span id="adState">الأذان شغّال</span></div>
-<button class="ad-card" style="right:40px" data-adx><span>الصلاة الجاية</span><b data-adnext>—</b></button>
-<button class="ad-card" style="left:40px" data-admq><span>المساجد القريبة</span><b>🕌 افتح الخريطة</b></button></div>
 <div class="adv ad-bar"><div class="ad-bi"><svg width="30" height="30" viewBox="0 0 24 24" fill="#3A2208"><path d="M12 2c-.5 2 .5 3 0 4c3 1.5 5 4 5 7v8H7v-8c0-3 2-5.5 5-7c-.5-1 .5-2 0-4z"/></svg></div>
 <div class="ad-bt"><b>أذان <span data-adn></span> · <span data-adt></span></b><span>الموسيقى انخفضت · ترجع بعد الأذان</span></div>
 <div class="adw sm"><i style="--h:10"></i><i style="--h:18"></i><i style="--h:26"></i><i style="--h:14"></i><i style="--h:30"></i><i style="--h:22"></i><i style="--h:12"></i><i style="--h:28"></i><i style="--h:34"></i><i style="--h:20"></i><i style="--h:16"></i><i style="--h:30"></i><i style="--h:24"></i><i style="--h:12"></i><i style="--h:26"></i><i style="--h:32"></i><i style="--h:18"></i><i style="--h:14"></i><i style="--h:28"></i><i style="--h:22"></i><i style="--h:10"></i><i style="--h:24"></i><i style="--h:30"></i><i style="--h:16"></i><i style="--h:20"></i><i style="--h:12"></i></div><button data-admute aria-label="إيقاف الصوت">🔇</button><button data-admq>🕌</button><button data-adx aria-label="إغلاق">✕</button></div>
@@ -941,7 +958,7 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 </section>
 <section data-tab="prayer" aria-label="الصلاة والموقع">
 <div class="grp"><div class="gt">الموقع</div><label>لمواعيد الصلاة والطقس</label><div class="seg" id="locSeg"><button data-l="fixed">مدينة ثابتة</button><button data-l="auto">تلقائي من الـ GPS</button></div><select id="citySel" aria-label="المدينة"></select></div>
-<div class="grp"><div class="gt">تنبيه الأذان</div><label class="chk"><input type="checkbox" id="adOn" checked> تنبيه وقت دخول الصلاة</label><input id="adFile" type="file" accept="audio/*" style="display:none"><div class="act" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="adPick" class="chip" style="height:44px;padding:0 16px;border-radius:22px">اختر مقطع الأذان</button><button id="adTest" class="chip" style="height:44px;padding:0 16px;border-radius:22px">جرّب التنبيه</button></div><label class="chk"><input type="checkbox" id="adSnd" checked> تشغيل بداية الأذان بالصوت (20 ثانية)</label><label style="display:block;margin-top:12px">شكل تنبيه الأذان</label><div class="seg" id="adStyle"><button data-v="min">المئذنة</button><button data-v="ring">الحلقة الذهبية</button></div>
+<div class="grp"><div class="gt">تنبيه الأذان</div><label class="chk"><input type="checkbox" id="adOn" checked> تنبيه وقت دخول الصلاة</label><input id="adFile" type="file" accept="audio/*" style="display:none"><div class="act" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="adPick" class="chip" style="height:44px;padding:0 16px;border-radius:22px">اختر مقطع الأذان</button><button id="adTest" class="chip" style="height:44px;padding:0 16px;border-radius:22px">جرّب التنبيه</button></div><label class="chk"><input type="checkbox" id="adSnd" checked> تشغيل بداية الأذان بالصوت (20 ثانية)</label><label style="display:block;margin-top:12px">مشهد الأذان (لونه من لون واجهتك، وسماؤه حسب وقت الصلاة)</label><div class="seg" id="adStyle" style="flex-wrap:wrap"><button data-v="min">المسجد</button><button data-v="haram">الحرم المكي</button><button data-v="nabawi">المسجد النبوي</button><button data-v="rot">يتغير كل أذان</button></div>
 <label class="chk"><input type="checkbox" id="adBarOn" checked> وأنا أسوق: شريط صغير فوق بدل الشاشة الكاملة</label><div id="adInfo" class="hist">يشتغل صوت الأذان المدمج، أو المقطع اللي تختاره أنت</div></div>
 </section>
 <section data-tab="drive" aria-label="القيادة والرحلات">
@@ -1899,19 +1916,20 @@ const adFill=name=>{const d=new Date();document.querySelectorAll('#adhan [data-a
  document.querySelectorAll('#adhan [data-adc]').forEach(e=>e.textContent=T('city'));
  document.querySelectorAll('#adhan [data-adnext]').forEach(e=>e.textContent=T('pName')+' '+T('pTime')+' · '+T('pLeft'));
  const st=$('adState');if(st)st.textContent='الأذان شغّال'};
-const showAdhan=name=>{const moving=lastKmh>10&&store.get('ob_adbar','1')==='1';const sty=moving?'bar':store.get('ob_adstyle','min');
- const A=$('adhan');A.classList.remove('s-min','s-ring','s-bar','play');A.classList.add('s-'+sty,'on');adFill(name);
- const p=A.querySelector('.ad-prog');if(p){p.style.animation='none';void p.getBBox;p.style.animation=''}
- const snd=store.get('ob_adsnd','1')==='1';
+const AD_P={'الفجر':'fajr','الظهر':'dhuhr','الجمعة':'dhuhr','العصر':'asr','المغرب':'maghrib','العشاء':'isha'},AD_S=['min','haram','nabawi'];
+const showAdhan=name=>{const moving=lastKmh>10&&store.get('ob_adbar','1')==='1';let sc=store.get('ob_adscene','min');if(!AD_S.includes(sc)){const k=(+store.get('ob_adrot','0')+1)%3;store.set('ob_adrot',k);sc=AD_S[k]}
+ const A=$('adhan');A.className='';A.classList.add('s-'+(moving?'bar':'min'),'sc-'+sc,'p-'+(AD_P[name]||'isha'),'on');adFill(name);
+  const snd=store.get('ob_adsnd','1')==='1';
  (snd?idb('readonly',st=>st.get('adhan')).catch(()=>null):Promise.resolve(false)).then(b=>b===false?null:b?URL.createObjectURL(b):fetch('adhan.mp3').then(r=>r.ok&&(r.headers.get('content-type')||'').includes('audio')?r.blob():null).then(x=>x?URL.createObjectURL(x):null).catch(()=>null)).then(u=>{if(!u){if(snd)bellChime();return}
   adDuck(true);adAudio=new Audio(u);adAudio.volume=1;adAudio.play().then(()=>A.classList.add('play')).catch(()=>{});
-  setTimeout(()=>{if(!adAudio)return;let v=1;const f=setInterval(()=>{v-=.1;if(!adAudio||v<=0){clearInterval(f);adMute();return}adAudio.volume=Math.max(0,v)},200)},20000)}).catch(()=>{});
- setTimeout(()=>{if(A.classList.contains('on'))stopAdhan()},sty==='bar'?35000:60000)};
+  adAudio.addEventListener('ended',()=>adMute());setTimeout(()=>{if(!adAudio)return;let v=1;const f=setInterval(()=>{v-=.1;if(!adAudio||v<=0){clearInterval(f);adMute();return}adAudio.volume=Math.max(0,v)},200)},22500)}).catch(()=>{});
+ setTimeout(()=>{if(A.classList.contains('on'))stopAdhan()},moving?35000:60000)};
+window.obAdhan=showAdhan;
 $('adhan').addEventListener('click',e=>{const t=e.target.closest('button');
  if(!t){if(!$('adhan').classList.contains('s-bar'))stopAdhan();return}
  if(t.hasAttribute('data-admute'))adMute();else if(t.hasAttribute('data-admq')){const c=place();window.open('https://www.google.com/maps/search/'+encodeURIComponent('مسجد')+'/@'+c[1]+','+c[2]+',15z','_blank');stopAdhan()}else stopAdhan()});
 
-(()=>{const el=$('adStyle'),sh=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===store.get('ob_adstyle','min')));sh();el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_adstyle',b.dataset.v);sh()});
+(()=>{const el=$('adStyle'),sh=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===store.get('ob_adscene','min')));sh();el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_adscene',b.dataset.v);sh()});
  $('adBarOn').checked=store.get('ob_adbar','1')==='1';$('adBarOn').addEventListener('change',e=>store.set('ob_adbar',e.target.checked?'1':'0'))})();
 $('adSnd').checked=store.get('ob_adsnd','1')==='1';$('adSnd').addEventListener('change',e=>store.set('ob_adsnd',e.target.checked?'1':'0'));
 $('adOn').checked=store.get('ob_adhan','1')==='1';$('adOn').addEventListener('change',e=>store.set('ob_adhan',e.target.checked?'1':'0'));
@@ -2088,7 +2106,7 @@ $('setBtn').addEventListener('click',showHist);
 })();
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='67';
+const APPV='68';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
