@@ -361,20 +361,20 @@ body.light .uf-strip,body.light .uf-mus,body.light .uf-dock,body.light .uf-spd,b
 body.light .uf .lbl{color:#6a6672}body.light .uf-dock svg *{stroke:#3a3742}body.light .uf-vig{opacity:.3}
 /* أفق السماء */
 .sy{position:absolute;inset:0;background:#06060a;font-family:'Readex Pro',sans-serif;color:#fff;overflow:hidden}
-.sy-sky{position:absolute;left:0;right:0;top:0;height:320px;transition:background 2s}
+.sy-sky{position:absolute;left:0;right:0;top:0;height:460px;transition:background 2s;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 300px,transparent 460px);mask-image:linear-gradient(180deg,#000 0,#000 300px,transparent 460px)}
 .sy-stars,.sy-stars2{position:absolute;left:0;right:0;top:0;height:300px;pointer-events:none}
-.sy-clip{position:absolute;left:0;right:0;top:0;height:320px;overflow:hidden;pointer-events:none}.sy-clip i{position:absolute;display:block}
+.sy-clip{position:absolute;left:0;right:0;top:0;height:350px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 270px,transparent 345px);mask-image:linear-gradient(180deg,#000 0,#000 270px,transparent 345px)}.sy-clip i{position:absolute;display:block}
 .sy-clouds{position:absolute;inset:0;filter:blur(2px)}.sy-clouds i{position:absolute;border-radius:50%}
 .sy-shoot{position:absolute;left:30%;top:70px;width:220px;height:2px;transform:rotate(-24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.95));border-radius:2px;opacity:0;animation:syShoot 47s linear infinite}
 @keyframes syShoot{0%,96%{opacity:0;transform:rotate(-24deg) translateX(0)}97%{opacity:1}100%{opacity:0;transform:rotate(-24deg) translateX(-260px)}}
 body.lite .sy-shoot{display:none!important}
 .sy-glow{position:absolute;top:270px;width:700px;height:120px;margin-left:-350px;pointer-events:none}
-.sy-world{position:absolute;left:0;right:0;top:318px;bottom:0;overflow:hidden}
+.sy-world{position:absolute;left:0;right:0;top:262px;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.18) 50px,rgba(0,0,0,.55) 110px,rgba(0,0,0,.85) 160px,#000 210px);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.18) 50px,rgba(0,0,0,.55) 110px,rgba(0,0,0,.85) 160px,#000 210px)}
 .sy-map{position:absolute;inset:0}
 .sy-map.flat{left:-45%;right:-45%;top:0;height:1100px;transform:perspective(520px) rotateX(55deg);transform-origin:50% 0}
-.sy-fog{position:absolute;left:0;right:0;top:250px;height:200px;pointer-events:none}
+.sy-fog{position:absolute;left:0;right:0;top:220px;height:280px;pointer-events:none;opacity:.85}
 .sy-haze{position:absolute;left:0;right:0;top:160px;height:240px;background:linear-gradient(180deg,transparent,rgba(214,186,130,.5) 60%,transparent);pointer-events:none;display:none}
-.sy-hz{position:absolute;left:0;right:0;top:317px;height:2px;pointer-events:none}
+.sy-hz{position:absolute;left:0;right:0;top:300px;height:3px;pointer-events:none;opacity:.35;filter:blur(2px)}
 .sy-bot{position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);pointer-events:none}
 .sy-top{position:absolute;top:30px;left:44px;right:44px;display:flex;align-items:flex-start;justify-content:space-between;text-shadow:0 2px 14px rgba(0,0,0,.35)}
 .sy .lbl{font-size:13px;color:rgba(255,255,255,.8)}.sy .val{font-size:21px}.sy .sacc{color:var(--sacc)}
@@ -1146,7 +1146,7 @@ ${musHTML('sy-mus')}</div>`;
     $('syS').style.background=(WX[w]&&WX[w][p])||P.sky;$('syStars').style.background=ST1;$('syStars').style.opacity=w==='clear'?P.stars:P.stars*.3;
     const desert=p==='night'&&w==='clear'&&/^قرب /.test(T('city'));$('syStars2').style.background=desert?ST2:'none';
     $('syGlow').style.cssText=`left:${bx}%;background:radial-gradient(50% 50% at 50% 60%,${P.glow},transparent 70%)`;
-    $('syHz').style.background=`linear-gradient(90deg,transparent,${P.hz},transparent)`;$('syFog').style.background=`linear-gradient(180deg,transparent,${P.fog} 34%,rgba(0,0,0,.15) 55%,transparent)`;
+    $('syHz').style.background=`linear-gradient(90deg,transparent,${P.hz},transparent)`;$('syFog').style.background=`linear-gradient(180deg,transparent,${P.fog} 30%,${P.fog} 45%,transparent)`;
     $('syClouds').style.display=w==='cloudy'?'block':'none';$('syHaze').style.display=w==='dust'?'block':'none';
     $('syShoot').style.display=p==='night'&&w==='clear'?'block':'none'}
    const h=d.getHours();$('syGreet').textContent=(h>=4&&h<12?'صباح الخير':h>=12&&h<16?'طاب يومك':'مساء الخير')+(store.get('ob_name','')?' يا '+store.get('ob_name',''):'');
@@ -1534,7 +1534,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='56';
+const APPV='57';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
