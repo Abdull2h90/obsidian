@@ -603,7 +603,23 @@ body.lite #call.ring .av{animation:none}
 <style>
 #panel{position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .18s,visibility 0s .18s}
 #panel.open{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .18s}
-.sheet{width:600px;max-height:700px;overflow:auto;padding:24px 30px;border-radius:30px;background:#111117;border:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
+.sheet{width:1140px;height:660px;overflow:hidden;border-radius:30px;background:#111117;border:1px solid var(--line);display:flex}
+.sh-nav{width:262px;flex:none;padding:22px 14px;border-inline-end:1px solid var(--line);display:flex;flex-direction:column;gap:4px;overflow:auto;background:#0D0D12}
+.sh-h{font-size:22px;margin:2px 12px 14px}
+.sh-nav button{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;border-radius:16px;background:none;border:0;color:var(--mute);font:inherit;font-size:16px;text-align:start}
+.sh-nav button svg{width:22px;height:22px;flex:none;opacity:.8}
+.sh-nav button[aria-current=true]{background:#1F1F29;color:var(--ink)}
+.sh-nav button[aria-current=true] svg{opacity:1;color:var(--glow)}
+.sh-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.sh-top{display:flex;align-items:center;justify-content:space-between;padding:22px 30px 12px}
+.sh-t{font-size:21px}
+.sh-done{height:46px;padding:0 30px;border-radius:23px;background:#F2EFF8!important;color:#0A0A0D!important;border:0;font-weight:500}
+.sh-pane{flex:1;overflow:auto;padding:4px 30px 30px;overscroll-behavior:contain}
+.sh-pane section{display:none;flex-direction:column;gap:14px}
+.sh-pane section.on{display:flex}
+.grp{background:#16161D;border:1px solid var(--line);border-radius:22px;padding:16px 20px 18px}
+.grp>.gt{font-size:16px;color:var(--ink);margin-bottom:4px}
+.sheet .lay-grid{grid-template-columns:repeat(4,1fr)}.sheet .lay-grid button{font-size:14px}
 .sheet label{font-size:14px;color:var(--mute)}
 .sheet select{width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px var(--ff),'Readex Pro',sans-serif;padding:0 16px}
 .sw{display:flex;gap:8px;margin-top:8px}
@@ -671,42 +687,63 @@ body.lite #call.ring .av{animation:none}
 <div id="pList" role="dialog" aria-label="مواعيد الصلاة اليوم"></div>
 <div id="panel" role="dialog" aria-label="الإعدادات">
 <div class="sheet">
-<div style="font-size:22px">الإعدادات</div>
-<div><label>الإصدار</label><div id="verTx" class="hist"></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="verChk" class="chip" style="height:44px;padding:0 16px;border-radius:22px">تحقق من التحديث</button><button id="diagBtn" class="chip" style="height:44px;padding:0 16px;border-radius:22px">معلومات الربط</button></div><div id="keyBox" style="display:none;margin-top:10px"><label for="keySel">أزرار الموسيقى ترسل الأمر إلى</label><select id="keySel" class="fld"></select><div class="hist">إذا ما اشتغلت الأزرار مع جوالك، جرّب خيار ثاني من هنا</div></div><pre id="diagTx" style="display:none;white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px;color:var(--dim);max-height:220px;overflow:auto;margin:8px 0 0"></pre></div>
-<div><label>الموقع (لمواعيد الصلاة والطقس)</label><div class="seg" id="locSeg"><button data-l="fixed">مدينة ثابتة</button><button data-l="auto">تلقائي من الـ GPS</button></div><select id="citySel" aria-label="المدينة"></select></div>
-<div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="light">فاتح</button><button data-m="night">ليلي</button></div><label class="chk"><input type="checkbox" id="autoLight"> في الوضع التلقائي: النهار يكون فاتح (أوضح تحت الشمس)</label></div>
-<div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label style="display:block;margin-top:12px">نغمة الترحيب</label><div class="seg" id="toneSeg"><button data-n="soft">ناعمة</button><button data-n="calm">سينمائية هادئة</button><button data-n="none">بدون نغمة</button></div><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
-<div><label>شكل الواجهة</label><div class="seg" id="layRot" style="margin-top:8px"><button data-r="fixed">ثابتة</button><button data-r="daily">تتغير كل يوم</button><button data-r="week">حسب أيام الأسبوع</button></div>
-<div class="lay-grid" id="laySeg" style="margin-top:8px"></div><div id="layWeek" style="margin-top:8px"></div>
-<div id="skyOpt" style="margin-top:10px"><label>سماء أفق السماء</label><div class="seg" id="skyT" style="margin-top:6px"><button data-v="auto">تلقائي</button><button data-v="fajr">فجر</button><button data-v="day">نهار</button><button data-v="sunset">غروب</button><button data-v="night">ليل</button></div>
+<nav class="sh-nav"><div class="sh-h">الإعدادات</div>
+<button data-tab="look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>الواجهة والألوان</span></button>
+<button data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span>الخريطة</span></button>
+<button data-tab="screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>الشاشة والسطوع</span></button>
+<button data-tab="prayer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 2 5 4.5 5 8H7c0-3.5 2-6 5-8zM6 11h12v10H6zM10 21v-4a2 2 0 0 1 4 0v4"/></svg><span>الصلاة والموقع</span></button>
+<button data-tab="drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 14v7M10.2 11 3.5 9.5M13.8 11l6.7-1.5"/></svg><span>القيادة والرحلات</span></button>
+<button data-tab="wel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>الترحيب والنغمة</span></button>
+<button data-tab="care"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>الصيانة</span></button>
+<button data-tab="sys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg><span>النظام والنسخة</span></button>
+</nav>
+<div class="sh-main"><div class="sh-top"><div id="shT" class="sh-t"></div><button id="closeBtn" class="chip sh-done">تم</button></div>
+<div class="sh-pane" id="shPane">
+<section data-tab="look" aria-label="الواجهة والألوان">
+<div class="grp"><div class="gt">اختر الواجهة</div><div class="seg" id="layRot" style="margin-top:8px"><button data-r="fixed">ثابتة</button><button data-r="daily">تتغير كل يوم</button><button data-r="week">حسب أيام الأسبوع</button></div>
+<div class="lay-grid" id="laySeg" style="margin-top:8px"></div><div id="layWeek" style="margin-top:8px"></div></div>
+<div class="grp" id="layCfg"><div class="gt"><span id="layCfgT">واجهة «الأساسية»</span>: الوضع والألوان</div><label>الوضع</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="light">فاتح</button><button data-m="night">ليلي</button></div><label class="chk"><input type="checkbox" id="autoLight"> في الوضع التلقائي: النهار يكون فاتح (أوضح تحت الشمس)</label>
+<div style="margin-top:12px"><label>لون النهار</label><div class="sw" id="sw_day"></div></div>
+<div style="margin-top:12px"><label>لون الليل</label><div class="sw" id="sw_night"></div></div>
+<div id="skyOpt" style="margin-top:14px;display:none"><label>السماء والجو</label><div class="seg" id="skyT" style="margin-top:6px"><button data-v="auto">تلقائي</button><button data-v="fajr">فجر</button><button data-v="day">نهار</button><button data-v="sunset">غروب</button><button data-v="night">ليل</button></div>
 <div class="seg" id="skyW" style="margin-top:6px"><button data-v="auto">الجو تلقائي</button><button data-v="clear">صافي</button><button data-v="cloudy">غائم</button><button data-v="dust">غبار</button><button data-v="rain">مطر</button></div></div></div>
-<div><label>ثيمات جاهزة</label><div class="seg" id="thSeg"><button data-t="royal">ملكي</button><button data-t="sport">رياضي</button><button data-t="classic">كلاسيكي</button><button data-t="star">سماء الليل</button><button data-t="aurora">شفق</button></div></div>
-<div><label>وضع الانتظار</label><div class="seg" id="sbSeg"><button data-s="digital">ساعة رقمية</button><button data-s="classic">ساعة كلاسيكية</button></div><label class="chk"><input type="checkbox" id="sbAuto" checked> تطلع الساعة تلقائي إذا وقفت السيارة 4 دقايق، وترجع الواجهة إذا تحركت</label><label class="chk"><input type="checkbox" id="arOn" checked> ملخص الرحلة لما توصل المنزل</label></div>
-<div><label>الأداء</label><label class="chk"><input type="checkbox" id="liteOn"> وضع خفيف للشاشات الضعيفة (يوقف الحركات والتوهج المتحرك)</label><div id="devInfo" class="hist"></div></div>
-<div><label>الصيانة</label>
+<div class="grp"><div class="gt">لمسات إضافية</div><label>ثيمات جاهزة (للواجهة الأساسية)</label><div class="seg" id="thSeg"><button data-t="royal">ملكي</button><button data-t="sport">رياضي</button><button data-t="classic">كلاسيكي</button><button data-t="star">سماء الليل</button><button data-t="aurora">شفق</button></div><div style="margin-top:12px"><label>الخط</label><div class="seg" id="fSeg" style="flex-wrap:wrap"></div></div><div style="margin-top:12px"><label>خامة البطاقات</label><div class="seg" id="tSeg"><button data-t="none">بدون</button><button data-t="carbon">كربون</button><button data-t="metal">معدن</button><button data-t="leather">جلد</button></div></div><div style="margin-top:12px"><label>شكل الساعة</label><div class="seg" id="hSeg"><button data-h="12">12 ساعة</button><button data-h="24">24 ساعة</button></div></div></div>
+</section>
+<section data-tab="map" aria-label="الخريطة">
+<div class="grp"><div class="gt">ألوان الخريطة</div><label class="chk"><input type="checkbox" id="mapAuto" checked> الخريطة تتبع الوضع: فاتحة بالنهار والوضع الفاتح، وغامقة بالليل</label><div style="margin-top:12px"><label>شكل الخريطة</label><div class="seg" id="mapSeg" style="flex-wrap:wrap"><button data-k="vec">واضحة (الأوضح)</button><button data-k="dim">معتمة</button><button data-k="inv">داكنة</button><button data-k="std">عادية فاتحة</button></div></div></div>
+</section>
+<section data-tab="screen" aria-label="الشاشة والسطوع">
+<div class="grp"><div class="gt">السطوع</div><label class="chk"><input type="checkbox" id="dimOn" checked> تخفيف السطوع من 11 الليل لين الفجر</label>
+<label class="chk"><input type="checkbox" id="nsOn" checked> إذا سقت ساعة بالليل، يسألني إذا أبي أخفف إضاءة الشاشة</label>
+<label class="chk"><input type="checkbox" id="smOn" checked> انتقال ناعم بين النهار والليل</label></div>
+<div class="grp"><div class="gt">وضع الانتظار</div><div class="seg" id="sbSeg"><button data-s="digital">ساعة رقمية</button><button data-s="classic">ساعة كلاسيكية</button></div><label class="chk"><input type="checkbox" id="sbAuto" checked> تطلع الساعة تلقائي إذا وقفت السيارة 4 دقايق، وترجع الواجهة إذا تحركت</label></div>
+<div class="grp"><div class="gt">الأداء</div><label class="chk"><input type="checkbox" id="liteOn"> وضع خفيف للشاشات الضعيفة (يوقف الحركات والتوهج المتحرك)</label><div id="devInfo" class="hist"></div></div>
+</section>
+<section data-tab="prayer" aria-label="الصلاة والموقع">
+<div class="grp"><div class="gt">الموقع</div><label>لمواعيد الصلاة والطقس</label><div class="seg" id="locSeg"><button data-l="fixed">مدينة ثابتة</button><button data-l="auto">تلقائي من الـ GPS</button></div><select id="citySel" aria-label="المدينة"></select></div>
+<div class="grp"><div class="gt">تنبيه الأذان</div><label class="chk"><input type="checkbox" id="adOn" checked> تنبيه وقت دخول الصلاة</label><input id="adFile" type="file" accept="audio/*" style="display:none"><div class="act" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="adPick" class="chip" style="height:44px;padding:0 16px;border-radius:22px">اختر مقطع الأذان</button><button id="adTest" class="chip" style="height:44px;padding:0 16px;border-radius:22px">جرّب التنبيه</button></div><label class="chk"><input type="checkbox" id="adSnd" checked> تشغيل بداية الأذان بالصوت (20 ثانية)</label><div id="adInfo" class="hist">يشتغل صوت الأذان المدمج، أو المقطع اللي تختاره أنت</div></div>
+</section>
+<section data-tab="drive" aria-label="القيادة والرحلات">
+<div class="grp"><div class="gt">أثناء السواقة</div><label for="limIn">تنبيه السرعة (كم/س) — 0 يوقفه</label><input id="limIn" class="fld" type="number" inputmode="numeric" min="0" max="250" step="10"><label class="chk"><input type="checkbox" id="restOn" checked> تذكير بالاستراحة بعد كل ساعتين سواقة متواصلة</label></div>
+<div class="grp"><div class="gt">المنزل</div><input id="homeName" class="fld" type="text" maxlength="20" placeholder="اسم المنزل (اختياري)، مثال: منزل العائلة"><button id="setHome" class="bigbtn chip" style="width:100%;margin-top:8px">احفظ موقعي الحالي كمنزل</button><div id="homeInfo" class="hist"></div><label class="chk"><input type="checkbox" id="arOn" checked> ملخص الرحلة لما توصل المنزل</label></div>
+<div class="grp"><div class="gt">الوقود</div><label for="fuelIn">متوسط صرف سيارتك (كم لكل لتر) — يبقى محفوظ</label><input id="fuelIn" type="number" inputmode="decimal" min="1" max="40" step="0.1" placeholder="مثال: 14.5" style="width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px var(--ff),'Readex Pro',sans-serif;padding:0 16px"></div>
+<div class="grp"><div class="gt">آخر الرحلات</div><div id="histList" class="hist">ما فيه رحلات محفوظة بعد</div></div>
+</section>
+<section data-tab="wel" aria-label="الترحيب والنغمة">
+<div class="grp"><div class="gt">شاشة الترحيب</div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label style="display:block;margin-top:12px">نغمة الترحيب</label><div class="seg" id="toneSeg"><button data-n="soft">ناعمة</button><button data-n="calm">سينمائية هادئة</button><button data-n="none">بدون نغمة</button></div><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
+</section>
+<section data-tab="care" aria-label="الصيانة">
+<div class="grp"><div class="gt">الصيانة</div>
 <label for="odoIn" style="display:block;margin-top:6px;font-size:13px">عداد السيارة الحالي (كم) — تكتبه مرة وحدة والباقي يُحسب من الـ GPS</label><input id="odoIn" class="fld" type="number" inputmode="numeric" placeholder="مثال: 87000">
 <div id="mtList"></div>
 <label for="oilInt" style="display:block;margin-top:10px;font-size:13px">تغيير الزيت كل</label><select id="oilInt" class="fld"><option value="5000">5,000 كم</option><option value="7500">7,500 كم</option><option value="10000">10,000 كم</option></select></div>
-<div><label>تنبيه الأذان</label><label class="chk"><input type="checkbox" id="adOn" checked> تنبيه وقت دخول الصلاة</label>
-<input id="adFile" type="file" accept="audio/*" style="display:none"><div class="act" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="adPick" class="chip" style="height:44px;padding:0 16px;border-radius:22px">اختر مقطع الأذان</button><button id="adTest" class="chip" style="height:44px;padding:0 16px;border-radius:22px">جرّب التنبيه</button></div><label class="chk"><input type="checkbox" id="adSnd" checked> تشغيل بداية الأذان بالصوت (20 ثانية)</label><div id="adInfo" class="hist">يشتغل صوت الأذان المدمج، أو المقطع اللي تختاره أنت</div></div>
-<div><label>السطوع</label><label class="chk"><input type="checkbox" id="dimOn" checked> تخفيف السطوع من 11 الليل لين الفجر</label>
-<label class="chk"><input type="checkbox" id="nsOn" checked> إذا سقت ساعة بالليل، يسألني إذا أبي أخفف إضاءة الشاشة</label>
-<label class="chk"><input type="checkbox" id="restOn" checked> تذكير بالاستراحة بعد كل ساعتين سواقة متواصلة</label>
-<label class="chk"><input type="checkbox" id="smOn" checked> انتقال ناعم بين النهار والليل</label></div>
-<div><label>نسخة احتياطية</label><button id="bkMake" class="chip" style="height:44px;padding:0 16px;border-radius:22px;margin-top:8px">أنشئ كود النسخة</button><textarea id="bkCode" class="ta" placeholder="الكود يطلع هنا، أو الصق كود قديم واضغط استرجاع"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button id="bkCopy" class="chip" style="height:44px;padding:0 16px;border-radius:22px">نسخ الكود</button><button id="bkLoad" class="chip" style="height:44px;padding:0 16px;border-radius:22px">استرجاع من الكود</button></div><div id="bkInfo" class="hist"></div></div>
-<div><label class="chk"><input type="checkbox" id="mapAuto" checked> الخريطة تتبع الوضع: فاتحة بالنهار والوضع الفاتح، وغامقة بالليل</label></div>
-<div><label>شكل الخريطة</label><div class="seg" id="mapSeg" style="flex-wrap:wrap"><button data-k="vec">واضحة (الأوضح)</button><button data-k="dim">معتمة</button><button data-k="inv">داكنة</button><button data-k="std">عادية فاتحة</button></div></div>
-<div><label>الخط</label><div class="seg" id="fSeg" style="flex-wrap:wrap"></div></div>
-<div><label>خامة البطاقات</label><div class="seg" id="tSeg"><button data-t="none">بدون</button><button data-t="carbon">كربون</button><button data-t="metal">معدن</button><button data-t="leather">جلد</button></div></div>
-<div><label>شكل الساعة</label><div class="seg" id="hSeg"><button data-h="12">12 ساعة</button><button data-h="24">24 ساعة</button></div></div>
-<div><label for="limIn">تنبيه السرعة (كم/س) — 0 يوقفه</label><input id="limIn" class="fld" type="number" inputmode="numeric" min="0" max="250" step="10"></div>
-<div><label>المنزل</label><input id="homeName" class="fld" type="text" maxlength="20" placeholder="اسم المنزل (اختياري)، مثال: منزل العائلة"><button id="setHome" class="bigbtn chip" style="width:100%;margin-top:8px">احفظ موقعي الحالي كمنزل</button><div id="homeInfo" class="hist"></div></div>
-<div><label>آخر الرحلات</label><div id="histList" class="hist">ما فيه رحلات محفوظة بعد</div></div>
-<div><label for="fuelIn">متوسط صرف سيارتك (كم لكل لتر) — يبقى محفوظ</label><input id="fuelIn" type="number" inputmode="decimal" min="1" max="40" step="0.1" placeholder="مثال: 14.5" style="width:100%;height:50px;margin-top:8px;border-radius:16px;background:#1A1A22;color:var(--ink);border:1px solid var(--line);font:16px var(--ff),'Readex Pro',sans-serif;padding:0 16px"></div>
-<div><label>لون النهار</label><div class="sw" id="sw_day"></div></div>
-<div><label>لون الليل</label><div class="sw" id="sw_night"></div></div>
+</section>
+<section data-tab="sys" aria-label="النظام والنسخة">
+<div class="grp"><div class="gt">الإصدار</div><div id="verTx" class="hist"></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="verChk" class="chip" style="height:44px;padding:0 16px;border-radius:22px">تحقق من التحديث</button><button id="diagBtn" class="chip" style="height:44px;padding:0 16px;border-radius:22px">معلومات الربط</button></div><div id="keyBox" style="display:none;margin-top:10px"><label for="keySel">أزرار الموسيقى ترسل الأمر إلى</label><select id="keySel" class="fld"></select><div class="hist">إذا ما اشتغلت الأزرار مع جوالك، جرّب خيار ثاني من هنا</div></div><pre id="diagTx" style="display:none;white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px;color:var(--dim);max-height:220px;overflow:auto;margin:8px 0 0"></pre></div>
+<div class="grp"><div class="gt">نسخة احتياطية</div><button id="bkMake" class="chip" style="height:44px;padding:0 16px;border-radius:22px;margin-top:8px">أنشئ كود النسخة</button><textarea id="bkCode" class="ta" placeholder="الكود يطلع هنا، أو الصق كود قديم واضغط استرجاع"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button id="bkCopy" class="chip" style="height:44px;padding:0 16px;border-radius:22px">نسخ الكود</button><button id="bkLoad" class="chip" style="height:44px;padding:0 16px;border-radius:22px">استرجاع من الكود</button></div><div id="bkInfo" class="hist"></div></div>
 <div id="note" style="font-size:13px;color:var(--dim);font-weight:300;line-height:1.7"></div>
-<button id="closeBtn" class="bigbtn" style="background:#F2EFF8;color:#0A0A0D;border:0;font-weight:500">تم</button>
+</section>
+</div></div>
 </div>
 </div>
 
@@ -1303,7 +1340,7 @@ const layFor=d=>{const rot=store.get('ob_layrot','fixed');
  const v=store.get('ob_lay','');return layList().includes(v)?v:''};
 const applyLay=id=>{if(id===layCur)return;const root=$('lay');
  if(layCur){document.body.classList.remove('L','L-'+layCur);try{LAYS[layCur].leave&&LAYS[layCur].leave()}catch(e){}}
- placeMap(null);root.innerHTML='';layCur=id||'';window.layCurName=layCur;window.LAYDEF=window.LAYDEF||{};Object.keys(LAYS).forEach(k=>window.LAYDEF[k]={night:LAYS[k].night,day:LAYS[k].day});
+ placeMap(null);root.innerHTML='';layCur=id||'';try{$('layCfgT').textContent='واجهة «'+(layCur?LAYS[layCur].name:'الأساسية')+'»';$('skyOpt').style.display=layCur==='sky'?'':'none'}catch(e){}window.layCurName=layCur;window.LAYDEF=window.LAYDEF||{};Object.keys(LAYS).forEach(k=>window.LAYDEF[k]={night:LAYS[k].night,day:LAYS[k].day});
  try{setGlow();if(typeof showSw==='function')showSw()}catch(e){}
  if(!layCur)return;
  const slot=LAYS[layCur].build(root);document.body.classList.add('L','L-'+layCur);placeMap(slot);LAYS[layCur].tick()};
@@ -1320,7 +1357,7 @@ setInterval(()=>{const want=layFor(new Date());if(want!==layCur)applyLay(want)},
   seg.style.display=rot==='fixed'?'':'none';wk.style.display=rot==='week'?'':'none';
   let w=[];try{w=JSON.parse(store.get('ob_layweek','[]'))}catch(e){}wk.querySelectorAll('select').forEach(s=>s.value=w[+s.dataset.i]||'')};
  const pick=()=>{};
- seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_lay',b.dataset.l);pick(b.dataset.l);show();applyLay(layFor(new Date()))});
+ seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_lay',b.dataset.l);pick(b.dataset.l);show();applyLay(layFor(new Date()));setTimeout(()=>{const c=$('layCfg');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},120)});
  rs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_layrot',b.dataset.r);show();applyLay(layFor(new Date()))});
  wk.addEventListener('change',()=>{const w=[...wk.querySelectorAll('select')].map(s=>s.value);store.set('ob_layweek',JSON.stringify(w));applyLay(layFor(new Date()))});
  const so=(id,k)=>{const el=$(id),sh=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===store.get(k,'auto')));sh();
@@ -1473,7 +1510,7 @@ const mtDraw=()=>{const o=odo();$('odoIn').placeholder=o?'الحالي تقري�
 $('mtList').addEventListener('click',e=>{const b=e.target.closest('button[data-mt]');if(!b)return;const k=b.dataset.mt;if(k==='insp')store.set('ob_mt_insp',String(Date.now()));else{if(!odo()){$('odoIn').focus();return}store.set('ob_mt_'+k,String(odo()))}mtDraw()});
 $('odoIn').addEventListener('change',e=>{const v=+e.target.value;if(v>0){store.set('ob_odo_base',String(v));store.set('ob_odo_gps0',store.get('ob_gpskm','0'));e.target.value='';mtDraw()}});
 $('oilInt').value=store.get('ob_oilint','10000');$('oilInt').addEventListener('change',e=>{store.set('ob_oilint',e.target.value);mtDraw()});
-let mtMsg='';$('mtBtn').addEventListener('click',()=>{const t=$('mtTip');if(mtMsg&&!t.classList.contains('on')){t.textContent=mtMsg+' · اضغط مرة ثانية للتفاصيل';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),5000);return}t.classList.remove('on');$('panel').classList.add('open');setTimeout(()=>{const m=$('mtList');if(m)m.scrollIntoView({block:'center'})},50)});
+let mtMsg='';$('mtBtn').addEventListener('click',()=>{const t=$('mtTip');if(mtMsg&&!t.classList.contains('on')){t.textContent=mtMsg+' · اضغط مرة ثانية للتفاصيل';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),5000);return}t.classList.remove('on');shTab('care');$('panel').classList.add('open')});
 mtDraw();setInterval(mtDraw,60000);
 // adhan alert: plays the start of the clip you choose (saved on this screen), or a soft bell
 const idb=(mode,fn)=>new Promise((res,rej)=>{try{const r=indexedDB.open('obsidian',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>{const t=r.result.transaction('f',mode),q=fn(t.objectStore('f'));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
@@ -1568,7 +1605,7 @@ $('limIn').value=store.get('ob_lim','120');$('limIn').addEventListener('input',e
 const homeLink=()=>{const h=store.get('ob_home','');$('homeNav').href=h?'https://www.google.com/maps/dir/?api=1&destination='+h+'&travelmode=driving':'#';$('homeInfo').textContent=h?'محفوظ: '+h:'افتح هذي الصفحة وأنت في المنزل واضغط الزر'};
 const hName=()=>store.get('ob_hname','').trim()||'المنزل';$('homeLbl').textContent=hName();$('homeName').value=store.get('ob_hname','');
 $('homeName').addEventListener('input',e=>{store.set('ob_hname',e.target.value);$('homeLbl').textContent=hName()});
-$('homeNav').addEventListener('click',e=>{if(!store.get('ob_home','')){e.preventDefault();$('panel').classList.add('open')}});
+$('homeNav').addEventListener('click',e=>{if(!store.get('ob_home','')){e.preventDefault();window.shTab&&shTab('drive');$('panel').classList.add('open')}});
 $('setHome').addEventListener('click',()=>{if(coords){store.set('ob_home',coords.latitude.toFixed(5)+','+coords.longitude.toFixed(5));homeLink()}else $('homeInfo').textContent='ما وصلني موقعك بعد، تأكد إن الموقع مسموح وانتظر ثواني'});homeLink();
 $('zIn').addEventListener('click',()=>{manualZ=Date.now()+30000;if(gmap)gmap.zoomIn();else if(map)map.zoomIn()});
 $('zOut').addEventListener('click',()=>{manualZ=Date.now()+30000;if(gmap)gmap.zoomOut();else if(map)map.zoomOut()});
@@ -1583,7 +1620,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='62';
+const APPV='63';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -1592,7 +1629,10 @@ setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEven
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}})}catch(e){}
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
 $('fsBtn').addEventListener('click',()=>{try{const el=document.documentElement;(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen()).catch(()=>{})}catch(e){}});
-$('setBtn').addEventListener('click',()=>$('panel').classList.add('open'));
+const shTab=t=>{const pane=$('shPane');let nm='';document.querySelectorAll('.sh-nav button').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-current',on);if(on)nm=b.textContent});pane.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));$('shT').textContent=nm;pane.scrollTop=0;store.set('ob_stab',t)};window.shTab=shTab;
+document.querySelector('.sh-nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)shTab(b.dataset.tab)});
+shTab(store.get('ob_stab','look'));
+$('setBtn').addEventListener('click',()=>{shTab(store.get('ob_stab','look'));$('panel').classList.add('open')});
 $('closeBtn').addEventListener('click',()=>$('panel').classList.remove('open'));
 $('panel').addEventListener('click',e=>{if(e.target.id==='panel')$('panel').classList.remove('open')});
 }
