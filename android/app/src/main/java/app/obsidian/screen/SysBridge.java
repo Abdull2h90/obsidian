@@ -63,7 +63,7 @@ public class SysBridge implements SensorEventListener {
     /** Bridge version and what it can do, so the page knows which features to show. */
     @JavascriptInterface
     public String caps() {
-        return "{\"v\":3,\"local\":1,\"download\":1,\"serial\":1,\"duck\":1,\"net\":1,\"side\":1,\"float\":1,\"track\":1,\"events\":1,\"keys\":1,\"notify\":1,\"media\":1,\"perm\":1,\"apps\":1,\"split\":1,\"intent\":1,\"sensors\":1,\"voice\":1,\"tts\":1,\"bright\":1,\"volume\":1,\"files\":1,\"bt\":1}";
+        return "{\"v\":4,\"backup\":1,\"local\":1,\"download\":1,\"serial\":1,\"duck\":1,\"net\":1,\"side\":1,\"float\":1,\"track\":1,\"events\":1,\"keys\":1,\"notify\":1,\"media\":1,\"perm\":1,\"apps\":1,\"split\":1,\"intent\":1,\"sensors\":1,\"voice\":1,\"tts\":1,\"bright\":1,\"volume\":1,\"files\":1,\"bt\":1}";
     }
 
     // ---------- apps ----------
@@ -768,6 +768,43 @@ public class SysBridge implements SensorEventListener {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             act.startActivity(i);
         } catch (Exception ignored) { }
+    }
+
+
+    // ---------- automatic backup kept in Download, so it survives uninstalling the app ----------
+
+    /** Write the settings to Download/Obsidian-backup.json (no permission needed on Android 10+). */
+    @JavascriptInterface
+    public boolean backup(String json) {
+        try {
+            byte[] data = json.getBytes("UTF-8");
+            if (Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentResolver cr = act.getContentResolver();
+                android.content.SharedPreferences sp = act.getSharedPreferences("obs", Context.MODE_PRIVATE);
+                String old = sp.getString("bkUri", null);
+                if (old != null) {
+                    try (java.io.OutputStream o = cr.openOutputStream(Uri.parse(old), "wt")) {
+                        if (o != null) { o.write(data); return true; }
+                    } catch (Exception ignored) { }
+                }
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, "Obsidian-backup.json");
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download/");
+                Uri u = cr.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u == null) return false;
+                try (java.io.OutputStream o = cr.openOutputStream(u, "wt")) { o.write(data); }
+                sp.edit().putString("bkUri", u.toString()).apply();
+                return true;
+            } else {
+                File d = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+                d.mkdirs();
+                try (FileOutputStream o = new FileOutputStream(new File(d, "Obsidian-backup.json"))) { o.write(data); }
+                return true;
+            }
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     // ---------- helpers ----------

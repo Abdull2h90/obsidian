@@ -1019,7 +1019,13 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 </section>
 <section data-tab="sys" aria-label="النظام والنسخة">
 <div class="grp"><div class="gt">الإصدار</div><div id="verTx" class="hist"></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="verChk" class="chip" style="height:44px;padding:0 16px;border-radius:22px">تحقق من التحديث</button><button id="diagBtn" class="chip" style="height:44px;padding:0 16px;border-radius:22px">معلومات الربط</button></div><div id="keyBox" style="display:none;margin-top:10px"><label for="keySel">أزرار الموسيقى ترسل الأمر إلى</label><select id="keySel" class="fld"></select><div class="hist">إذا ما اشتغلت الأزرار مع جوالك، جرّب خيار ثاني من هنا</div></div><pre id="diagTx" style="display:none;white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px;color:var(--dim);max-height:220px;overflow:auto;margin:8px 0 0"></pre></div>
-<div class="grp"><div class="gt">نسخة احتياطية</div><button id="bkMake" class="chip" style="height:44px;padding:0 16px;border-radius:22px;margin-top:8px">أنشئ كود النسخة</button><textarea id="bkCode" class="ta" placeholder="الكود يطلع هنا، أو الصق كود قديم واضغط استرجاع"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button id="bkCopy" class="chip" style="height:44px;padding:0 16px;border-radius:22px">نسخ الكود</button><button id="bkLoad" class="chip" style="height:44px;padding:0 16px;border-radius:22px">استرجاع من الكود</button></div><div id="bkInfo" class="hist"></div></div>
+<div class="grp"><div class="gt">نسخة احتياطية</div>
+<div class="hist" id="bkAuto">إعداداتك محفوظة في الشاشة، وما تروح إذا طفيت السيارة. تروح بس إذا حذفت التطبيق.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="bkFile" class="chip" style="height:48px;padding:0 20px;border-radius:24px;background:var(--glow);color:#111;border:0">استرجع إعداداتي من ملف</button><button id="bkNow" class="chip" style="height:48px;padding:0 20px;border-radius:24px">احفظ نسخة الحين</button></div>
+<input type="file" id="bkPick" accept="*/*" style="display:none">
+<details style="margin-top:12px"><summary style="font-size:13px;color:var(--mute);cursor:pointer">الطريقة القديمة: كود النسخة</summary>
+<button id="bkMake" class="chip" style="height:44px;padding:0 16px;border-radius:22px;margin-top:8px">أنشئ كود النسخة</button><textarea id="bkCode" class="ta" placeholder="الكود يطلع هنا، أو الصق كود قديم واضغط استرجاع"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button id="bkCopy" class="chip" style="height:44px;padding:0 16px;border-radius:22px">نسخ الكود</button><button id="bkLoad" class="chip" style="height:44px;padding:0 16px;border-radius:22px">استرجاع من الكود</button></div></details>
+<div id="bkInfo" class="hist"></div></div>
 <div id="note" style="font-size:13px;color:var(--dim);font-weight:300;line-height:1.7"></div>
 </section>
 </div></div>
@@ -2014,6 +2020,24 @@ const dimCheck=()=>{const on=store.get('ob_dim','1')==='1';const d=new Date(),c=
 $('dimOn').checked=store.get('ob_dim','1')==='1';$('dimOn').addEventListener('change',e=>{store.set('ob_dim',e.target.checked?'1':'0');dimCheck()});dimCheck();setInterval(dimCheck,60000);
 // backup code
 const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=t=>decodeURIComponent(escape(atob(t)));
+
+// automatic backup to Download/Obsidian-backup.json (needs the car app 9+); restore by picking that file
+const bkData=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('ob_')&&!['ob_trip','ob_adlast','ob_bkat'].includes(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
+const bkApply=o=>{let n=0;for(const k in o)if(k.startsWith('ob_')){store.set(k,o[k]);n++}return n};
+const bkCan=()=>!!(window.ObsSys&&ObsSys.backup);
+const bkSave=(show)=>{if(!bkCan()){if(show)$('bkInfo').textContent='الحفظ في ملف يحتاج تطبيق الشاشة رقم 9 أو أحدث';return false}
+ let ok=false;try{ok=ObsSys.backup(JSON.stringify({obsidian:1,at:Date.now(),data:bkData()}))}catch(e){}
+ if(ok){store.set('ob_bkat',String(Date.now()))}bkShow();if(show)$('bkInfo').textContent=ok?'تم الحفظ في مجلد التنزيلات (Download) باسم Obsidian-backup.json':'ما قدرت أحفظ الملف';return ok};
+const bkShow=()=>{const at=+store.get('ob_bkat','0');$('bkAuto').textContent=bkCan()?(at?'نسخة تلقائية محفوظة في مجلد التنزيلات · آخر حفظ '+new Date(at).toLocaleString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit',day:'numeric',month:'long'}):'النسخة التلقائية تنحفظ في مجلد التنزيلات (Download)'):'إعداداتك محفوظة في الشاشة، وما تروح إذا طفيت السيارة. تروح بس إذا حذفت التطبيق. (النسخة التلقائية في ملف تحتاج تطبيق الشاشة رقم 9)'};
+$('bkNow').addEventListener('click',()=>bkSave(true));
+$('bkFile').addEventListener('click',()=>$('bkPick').click());
+$('bkPick').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{let t=String(r.result).trim(),o;
+  if(t.startsWith('OBS1-'))o=JSON.parse(b64d(t.slice(5)));else{const j=JSON.parse(t);o=j.data||j}
+  const n=bkApply(o);if(!n)throw 0;$('bkInfo').textContent='رجعت '+n+' إعدادات، الشاشة بتتحدث الحين';setTimeout(()=>location.reload(),1000)}catch(x){$('bkInfo').textContent='هذا الملف مو نسخة Obsidian'}};r.readAsText(f);e.target.value=''});
+// save on its own: a few seconds after any change, and once a day
+(()=>{if(!bkCan()){bkShow();return}let t=0,last='';const snap=()=>JSON.stringify(bkData());last=snap();
+ setInterval(()=>{const now=snap();if(now!==last){last=now;clearTimeout(t);t=setTimeout(()=>bkSave(false),4000)}},5000);
+ if(Date.now()-+store.get('ob_bkat','0')>864e5)setTimeout(()=>bkSave(false),15000);bkShow()})();
 $('bkMake').addEventListener('click',()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('ob_')&&!['ob_trip','ob_adlast'].includes(k))o[k]=localStorage.getItem(k)}}catch(e){}$('bkCode').value='OBS1-'+b64e(JSON.stringify(o));$('bkInfo').textContent='انسخ الكود واحفظه في جوالك (مقطع الأذان ما يدخل في الكود)'});
 $('bkCopy').addEventListener('click',()=>{const v=$('bkCode').value;if(!v)return;$('bkCode').select();(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>$('bkInfo').textContent='تم النسخ').catch(()=>{try{document.execCommand('copy');$('bkInfo').textContent='تم النسخ'}catch(e){$('bkInfo').textContent='حدد الكود وانسخه بنفسك'}})});
 $('bkLoad').addEventListener('click',()=>{try{const v=$('bkCode').value.trim();if(!v.startsWith('OBS1-'))throw 0;const o=JSON.parse(b64d(v.slice(5)));let n=0;for(const k in o)if(k.startsWith('ob_')){store.set(k,o[k]);n++}$('bkInfo').textContent='رجعت '+n+' إعدادات، الصفحة بتتحدث الحين';setTimeout(()=>location.reload(),900)}catch(e){$('bkInfo').textContent='الكود غير صحيح'}});
@@ -2225,7 +2249,7 @@ $('setBtn').addEventListener('click',showHist);
 })();
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='73';
+const APPV='74';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
