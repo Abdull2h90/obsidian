@@ -271,7 +271,7 @@ body.light .mk-gir{opacity:.10}body.light .mk-mash{opacity:0}
 .mk-spd{font:200 44px 'Readex Pro';fill:var(--ink)}
 .mk-sml{font:12px 'Reem Kufi';fill:var(--sub)}
 .mk-tiny{font:12px 'Reem Kufi';fill:var(--sub);opacity:.8}
-.mk-qt{font:13px 'Reem Kufi';fill:var(--g1)}
+.mk-qt{font:16px 'Reem Kufi';fill:var(--g1)}
 .mk-kaaba{fill:var(--medal);stroke:var(--g1);stroke-width:1.2}
 #mkNeedle{transition:transform .8s ease}
 .mk-track{stroke:var(--ink);stroke-opacity:.12}
@@ -814,8 +814,8 @@ const layMusic=root=>{const tt=root.querySelector('[data-mt]'),ta=root.querySele
  const local=`M0 ${ah} V${spring-ay} A${R} ${R} 0 0 1 ${aw/2} 0 A${R} ${R} 0 0 1 ${aw} ${spring-ay} V${ah} Z`;
  const mask="url('data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${aw}" height="${ah}"><path d="${local}" fill="#000"/></svg>`)+"')";
  const star=(cx,cy,r)=>{let p=[];for(let i=0;i<16;i++){const rr=i%2?r*.8:r,a=(i*22.5-90)*Math.PI/180;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return p.join(' ')};
- const mx=ax+aw/2,my=ay+ah-70,qx=ax+aw-60,qy=ay+250,lx=ax+aw/2,ly=ay-62;
  const x0=700,x1=1150,by=468,top=290,rx=(x1-x0)/2,ry=by-top,cxa=(x0+x1)/2;
+ const mx=ax+aw/2,my=ay+ah-70,qx=cxa,qy=by-122,lx=ax+aw/2,ly=ay-62;
  const html=`<div class="mk">
 <svg class="mk-bg" width="1280" height="720" aria-hidden="true"><defs>
 <pattern id="mkG" width="96" height="96" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" stroke-width="1"><rect x="28" y="28" width="40" height="40"/><rect x="28" y="28" width="40" height="40" transform="rotate(45 48 48)"/><path d="M0 48h20M76 48h20M48 0v20M48 76v20M0 0l20 20M96 0L76 20M0 96l20-20M96 96L76 76"/><circle cx="48" cy="48" r="8"/></g></pattern>
@@ -839,13 +839,13 @@ const layMusic=root=>{const tt=root.querySelector('[data-mt]'),ta=root.querySele
 <polygon points="${star(mx,my,52)}" fill="none" class="mk-thin"/>
 <text id="mkSpd" x="${mx}" y="${my+12}" text-anchor="middle" class="mk-spd">--</text>
 <text x="${mx}" y="${my+34}" text-anchor="middle" class="mk-sml">كم/س</text>
-<g id="mkQ" class="mk-q"><circle cx="${qx}" cy="${qy}" r="40" class="mk-medal" stroke="url(#mkGold)" stroke-width="1.4"/>
-<circle cx="${qx}" cy="${qy}" r="32" fill="none" class="mk-thin" stroke-dasharray="1 4"/>
-<g id="mkNeedle" style="transform-origin:${qx}px ${qy}px"><path d="M${qx} ${qy-28} L${qx+7} ${qy} L${qx} ${qy+6} L${qx-7} ${qy}Z" fill="url(#mkGold)"/>
-<rect x="${qx-5}" y="${qy-34}" width="10" height="10" rx="1.5" class="mk-kaaba"/></g>
-<circle cx="${qx}" cy="${qy}" r="3" class="mk-acc"/>
-<rect x="${qx-50}" y="${qy+44}" width="100" height="40" rx="10" class="mk-medal" stroke="none"/>
-<text x="${qx}" y="${qy+60}" text-anchor="middle" class="mk-qt">القبلة</text><text id="mkQs" x="${qx}" y="${qy+76}" text-anchor="middle" class="mk-sml">—</text></g>
+<g id="mkQ" class="mk-q"><circle cx="${qx}" cy="${qy}" r="58" class="mk-medal" stroke="url(#mkGold)" stroke-width="1.4"/>
+<circle cx="${qx}" cy="${qy}" r="48" fill="none" class="mk-thin" stroke-dasharray="1 5"/>
+<polygon points="${star(qx,qy,20)}" fill="none" class="mk-thin"/>
+<g id="mkNeedle" style="transform-origin:${qx}px ${qy}px"><path d="M${qx} ${qy-40} L${qx+9} ${qy} L${qx} ${qy+8} L${qx-9} ${qy}Z" fill="url(#mkGold)"/>
+<rect x="${qx-7}" y="${qy-50}" width="14" height="14" rx="2" class="mk-kaaba"/></g>
+<circle cx="${qx}" cy="${qy}" r="4" class="mk-acc"/>
+<text x="${qx}" y="${qy+82}" text-anchor="middle" class="mk-qt">القبلة</text><text id="mkQs" x="${qx}" y="${qy+100}" text-anchor="middle" class="mk-sml">—</text></g>
 <g id="mkArcG"></g></svg>
 <div class="mk-tag" id="mkTag">—</div>
 <div class="mk-clock"><b id="mkClock">--:--</b><div class="mk-hij" id="mkHij">—</div><div class="mk-greg" id="mkGreg">—</div></div>
@@ -1179,7 +1179,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='48';
+const APPV='49';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
