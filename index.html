@@ -368,10 +368,10 @@ body.light .uf .lbl{color:#6a6672}body.light .uf-dock svg *{stroke:#3a3742}body.
 .sy-shoot{position:absolute;left:30%;top:70px;width:220px;height:2px;transform:rotate(-24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.95));border-radius:2px;opacity:0;animation:syShoot 47s linear infinite}
 @keyframes syShoot{0%,96%{opacity:0;transform:rotate(-24deg) translateX(0)}97%{opacity:1}100%{opacity:0;transform:rotate(-24deg) translateX(-260px)}}
 body.lite .sy-shoot{display:none!important}
-.sy-rain{position:absolute;inset:0;display:none;pointer-events:none;opacity:.55;
+.sy-rain{position:absolute;left:-60px;right:0;top:-220px;bottom:0;display:none;pointer-events:none;opacity:.55;will-change:transform;
  background:repeating-linear-gradient(103deg,transparent 0 22px,rgba(210,225,240,.0) 22px 23px,rgba(210,225,240,.38) 23px 24px,transparent 24px 46px),repeating-linear-gradient(100deg,transparent 0 37px,rgba(210,225,240,.28) 37px 38px,transparent 38px 71px);
- background-size:100% 140px,100% 220px;animation:syRain .9s linear infinite}
-@keyframes syRain{to{background-position:-30px 140px,-40px 220px}}
+ background-size:100% 110px,100% 220px;animation:syRain .9s linear infinite}
+@keyframes syRain{from{transform:translate3d(0,0,0)}to{transform:translate3d(-40px,220px,0)}}
 body.lite .sy-rain{animation:none}
 .sy-clouds.dark i{filter:brightness(.55) saturate(.6)}
 .sy-glow{position:absolute;top:270px;width:700px;height:120px;margin-left:-350px;pointer-events:none}
@@ -1541,7 +1541,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='59';
+const APPV='60';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
