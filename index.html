@@ -625,6 +625,12 @@ body.lite #call.ring .av{animation:none}
 .sw{display:flex;gap:8px;margin-top:8px}
 .sw button{width:44px;height:44px;border-radius:22px;border:2px solid transparent;flex:none}
 .sw button[aria-pressed=true]{border-color:#111117;box-shadow:0 0 0 3px #fff}
+/* custom background for every layout */
+body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,body.bgx:not(.light) .uf,body.bgx:not(.light) .sp,body.bgx:not(.light) .cl,body.bgx:not(.light) .sy{background:var(--obBg)!important}
+.sw .bgc{position:relative;overflow:hidden}.sw .bgc.def{background:conic-gradient(#050507 0 25%,#13224A 0 50%,#2C1A10 0 75%,#18301F 0)!important}
+.sw label.bgc{display:block;width:44px;height:44px;border-radius:22px;border:2px dashed rgba(255,255,255,.35);background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);opacity:.85}
+.sw label.bgc input{opacity:0;width:100%;height:100%}
+
 </style>
 <div id="standby" role="dialog" aria-label="وضع الانتظار"><div class="orb"></div>
 <svg id="sbRing" viewBox="0 0 560 560" aria-hidden="true"><circle cx="280" cy="280" r="270" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="2"></circle><circle id="sbSec" cx="280" cy="280" r="270" fill="none" stroke="var(--glow)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1696" stroke-dashoffset="1696" transform="rotate(-90 280 280)" style="filter:drop-shadow(0 0 6px var(--glow))"></circle></svg>
@@ -705,6 +711,10 @@ body.lite #call.ring .av{animation:none}
 <div class="grp" id="layCfg"><div class="gt"><span id="layCfgT">واجهة «الأساسية»</span>: الوضع والألوان</div><label>الوضع</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="light">فاتح</button><button data-m="night">ليلي</button></div><label class="chk"><input type="checkbox" id="autoLight"> في الوضع التلقائي: النهار يكون فاتح (أوضح تحت الشمس)</label>
 <div style="margin-top:12px"><label>لون النهار</label><div class="sw" id="sw_day"></div></div>
 <div style="margin-top:12px"><label>لون الليل</label><div class="sw" id="sw_night"></div></div>
+<div style="margin-top:16px"><label>لون الخلفية</label><div class="sw" id="bgSw" style="flex-wrap:wrap"></div></div>
+<div style="margin-top:12px"><label>خامة الخلفية</label><div class="seg" id="bgTex" style="flex-wrap:wrap"><button data-t="none">بدون</button><button data-t="carbon">كربون</button><button data-t="metal">معدن</button><button data-t="leather">جلد</button><button data-t="pattern">نقشة</button></div></div>
+<label class="chk"><input type="checkbox" id="bgTime"> الخلفية تتغير مع الوقت: فجر، نهار، غروب، ليل</label>
+<div class="hist">الخلفية ما تتغير في الوضع الفاتح</div>
 <div id="skyOpt" style="margin-top:14px;display:none"><label>السماء والجو</label><div class="seg" id="skyT" style="margin-top:6px"><button data-v="auto">تلقائي</button><button data-v="fajr">فجر</button><button data-v="day">نهار</button><button data-v="sunset">غروب</button><button data-v="night">ليل</button></div>
 <div class="seg" id="skyW" style="margin-top:6px"><button data-v="auto">الجو تلقائي</button><button data-v="clear">صافي</button><button data-v="cloudy">غائم</button><button data-v="dust">غبار</button><button data-v="rain">مطر</button></div></div></div>
 <div class="grp"><div class="gt">لمسات إضافية</div><label>ثيمات جاهزة (للواجهة الأساسية)</label><div class="seg" id="thSeg"><button data-t="royal">ملكي</button><button data-t="sport">رياضي</button><button data-t="classic">كلاسيكي</button><button data-t="star">سماء الليل</button><button data-t="aurora">شفق</button></div><div style="margin-top:12px"><label>الخط</label><div class="seg" id="fSeg" style="flex-wrap:wrap"></div></div><div style="margin-top:12px"><label>خامة البطاقات</label><div class="seg" id="tSeg"><button data-t="none">بدون</button><button data-t="carbon">كربون</button><button data-t="metal">معدن</button><button data-t="leather">جلد</button></div></div><div style="margin-top:12px"><label>شكل الساعة</label><div class="seg" id="hSeg"><button data-h="12">12 ساعة</button><button data-h="24">24 ساعة</button></div></div></div>
@@ -781,6 +791,36 @@ const getG=w=>{const v=store.get(gKey(w),gDef(w));return /^#[0-9A-F]{6}$/i.test(
 const setGlow=()=>{const g=getG(isDay()?'day':'night'),r=document.documentElement.style;r.setProperty('--glow',g);r.setProperty('--glowS',g+'55');document.querySelectorAll('.gfill').forEach(e=>e.setAttribute('fill',g));
  ['day','night'].forEach(w=>{const cur=getG(w);$('sw_'+w).innerHTML=G.map(([n,h])=>'<button style="background:'+h+'" aria-label="'+n+'" title="'+n+'" aria-pressed="'+(h===cur)+'" data-h="'+h+'"></button>').join('')})};
 ['day','night'].forEach(w=>$('sw_'+w).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set(gKey(w),b.dataset.h);setGlow()}));
+// ---- background colour & texture, saved for each layout ----
+const BGC=[['def','الأصلي'],['#050507,#15151C','أسود'],['#060B1A,#13224A','كحلي'],['#071430,#1A3D85','أزرق ملكي'],['#07100C,#18301F','زيتي'],['#0F0907,#2C1A10','قهوة'],['#0C0C0E,#26262E','فحمي'],['#0B0716,#24164A','بنفسجي'],['#120508,#3A0F18','عنابي غامق']];
+const BGDEF={'':'#050507,#121218',mishkat:'#060c0b,#10231e',sukoon:'#040404,#141414',ufuq:'#0B0C10,#16181F',sky:'#06060a,#101018',sport:'#050607,#121418',classic:'#1a0d0b,#3a1f1a'};
+const BGPH={fajr:'#0B0716,#3A2050',day:'#071430,#1F4A95',sunset:'#0F0907,#4A2614',night:'#04060C,#111A33'};
+const bgK=k=>'ob_bg'+k+'_'+(window.layCurName||'');
+const lighten=(h,a)=>{const n=parseInt(h.slice(1),16),f=c=>Math.round(c+(255-c)*a);return '#'+[n>>16,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('')};
+const bgPhase=()=>{const h=new Date().getHours()+new Date().getMinutes()/60;return h>=4&&h<6.3?'fajr':h<16?'day':h<18.5?'sunset':'night'};
+const TEX={carbon:'repeating-linear-gradient(45deg,rgba(255,255,255,.028) 0 3px,transparent 3px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.28) 0 3px,transparent 3px 6px)',
+ metal:'repeating-linear-gradient(90deg,rgba(255,255,255,.032) 0 1px,transparent 1px 3px),linear-gradient(135deg,rgba(255,255,255,.07),rgba(0,0,0,.25))',
+ leather:'radial-gradient(rgba(0,0,0,.38) 1px,transparent 1.6px) 0 0/5px 5px,radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.6px) 2.5px 2.5px/5px 5px,radial-gradient(90% 70% at 50% 40%,rgba(255,255,255,.05),rgba(0,0,0,.3))',
+ pattern:'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2746%27 height=%2746%27%3E%3Cpath d=%27M23 3l5.5 14.5L43 23l-14.5 5.5L23 43l-5.5-14.5L3 23l14.5-5.5z%27 fill=%27none%27 stroke=%27%23E3C58A%27 stroke-opacity=%27.08%27/%3E%3C/svg%3E")'};
+const setBg=()=>{const c=store.get(bgK('c'),'def'),t=store.get(bgK('t'),'none'),tm=store.get(bgK('time'),'0')==='1';
+ let pair=tm?BGPH[bgPhase()]:(c==='def'?(t==='none'?null:BGDEF[window.layCurName||'']||BGDEF['']):(/^#[0-9a-f]{6}$/i.test(c)?c+','+lighten(c,.14):c));
+ const b=document.body;
+ if(!pair){b.classList.remove('bgx')}else{const [c1,c2]=pair.split(',');
+  const layers=[];if(TEX[t])layers.push(TEX[t]);layers.push(`radial-gradient(120% 95% at 82% 0%,${c2},${c1} 68%)`);
+  document.documentElement.style.setProperty('--obBg',layers.join(','));b.classList.add('bgx')}
+ const sw=$('bgSw');if(sw){const custom=/^#[0-9a-f]{6}$/i.test(c);
+  sw.innerHTML=BGC.map(([v,n])=>{const [a1,a2]=v==='def'?['','']:v.split(',');return `<button class="bgc ${v==='def'?'def':''}" data-v="${v}" title="${n}" aria-label="${n}" aria-pressed="${v===c}" style="${v==='def'?'':`background:radial-gradient(circle at 70% 25%,${a2},${a1} 75%)`}"></button>`}).join('')+
+  `<label class="bgc" title="لون من اختيارك" aria-label="لون من اختيارك" style="${custom?`background:${c};border-style:solid;box-shadow:0 0 0 3px #fff`:''}"><input type="color" id="bgPick" value="${custom?c:'#13224a'}"></label>`}
+ document.querySelectorAll('#bgTex button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t));
+ const ti=$('bgTime');if(ti)ti.checked=tm};
+window.setBg=setBg;
+$('bgSw').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;store.set(bgK('c'),x.dataset.v);store.set(bgK('time'),'0');setBg()});
+$('bgSw').addEventListener('input',e=>{if(e.target.id!=='bgPick')return;store.set(bgK('c'),e.target.value);store.set(bgK('time'),'0');setBg()});
+$('bgTex').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;store.set(bgK('t'),x.dataset.t);setBg()});
+$('bgTime').addEventListener('change',e=>{store.set(bgK('time'),e.target.checked?'1':'0');setBg()});
+setInterval(()=>{if(store.get(bgK('time'),'0')==='1')setBg()},60000);
+setBg();
+
 const loadGlow=()=>{};
 
 // date & clock
@@ -1341,7 +1381,7 @@ const layFor=d=>{const rot=store.get('ob_layrot','fixed');
 const applyLay=id=>{if(id===layCur)return;const root=$('lay');
  if(layCur){document.body.classList.remove('L','L-'+layCur);try{LAYS[layCur].leave&&LAYS[layCur].leave()}catch(e){}}
  placeMap(null);root.innerHTML='';layCur=id||'';try{$('layCfgT').textContent='واجهة «'+(layCur?LAYS[layCur].name:'الأساسية')+'»';$('skyOpt').style.display=layCur==='sky'?'':'none'}catch(e){}window.layCurName=layCur;window.LAYDEF=window.LAYDEF||{};Object.keys(LAYS).forEach(k=>window.LAYDEF[k]={night:LAYS[k].night,day:LAYS[k].day});
- try{setGlow();if(typeof showSw==='function')showSw()}catch(e){}
+ try{setGlow();if(typeof showSw==='function')showSw();window.setBg&&window.setBg()}catch(e){}
  if(!layCur)return;
  const slot=LAYS[layCur].build(root);document.body.classList.add('L','L-'+layCur);placeMap(slot);LAYS[layCur].tick()};
 setInterval(()=>{if(layCur&&!document.hidden)try{LAYS[layCur].tick()}catch(e){}},1000);
@@ -1620,7 +1660,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='63';
+const APPV='64';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
