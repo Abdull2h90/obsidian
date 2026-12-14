@@ -28,6 +28,7 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 2;
 
     private WebView web;
+    private SysBridge sys;
     private ValueCallback<Uri[]> fileCallback;
     private GeolocationPermissions.Callback geoCallback;
     private String geoOrigin;
@@ -53,6 +54,8 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
 
         web.addJavascriptInterface(new MediaBridge(this), "ObsMedia");
+        sys = new SysBridge(this, web);
+        web.addJavascriptInterface(sys, "ObsSys");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -85,7 +88,12 @@ public class MainActivity extends Activity {
                 fileCallback = callback;
                 Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
                 pick.addCategory(Intent.CATEGORY_OPENABLE);
-                pick.setType("audio/*");
+                String t = "audio/*";
+                try {
+                    String[] acc = params.getAcceptTypes();
+                    if (acc != null && acc.length > 0 && acc[0] != null && !acc[0].isEmpty()) t = acc[0];
+                } catch (Exception ignored) { }
+                pick.setType(t);
                 try {
                     startActivityForResult(Intent.createChooser(pick, "اختر مقطع"), REQ_FILE);
                     return true;
@@ -155,6 +163,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (code == SysBridge.REQ_VOICE) { sys.voiceResult(result, data); return; }
         if (code == REQ_FILE && fileCallback != null) {
             Uri[] picked = null;
             if (result == RESULT_OK && data != null && data.getData() != null) picked = new Uri[]{data.getData()};
@@ -196,6 +205,18 @@ public class MainActivity extends Activity {
     protected void onPause() {
         web.onPause();
         super.onPause();
+    }
+
+    @Override
+    public void onMultiWindowModeChanged(boolean inSplit) {
+        super.onMultiWindowModeChanged(inSplit);
+        if (sys != null) sys.send("obsSplit", inSplit ? "1" : "0");
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (sys != null) sys.destroy();
+        super.onDestroy();
     }
 
     /** As a home screen, Back never leaves the page. */
