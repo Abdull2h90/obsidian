@@ -68,6 +68,10 @@ body.nowel #ui{animation:none}
 @keyframes pg{50%{box-shadow:0 0 0 2px var(--glow),0 0 24px var(--glow)}}
 #pList{position:absolute;bottom:96px;right:22px;z-index:40;width:300px;padding:16px 20px;border-radius:22px;background:#111117;border:1px solid var(--line);display:none}
 #pList.open{display:block}
+.lay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lay-grid button{padding:6px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;font-size:15px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.lay-grid img{width:100%;aspect-ratio:16/9;border-radius:11px;display:block;background:#000}
+.lay-grid button[aria-pressed=true]{border:2px solid var(--glow);background:var(--glowS)}
 #layWeek .lw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}#layWeek .lw span{font-size:15px;color:var(--ink)}#layWeek select{width:200px;height:42px;margin:0}
 #locNow{width:100%;height:44px;margin-top:10px;border-radius:22px;font-size:14px;color:#E9D9B0}
 #pList div{display:flex;justify-content:space-between;padding:9px 0;font-size:17px;border-bottom:1px solid rgba(255,255,255,.06)}
@@ -436,6 +440,17 @@ body.light .sp{background:#EEF0F2;color:#111}body.light .sp-g circle:not(#spDot)
 .cl-mus{position:absolute;right:56px;bottom:40px;color:#F1EAD8}.cl-mus .lm-ctl{gap:10px}.cl-mus .lm-art{display:none}.cl-mus .pp{background:radial-gradient(circle at 35% 30%,#fff,#c9cbd0 45%,#7a7c82 100%)!important;color:#2a2a2e}
 .cl-mus .lm-t{width:220px;flex:none}
 body.light .cl{background:radial-gradient(80% 90% at 40% 30%,#c9a57e,#8a6440 75%)}
+/* smooth day/night change */
+::view-transition-old(root),::view-transition-new(root){animation-duration:5.5s;animation-timing-function:ease-in-out}
+#ui{transition:filter 5.5s ease-in-out}
+/* long-drive tips */
+#driveTip{position:absolute;top:16px;left:50%;z-index:71;width:640px;margin-left:-320px;padding:20px 24px;border-radius:28px;display:flex;align-items:center;gap:18px;background:#111117;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.7);transform:translateY(-150%);transition:transform .4s cubic-bezier(.2,.8,.2,1);visibility:hidden;color:#F3F1F6}
+#driveTip.on{transform:none;visibility:visible}
+#driveTip .ic{font-size:34px;flex:none}
+#driveTip .tx{flex:1}#driveTip .tx b{display:block;font-weight:400;font-size:21px}#driveTip .tx span{display:block;font-size:14px;color:#A7A3B0;margin-top:4px}
+#driveTip button{height:48px;padding:0 20px;border-radius:24px;border:1px solid rgba(255,255,255,.16);background:none;color:#E8E5EE;font:inherit;font-size:15px}
+#driveTip button.y{background:var(--glow);border-color:transparent;color:#111}
+body.tripdim #dimmer{opacity:.3}body.tripdim.dimmed #dimmer{opacity:.45}
 /* incoming call */
 #call{position:absolute;top:16px;left:50%;z-index:70;width:620px;margin-left:-310px;padding:18px 20px 18px 26px;border-radius:30px;display:flex;align-items:center;gap:18px;background:radial-gradient(80% 140% at 100% 0%,var(--glowS),transparent 70%),#111117;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.7);transform:translateY(-140%);transition:transform .32s cubic-bezier(.2,.8,.2,1);visibility:hidden}
 #call.on{transform:none;visibility:visible}
@@ -621,6 +636,7 @@ body.lite #call.ring .av{animation:none}
 <div style="font-size:12px;color:var(--dim);margin-top:16px">اضغط في أي مكان للإغلاق</div></div></div>
 <div id="dimmer"></div>
 <div id="adhan" role="alertdialog" aria-label="تنبيه الأذان"><div class="box"><div style="font-size:16px;color:var(--mute)">حان الآن وقت</div><div id="adName" style="font-size:46px;margin:6px 0">صلاة العصر</div><div style="font-size:24px;color:#E9D9B0">اللهُ أكبر، اللهُ أكبر</div><div class="eq" id="adEq" style="display:none"><i></i><i></i><i></i><i></i><i></i></div><div style="font-size:13px;color:var(--dim);margin-top:12px">المس للإغلاق</div></div></div>
+<div id="driveTip" role="alertdialog" aria-live="polite"><div class="ic" id="dtIc">☕</div><div class="tx"><b id="dtT"></b><span id="dtS"></span></div><button class="y" id="dtY">تمام</button><button id="dtN" style="display:none">لا شكرًا</button></div>
 <div id="call" role="alertdialog" aria-label="مكالمة">
 <div class="av"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg></div>
 <div class="tx" id="cOpen"><small id="cState">مكالمة واردة</small><b id="cName" dir="auto"></b><span id="cText"></span></div>
@@ -661,7 +677,7 @@ body.lite #call.ring .av{animation:none}
 <div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="light">فاتح</button><button data-m="night">ليلي</button></div><label class="chk"><input type="checkbox" id="autoLight"> في الوضع التلقائي: النهار يكون فاتح (أوضح تحت الشمس)</label></div>
 <div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label style="display:block;margin-top:12px">نغمة الترحيب</label><div class="seg" id="toneSeg"><button data-n="soft">ناعمة</button><button data-n="calm">سينمائية هادئة</button><button data-n="none">بدون نغمة</button></div><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
 <div><label>شكل الواجهة</label><div class="seg" id="layRot" style="margin-top:8px"><button data-r="fixed">ثابتة</button><button data-r="daily">تتغير كل يوم</button><button data-r="week">حسب أيام الأسبوع</button></div>
-<div class="seg" id="laySeg" style="margin-top:8px"></div><div id="layWeek" style="margin-top:8px"></div>
+<div class="lay-grid" id="laySeg" style="margin-top:8px"></div><div id="layWeek" style="margin-top:8px"></div>
 <div id="skyOpt" style="margin-top:10px"><label>سماء أفق السماء</label><div class="seg" id="skyT" style="margin-top:6px"><button data-v="auto">تلقائي</button><button data-v="fajr">فجر</button><button data-v="day">نهار</button><button data-v="sunset">غروب</button><button data-v="night">ليل</button></div>
 <div class="seg" id="skyW" style="margin-top:6px"><button data-v="auto">الجو تلقائي</button><button data-v="clear">صافي</button><button data-v="cloudy">غائم</button><button data-v="dust">غبار</button><button data-v="rain">مطر</button></div></div></div>
 <div><label>ثيمات جاهزة</label><div class="seg" id="thSeg"><button data-t="royal">ملكي</button><button data-t="sport">رياضي</button><button data-t="classic">كلاسيكي</button><button data-t="star">سماء الليل</button><button data-t="aurora">شفق</button></div></div>
@@ -673,7 +689,10 @@ body.lite #call.ring .av{animation:none}
 <label for="oilInt" style="display:block;margin-top:10px;font-size:13px">تغيير الزيت كل</label><select id="oilInt" class="fld"><option value="5000">5,000 كم</option><option value="7500">7,500 كم</option><option value="10000">10,000 كم</option></select></div>
 <div><label>تنبيه الأذان</label><label class="chk"><input type="checkbox" id="adOn" checked> تنبيه وقت دخول الصلاة</label>
 <input id="adFile" type="file" accept="audio/*" style="display:none"><div class="act" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="adPick" class="chip" style="height:44px;padding:0 16px;border-radius:22px">اختر مقطع الأذان</button><button id="adTest" class="chip" style="height:44px;padding:0 16px;border-radius:22px">جرّب التنبيه</button></div><label class="chk"><input type="checkbox" id="adSnd" checked> تشغيل بداية الأذان بالصوت (20 ثانية)</label><div id="adInfo" class="hist">يشتغل صوت الأذان المدمج، أو المقطع اللي تختاره أنت</div></div>
-<div><label>السطوع</label><label class="chk"><input type="checkbox" id="dimOn" checked> تخفيف السطوع من 11 الليل لين الفجر</label></div>
+<div><label>السطوع</label><label class="chk"><input type="checkbox" id="dimOn" checked> تخفيف السطوع من 11 الليل لين الفجر</label>
+<label class="chk"><input type="checkbox" id="nsOn" checked> إذا سقت ساعة بالليل، يسألني إذا أبي أخفف إضاءة الشاشة</label>
+<label class="chk"><input type="checkbox" id="restOn" checked> تذكير بالاستراحة بعد كل ساعتين سواقة متواصلة</label>
+<label class="chk"><input type="checkbox" id="smOn" checked> انتقال ناعم بين النهار والليل</label></div>
 <div><label>نسخة احتياطية</label><button id="bkMake" class="chip" style="height:44px;padding:0 16px;border-radius:22px;margin-top:8px">أنشئ كود النسخة</button><textarea id="bkCode" class="ta" placeholder="الكود يطلع هنا، أو الصق كود قديم واضغط استرجاع"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button id="bkCopy" class="chip" style="height:44px;padding:0 16px;border-radius:22px">نسخ الكود</button><button id="bkLoad" class="chip" style="height:44px;padding:0 16px;border-radius:22px">استرجاع من الكود</button></div><div id="bkInfo" class="hist"></div></div>
 <div><label class="chk"><input type="checkbox" id="mapAuto" checked> الخريطة تتبع الوضع: فاتحة بالنهار والوضع الفاتح، وغامقة بالليل</label></div>
 <div><label>شكل الخريطة</label><div class="seg" id="mapSeg" style="flex-wrap:wrap"><button data-k="vec">واضحة (الأوضح)</button><button data-k="dim">معتمة</button><button data-k="inv">داكنة</button><button data-k="std">عادية فاتحة</button></div></div>
@@ -766,7 +785,9 @@ let locBusy='';
 // day / night: day mode is brighter and bolder for sunlight
 let mode=store.get('ob_mode','auto');
 const applyMode=()=>{let day=mode==='day'||mode==='light';if(mode==='auto'){const d=new Date(),c=place(),t=times(d,c[1],c[2]),now=d.getHours()+d.getMinutes()/60;day=now>t[0][1]+1.2&&now<t[3][1]}
- const light=mode==='light'||(mode==='auto'&&day&&store.get('ob_autolight','0')==='1');document.body.classList.toggle('day',day);document.body.classList.toggle('light',light);loadGlow();setGlow();document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))};
+ const light=mode==='light'||(mode==='auto'&&day&&store.get('ob_autolight','0')==='1');const chg=document.body.classList.contains('day')!==day||document.body.classList.contains('light')!==light;const doIt=()=>{document.body.classList.toggle('day',day);document.body.classList.toggle('light',light);loadGlow();setGlow()};
+ if(chg&&window.__modeReady&&document.startViewTransition&&!document.body.classList.contains('lite')&&store.get('ob_smooth','1')==='1'){try{document.startViewTransition(doIt)}catch(e){doIt()}}else doIt();window.__modeReady=true;
+ document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))};
 $('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;store.set('ob_mode',mode);applyMode()});
 applyMode();setInterval(applyMode,60000);
 $('autoLight').checked=store.get('ob_autolight','0')==='1';$('autoLight').addEventListener('change',e=>{store.set('ob_autolight',e.target.checked?'1':'0');applyMode()});
@@ -1253,6 +1274,27 @@ const mapFollow=()=>{const want=mapWantLight()?'light':'dark';document.body.clas
 setInterval(mapFollow,3000);setTimeout(mapFollow,1500);
 $('mapAuto').checked=store.get('ob_mapauto','1')==='1';$('mapAuto').addEventListener('change',e=>{store.set('ob_mapauto',e.target.checked?'1':'0');mapFollow()});
 
+
+// long drives: a rest reminder every 2 hours, and after an hour at night an offer to soften the screen
+(()=>{let st={};try{st=JSON.parse(store.get('ob_drive','{}'))||{}}catch(e){st={}}
+ const save=()=>store.set('ob_drive',JSON.stringify(st)),GAP=15*60e3;
+ if(st.soft&&st.last&&Date.now()-st.last<GAP)document.body.classList.add('tripdim');
+ let tipT=0;const tip=(ic,t,sub,yes,no,onYes)=>{$('dtIc').textContent=ic;$('dtT').textContent=t;$('dtS').textContent=sub;$('dtY').textContent=yes;
+  $('dtN').style.display=no?'':'none';$('dtN').textContent=no||'';$('driveTip').classList.add('on');
+  $('dtY').onclick=()=>{$('driveTip').classList.remove('on');onYes&&onYes()};$('dtN').onclick=()=>$('driveTip').classList.remove('on');
+  clearTimeout(tipT);tipT=setTimeout(()=>$('driveTip').classList.remove('on'),25000)};
+ setInterval(()=>{const t=Date.now();
+  if(lastKmh>8){if(!st.since||t-(st.last||0)>GAP){st={since:t,rest:0,dim:0,soft:0};document.body.classList.remove('tripdim')}st.last=t;save()}
+  if(!st.since||t-(st.last||0)>GAP)return;
+  const mins=(st.last-st.since)/60e3;
+  if(store.get('ob_rest','1')==='1'&&mins>=120*((st.rest||0)+1)){st.rest=(st.rest||0)+1;save();
+   tip('☕','صار لك '+(st.rest===1?'ساعتين':(st.rest*2)+' ساعات')+' تسوق','خذ لك استراحة قصيرة، وتمدد شوي قبل ما تكمل','تمام')}
+  if(store.get('ob_nightsoft','1')==='1'&&!document.body.classList.contains('day')&&mins>=60&&!st.dim){st.dim=1;save();
+   tip('🌙','صار لك ساعة تسوق بالليل','تبي أخفف إضاءة الشاشة عشان ما تتعب عيونك؟','خففها','لا شكرًا',()=>{st.soft=1;save();document.body.classList.add('tripdim')})}
+ },10000);
+ [['nsOn','ob_nightsoft'],['restOn','ob_rest'],['smOn','ob_smooth']].forEach(([id,k])=>{$(id).checked=store.get(k,'1')==='1';$(id).addEventListener('change',e=>store.set(k,e.target.checked?'1':'0'))});
+})();
+
 // ---------- choosing the layout: fixed, a different one each day, or one per weekday ----------
 const layList=()=>['',...Object.keys(LAYS)];
 const layFor=d=>{const rot=store.get('ob_layrot','fixed');
@@ -1268,7 +1310,7 @@ const applyLay=id=>{if(id===layCur)return;const root=$('lay');
 setInterval(()=>{if(layCur&&!document.hidden)try{LAYS[layCur].tick()}catch(e){}},1000);
 setInterval(()=>{const want=layFor(new Date());if(want!==layCur)applyLay(want)},60000);
 // settings
-(()=>{const seg=$('laySeg');seg.innerHTML=layList().map(k=>`<button data-l="${k}">${k?LAYS[k].name:'الأساسية'}</button>`).join('');
+(()=>{const seg=$('laySeg');seg.innerHTML=layList().map(k=>`<button data-l="${k}"><img src="thumbs/${k||'base'}.jpg" alt="" loading="lazy"><span>${k?LAYS[k].name:'الأساسية'}</span></button>`).join('');
  const rs=$('layRot'),wk=$('layWeek'),days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
  const opts=layList().map(k=>`<option value="${k}">${k?LAYS[k].name:'الأساسية'}</option>`).join('');
  wk.innerHTML=days.map((n,i)=>`<label class="lw"><span>${n}</span><select data-i="${i}">${opts}</select></label>`).join('');
@@ -1541,7 +1583,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='60';
+const APPV='62';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
