@@ -413,7 +413,7 @@ public class MediaBridge {
     // ---------- version and support info ----------
 
     @JavascriptInterface
-    public String appVer() { return "6"; }
+    public String appVer() { return "7"; }
 
     /** What the screen exposes: players and notifications (helps match this head unit's call app). */
     @JavascriptInterface

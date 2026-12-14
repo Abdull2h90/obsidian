@@ -63,7 +63,7 @@ public class SysBridge implements SensorEventListener {
     /** Bridge version and what it can do, so the page knows which features to show. */
     @JavascriptInterface
     public String caps() {
-        return "{\"v\":1,\"apps\":1,\"split\":1,\"intent\":1,\"sensors\":1,\"voice\":1,\"tts\":1,\"bright\":1,\"volume\":1,\"files\":1,\"bt\":1}";
+        return "{\"v\":2,\"side\":1,\"float\":1,\"track\":1,\"events\":1,\"keys\":1,\"notify\":1,\"media\":1,\"perm\":1,\"apps\":1,\"split\":1,\"intent\":1,\"sensors\":1,\"voice\":1,\"tts\":1,\"bright\":1,\"volume\":1,\"files\":1,\"bt\":1}";
     }
 
     // ---------- apps ----------
@@ -414,6 +414,202 @@ public class SysBridge implements SensorEventListener {
         }
     }
 
+
+    // ---------- side window inside the app (any site beside the screen) ----------
+
+    private MainActivity main() { return act instanceof MainActivity ? (MainActivity) act : null; }
+
+    /** Open a web page (YouTube, a site) in a window over part of the screen; l,t,w,h are fractions 0–1. */
+    @JavascriptInterface
+    public void sideOpen(String url, float l, float t, float w, float h) { if (main() != null) main().sideOpen(url, l, t, w, h); }
+
+    @JavascriptInterface
+    public void sidePlace(float l, float t, float w, float h) { if (main() != null) main().sidePlace(l, t, w, h); }
+
+    @JavascriptInterface
+    public void sideHide(boolean hide) { if (main() != null) main().sideHide(hide); }
+
+    @JavascriptInterface
+    public void sideClose() { if (main() != null) main().sideClose(); }
+
+    @JavascriptInterface
+    public void sideBack() { if (main() != null) main().sideBack(); }
+
+    /** Run a small script in the side page (pause / play a video when the car moves). */
+    @JavascriptInterface
+    public void sideJs(String js) { if (main() != null) main().sideJs(js); }
+
+    /** Keep the page running while another app is on screen (trip, timers). */
+    @JavascriptInterface
+    public void keepAlive(boolean on) { if (main() != null) main().keepAlive = on; }
+
+    // ---------- floating window over other apps & background GPS track ----------
+
+    @JavascriptInterface
+    public boolean canFloat() { return BubbleService.canOverlay(act); }
+
+    /** Ask Android for "show over other apps" (opens its settings page). */
+    @JavascriptInterface
+    public void askFloat() {
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + act.getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            act.startActivity(i);
+        } catch (Exception ignored) { }
+    }
+
+    /** Floating window (sizes in dp) showing url, or our page with #bubble when url is empty. */
+    @JavascriptInterface
+    public boolean floatOn(String url, int x, int y, int w, int h) {
+        if (!canFloat()) return false;
+        Intent i = new Intent().putExtra("what", "bubble").putExtra("url", url).putExtra("x", x).putExtra("y", y).putExtra("w", w).putExtra("h", h);
+        try { BubbleService.start(act, i); return true; } catch (Exception e) { return false; }
+    }
+
+    @JavascriptInterface
+    public void floatOff() {
+        try { BubbleService.start(act, new Intent().putExtra("what", "bubbleOff")); } catch (Exception ignored) { }
+    }
+
+    /** Record the GPS track to a file even while other apps are shown; read it with load(name). */
+    @JavascriptInterface
+    public boolean trackOn(String name) {
+        try { BubbleService.start(act, new Intent().putExtra("what", "track").putExtra("name", name)); return true; } catch (Exception e) { return false; }
+    }
+
+    @JavascriptInterface
+    public void trackOff() {
+        try { BubbleService.start(act, new Intent().putExtra("what", "trackOff")); } catch (Exception ignored) { }
+    }
+
+    // ---------- permissions, events, notifications, clipboard ----------
+
+    /** Ask for Android permissions, e.g. "android.permission.RECORD_AUDIO"; the answer arrives in window.obsPerm({...}). */
+    @JavascriptInterface
+    public void askPerm(String names) {
+        if (Build.VERSION.SDK_INT < 23) return;
+        act.runOnUiThread(() -> { try { act.requestPermissions(names.split(","), MainActivity.REQ_PERM); } catch (Exception ignored) { } });
+    }
+
+    @JavascriptInterface
+    public boolean hasPerm(String name) {
+        return Build.VERSION.SDK_INT < 23 || act.checkSelfPermission(name) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private final java.util.HashMap<String, android.content.BroadcastReceiver> rx = new java.util.HashMap<>();
+
+    /**
+     * Listen for a system broadcast (screen off, power, the head unit's own events such as ignition or reverse gear);
+     * each one arrives in window.obsEvent({action, extras}).
+     */
+    @JavascriptInterface
+    public boolean on(String action) {
+        if (rx.containsKey(action)) return true;
+        android.content.BroadcastReceiver r = new android.content.BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent i) {
+                try {
+                    JSONObject o = new JSONObject();
+                    o.put("action", i.getAction());
+                    JSONObject ex = new JSONObject();
+                    Bundle b = i.getExtras();
+                    if (b != null) for (String k : b.keySet()) { Object v = b.get(k); ex.put(k, v == null ? JSONObject.NULL : String.valueOf(v)); }
+                    o.put("extras", ex);
+                    if (i.getDataString() != null) o.put("data", i.getDataString());
+                    send("obsEvent", o.toString());
+                } catch (Exception ignored) { }
+            }
+        };
+        try {
+            android.content.IntentFilter f = new android.content.IntentFilter(action);
+            if (Build.VERSION.SDK_INT >= 33) act.registerReceiver(r, f, Context.RECEIVER_EXPORTED);
+            else act.registerReceiver(r, f);
+            rx.put(action, r);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @JavascriptInterface
+    public void off(String action) {
+        android.content.BroadcastReceiver r = rx.remove(action);
+        if (r != null) try { act.unregisterReceiver(r); } catch (Exception ignored) { }
+    }
+
+    /** Show an Android notification (seen even while another app fills the screen). */
+    @JavascriptInterface
+    public void notify(int id, String title, String text) {
+        try {
+            android.app.NotificationManager nm = (android.app.NotificationManager) act.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new android.app.NotificationChannel("obs_msg", "تنبيهات", android.app.NotificationManager.IMPORTANCE_HIGH));
+            Intent open = new Intent(act, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+            android.app.PendingIntent pi = android.app.PendingIntent.getActivity(act, id, open, android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+            android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new android.app.Notification.Builder(act, "obs_msg") : new android.app.Notification.Builder(act);
+            b.setContentTitle(title).setContentText(text).setSmallIcon(android.R.drawable.ic_dialog_info).setContentIntent(pi).setAutoCancel(true);
+            nm.notify(id, b.build());
+        } catch (Exception ignored) { }
+    }
+
+    @JavascriptInterface
+    public void unnotify(int id) {
+        try { ((android.app.NotificationManager) act.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(id); } catch (Exception ignored) { }
+    }
+
+    @JavascriptInterface
+    public void copy(String text) {
+        act.runOnUiThread(() -> {
+            try {
+                android.content.ClipboardManager cm = (android.content.ClipboardManager) act.getSystemService(Context.CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("obsidian", text));
+            } catch (Exception ignored) { }
+        });
+    }
+
+    /** Keep the screen on (true) or let the head unit decide (false). */
+    @JavascriptInterface
+    public void screenOn(boolean on) {
+        act.runOnUiThread(() -> {
+            if (on) act.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else act.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        });
+    }
+
+    // ---------- our own player on the steering-wheel buttons (Quran, adhkar) ----------
+
+    private android.media.session.MediaSession ms;
+
+    /** While on, the steering-wheel / media buttons come to the page as window.obsKey({media:"play|pause|next|prev|stop"}). */
+    @JavascriptInterface
+    public void mediaOn(String title, boolean playing) {
+        act.runOnUiThread(() -> {
+            try {
+                if (ms == null) {
+                    ms = new android.media.session.MediaSession(act, "obsidian");
+                    ms.setCallback(new android.media.session.MediaSession.Callback() {
+                        @Override public void onPlay() { send("obsKey", "{\"media\":\"play\"}"); }
+                        @Override public void onPause() { send("obsKey", "{\"media\":\"pause\"}"); }
+                        @Override public void onSkipToNext() { send("obsKey", "{\"media\":\"next\"}"); }
+                        @Override public void onSkipToPrevious() { send("obsKey", "{\"media\":\"prev\"}"); }
+                        @Override public void onStop() { send("obsKey", "{\"media\":\"stop\"}"); }
+                    });
+                }
+                ms.setMetadata(new android.media.MediaMetadata.Builder().putString(android.media.MediaMetadata.METADATA_KEY_TITLE, title).build());
+                ms.setPlaybackState(new android.media.session.PlaybackState.Builder()
+                        .setActions(android.media.session.PlaybackState.ACTION_PLAY | android.media.session.PlaybackState.ACTION_PAUSE
+                                | android.media.session.PlaybackState.ACTION_PLAY_PAUSE | android.media.session.PlaybackState.ACTION_SKIP_TO_NEXT
+                                | android.media.session.PlaybackState.ACTION_SKIP_TO_PREVIOUS | android.media.session.PlaybackState.ACTION_STOP)
+                        .setState(playing ? android.media.session.PlaybackState.STATE_PLAYING : android.media.session.PlaybackState.STATE_PAUSED, 0, 1f).build());
+                ms.setActive(true);
+            } catch (Exception ignored) { }
+        });
+    }
+
+    @JavascriptInterface
+    public void mediaOff() {
+        act.runOnUiThread(() -> { try { if (ms != null) { ms.setActive(false); ms.release(); ms = null; } } catch (Exception ignored) { } });
+    }
+
     // ---------- helpers ----------
 
     /** Call window[fn](arg) on the page; arg is passed as a JSON value or a string. */
@@ -425,6 +621,8 @@ public class SysBridge implements SensorEventListener {
     }
 
     void destroy() {
+        for (String a : new java.util.ArrayList<>(rx.keySet())) off(a);
+        mediaOff();
         try { if (sm != null) sm.unregisterListener(this); } catch (Exception ignored) { }
         try { if (tts != null) tts.shutdown(); } catch (Exception ignored) { }
     }

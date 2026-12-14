@@ -38,11 +38,11 @@ jobs:
           python3 - <<'PY'
           import re
           p='android/app/src/main/AndroidManifest.xml';s=open(p).read()
-          s=re.sub(r'\s*<service[\s\S]*?</service>','',s)
+          s=re.sub(r'\s*<service\s+android:name=".MediaListener"[\s\S]*?</service>','',s)
           s=re.sub(r'\s*<uses-permission android:name="android.permission.(READ_PHONE_STATE|ANSWER_PHONE_CALLS)" />','',s)
           open(p,'w').write(s)
           p='android/app/src/main/java/app/obsidian/screen/MediaBridge.java';s=open(p).read()
-          s=s.replace('public String appVer() { return "6"; }','public String appVer() { return "6 lite"; }')
+          s=s.replace('public String appVer() { return "7"; }','public String appVer() { return "7 lite"; }')
           open(p,'w').write(s)
           PY
           grep -c "service" android/app/src/main/AndroidManifest.xml || true
