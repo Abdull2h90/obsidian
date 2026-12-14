@@ -363,7 +363,7 @@ body.light .uf .lbl{color:#6a6672}body.light .uf-dock svg *{stroke:#3a3742}body.
 .sy{position:absolute;inset:0;background:#06060a;font-family:'Readex Pro',sans-serif;color:#fff;overflow:hidden}
 .sy-sky{position:absolute;left:0;right:0;top:0;height:460px;transition:background 2s;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 300px,transparent 460px);mask-image:linear-gradient(180deg,#000 0,#000 300px,transparent 460px)}
 .sy-stars,.sy-stars2{position:absolute;left:0;right:0;top:0;height:300px;pointer-events:none}
-.sy-clip{position:absolute;left:0;right:0;top:0;height:350px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 270px,transparent 345px);mask-image:linear-gradient(180deg,#000 0,#000 270px,transparent 345px)}.sy-clip i{position:absolute;display:block}
+.sy-clip{position:absolute;left:0;right:0;top:0;height:350px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 225px,transparent 292px);mask-image:linear-gradient(180deg,#000 0,#000 225px,transparent 292px)}.sy-clip i{position:absolute;display:block}
 .sy-clouds{position:absolute;inset:0;filter:blur(2px)}.sy-clouds i{position:absolute;border-radius:50%}
 .sy-shoot{position:absolute;left:30%;top:70px;width:220px;height:2px;transform:rotate(-24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.95));border-radius:2px;opacity:0;animation:syShoot 47s linear infinite}
 @keyframes syShoot{0%,96%{opacity:0;transform:rotate(-24deg) translateX(0)}97%{opacity:1}100%{opacity:0;transform:rotate(-24deg) translateX(-260px)}}
@@ -375,7 +375,7 @@ body.lite .sy-shoot{display:none!important}
 body.lite .sy-rain{animation:none}
 .sy-clouds.dark i{filter:brightness(.55) saturate(.6)}
 .sy-glow{position:absolute;top:270px;width:700px;height:120px;margin-left:-350px;pointer-events:none}
-.sy-world{position:absolute;left:0;right:0;top:262px;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.18) 50px,rgba(0,0,0,.55) 110px,rgba(0,0,0,.85) 160px,#000 210px);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.18) 50px,rgba(0,0,0,.55) 110px,rgba(0,0,0,.85) 160px,#000 210px)}
+.sy-world{position:absolute;left:0;right:0;top:262px;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 30px,rgba(0,0,0,.2) 70px,rgba(0,0,0,.55) 120px,rgba(0,0,0,.85) 170px,#000 220px);mask-image:linear-gradient(180deg,transparent 0,transparent 30px,rgba(0,0,0,.2) 70px,rgba(0,0,0,.55) 120px,rgba(0,0,0,.85) 170px,#000 220px)}
 .sy-map{position:absolute;inset:0}
 .sy-map.flat{left:-45%;right:-45%;top:0;height:1100px;transform:perspective(520px) rotateX(55deg);transform-origin:50% 0}
 .sy-fog{position:absolute;left:0;right:0;top:220px;height:280px;pointer-events:none;opacity:.85}
@@ -1142,7 +1142,7 @@ ${musHTML('sy-mus')}</div>`;
    let bx,by2,body='';const hd=window.obHead,moving=lastKmh>15&&hd!=null&&!isNaN(hd);
    if(p!=='night'){let f=Math.max(-.08,Math.min(1.08,(n-sr)/(ss-sr)));const ov=store.get('ob_skyt','auto');if(ov==='fajr')f=0;else if(ov==='sunset')f=1;else if(ov==='day')f=Math.max(.2,Math.min(.8,f));bx=85-70*f;by2=322-Math.max(0,Math.sin(Math.PI*Math.max(0,Math.min(1,f))))*210;
     if(moving){const az=110+140*Math.max(0,Math.min(1,f)),rel=((az-hd+540)%360)-180;if(Math.abs(rel)<75)bx=50+rel/75*40}
-    if(by2<235)by2=235;
+    if(by2<205)by2=205;if(by2>236)by2=236;
     const r=p==='day'?30:p==='sunset'?40:34;
     body=`<i style="left:${bx}%;top:${by2-5*r}px;width:${10*r}px;height:${10*r}px;margin-left:-${5*r}px;background:radial-gradient(circle,${P.halo} 0%,transparent 60%)"></i><i style="left:${bx}%;top:${by2-r}px;width:${2*r}px;height:${2*r}px;margin-left:-${r}px;border-radius:50%;background:radial-gradient(circle,#fff 0%,${P.col} 60%);box-shadow:0 0 24px 6px ${P.halo};opacity:${w==='dust'?.55:w==='rain'?.25:w==='cloudy'?.7:1}"></i>`}
    else{const hp=hijriParts(d),hd2=+String(hp.d).replace(/\D/g,'')||1,ph=Math.max(.02,Math.min(.98,(hd2-1)/29.5));
@@ -1541,7 +1541,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='58';
+const APPV='59';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
