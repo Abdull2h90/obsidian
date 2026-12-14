@@ -1821,8 +1821,23 @@ setTimeout(()=>{const M=window.ObsMedia;let av='';try{av=M&&M.appVer?M.appVer():
   const sel=$('keySel');sel.innerHTML=((M.hasPkg&&M.hasPkg('com.syu.music'))?'<option value="fyt">موسيقى بلوتوث FYT (شاشات SYU)</option>':'')+'<option value="bt">تلقائي (برنامج البلوتوث)</option><option value="all">كل برامج الموسيقى</option><option value="system">زر الوسائط العام فقط</option>'+L.map(o=>'<option value="'+o.pkg+'">'+(o.name||o.pkg).replace(/</g,'')+' · '+o.pkg+'</option>').join('');
   const hasF=!!(M.hasPkg&&M.hasPkg('com.syu.music'));sel.value=store.get('ob_keymode',hasF?'fyt':'bt');if(sel.selectedIndex<0)sel.value='bt';try{M.setKeyMode(sel.value)}catch(e){}
   sel.onchange=()=>{store.set('ob_keymode',sel.value);try{M.setKeyMode(sel.value)}catch(e){}};$('keyBox').style.display='block'}
- $('diagBtn').onclick=()=>{const d=$('diagTx');let t='';try{t=M&&M.diag?M.diag():'غير متوفر في هذه النسخة'}catch(e){t='خطأ'}d.textContent=t;d.style.display='block'};
+ $('diagBtn').onclick=()=>{const d=$('diagTx');let t='';try{t=M&&M.diag?M.diag():'غير متوفر في هذه النسخة'}catch(e){t='خطأ'}t+='\n\nإشارات الأغاني ('+(window.obsBtLog||[]).length+'):\n'+((window.obsBtLog||[]).join('\n')||'ما وصل شي للحين، شغّل أغنية من الجوال وارجع اضغط هنا');d.textContent=t;d.style.display='block';d.style.whiteSpace='pre-wrap'};
 },0);
+// song name from broadcasts: many players and Bluetooth apps announce the track; listen to the known ones
+window.obsBtMeta=null;window.obsBtLog=[];
+(()=>{const S=window.ObsSys;if(!S||!S.on)return;
+ const A=['com.android.music.metachanged','com.android.music.playstatechanged','com.android.music.queuechanged','com.spotify.music.metadatachanged','com.spotify.music.playbackstatechanged',
+  'com.sec.android.app.music.metachanged','com.miui.player.metachanged','com.htc.music.metachanged','com.amazon.mp3.metachanged','com.andrew.apollo.metachanged','fm.last.android.metachanged',
+  'com.soundcloud.android.playback.metachanged','com.anghami.metachanged','com.syu.music.metachanged','com.syu.bt.music','com.syu.bt.musicinfo','com.syu.music.info','com.syu.ms.music',
+  'android.bluetooth.avrcp-controller.profile.action.TRACK_EVENT','android.bluetooth.avrcp-controller.profile.action.CONNECTION_STATE_CHANGED','com.fyt.music.metachanged','com.fyt.bt.musicinfo',
+  'com.android.bluetooth.avrcp.metachanged','android.media.action.METADATA_CHANGED'];
+ A.forEach(a=>{try{S.on(a)}catch(e){}});
+ const pick=(ex,keys)=>{for(const k of Object.keys(ex)){const lk=k.toLowerCase().split('.').pop();if(keys.includes(lk)&&ex[k]&&ex[k]!=='null')return ex[k]}return ''};
+ const prev=window.obsEvent;window.obsEvent=e=>{try{prev&&prev(e)}catch(x){}
+  try{window.obsBtLog.unshift(new Date().toTimeString().slice(0,8)+' '+e.action+' '+JSON.stringify(e.extras||{}).slice(0,160));window.obsBtLog.length=Math.min(window.obsBtLog.length,12);
+   const ex=e.extras||{},t=pick(ex,['track','title','trackname','song','name','media_title','android.media.metadata.title']),ar=pick(ex,['artist','artistname','singer','android.media.metadata.artist']),pl=pick(ex,['playing','isplaying','playstate','state']);
+   if(t||ar){window.obsBtMeta={title:t,artist:ar,album:pick(ex,['album','albumname']),playing:pl===''?true:/^(true|1|3|playing)$/i.test(pl),at:Date.now(),src:e.action}}
+   else if(pl!==''&&window.obsBtMeta){window.obsBtMeta.playing=/^(true|1|3|playing)$/i.test(pl)}}catch(x){}}})();
 // music control (works inside the car app)
 (()=>{const M=window.ObsMedia;if(!M)return;
 let st={},artId='',lastAt=0,mpT=0,dragging=false,generic=false;let lite=false;try{lite=/lite/.test(M.appVer?M.appVer():'')}catch(e){}
@@ -1830,8 +1845,10 @@ const fmt=ms=>{ms=Math.max(0,ms|0);const t=Math.floor(ms/1000);return Math.floor
 const sub=$('musIdle').querySelector('div[style*="font-size:13px"]');
 if(sub){sub.textContent='من الجوال بالبلوتوث أو أي تطبيق';sub.insertAdjacentHTML('afterend','<div class="musQ"><button data-q="prev" aria-label="السابق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20L9 12l10-8zM5 19V5"></path></svg></button><button data-q="toggle" aria-label="تشغيل أو إيقاف"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l9 7-9 7z"></path><path d="M17 5v14M21 5v14"></path></svg></button><button data-q="next" aria-label="التالي"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8zM19 5v14"></path></svg></button></div>');
  $('musIdle').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>act(b.dataset.q))}
-const poll=()=>{let j;try{j=JSON.parse(M.state()||'{}')}catch(e){j={}}st=j;lastAt=Date.now();
- const has=!!(j.title||j.pkg);$('musNow').hidden=!has;$('musIdle').style.display=has?'none':'contents';
+const poll=()=>{let j;try{j=JSON.parse(M.state()||'{}')}catch(e){j={}}
+ const bm=window.obsBtMeta;if(!(j.title||j.pkg)&&bm&&Date.now()-bm.at<15*60e3&&(bm.title||bm.artist)){j={title:bm.title||bm.artist,artist:bm.title?bm.artist:'',app:'بلوتوث',playing:bm.playing,bt:1}}
+ st=j;lastAt=Date.now();
+ const has=!!(j.title||j.pkg);$('musNow').hidden=!has;$('musNow').classList.toggle('bt',!!j.bt);$('musIdle').style.display=has?'none':'contents';
  if(!has&&sub){if(j.access===false&&!lite){if(!$('musAcc')){sub.insertAdjacentHTML('afterend','<button id="musAcc" class="musAcc">فعّل التحكم بالموسيقى</button>');$('musAcc').onclick=()=>M.openAccess()}}else if($('musAcc'))$('musAcc').remove()}
  const g=!has;if(g!==generic||!has){generic=g;$('mp').classList.toggle('gen',g)}
  if(!has){$('mpT').textContent='الموسيقى الحالية';$('mpA').textContent='من الجوال بالبلوتوث أو أي تطبيق';$('mpApp').textContent='';if(artId!==''){artId='';$('mnArt').style.backgroundImage=$('mpArt').style.backgroundImage=''}return}
@@ -2253,7 +2270,7 @@ $('setBtn').addEventListener('click',showHist);
 })();
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='75';
+const APPV='76';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
