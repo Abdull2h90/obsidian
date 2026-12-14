@@ -1039,6 +1039,10 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 const $=id=>document.getElementById(id);
 let last=null,geoOK=false,coords=null,lastKmh=0,lastCity=null;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+// if the screen's saved settings were ever wiped, bring them back from the copy kept inside the car app (app 7+)
+(()=>{try{let has=false;for(let i=0;i<localStorage.length;i++)if(localStorage.key(i).startsWith('ob_')){has=true;break}
+ if(has||!window.ObsSys||!ObsSys.load)return;const t=ObsSys.load('settings-backup.json');if(!t)return;const j=JSON.parse(t),o=j.data||j;
+ for(const k in o)if(k.startsWith('ob_'))localStorage.setItem(k,o[k]);window.__restored=1}catch(e){}})();
 const rollTo=(id,v)=>{const e=$(id);if(e.textContent===String(v))return;e.textContent=v;e.classList.remove('roll');void e.offsetWidth;e.classList.add('roll')};
 let h24=store.get('ob_h24','0')==='1';
 
@@ -2024,11 +2028,11 @@ const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=t=>decodeURIComponent(e
 // automatic backup to Download/Obsidian-backup.json (needs the car app 9+); restore by picking that file
 const bkData=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('ob_')&&!['ob_trip','ob_adlast','ob_bkat'].includes(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
 const bkApply=o=>{let n=0;for(const k in o)if(k.startsWith('ob_')){store.set(k,o[k]);n++}return n};
-const bkCan=()=>!!(window.ObsSys&&ObsSys.backup);
+const bkCan=()=>!!(window.ObsSys&&(ObsSys.backup||ObsSys.save));
 const bkSave=(show)=>{if(!bkCan()){if(show)$('bkInfo').textContent='الحفظ في ملف يحتاج تطبيق الشاشة رقم 9 أو أحدث';return false}
- let ok=false;try{ok=ObsSys.backup(JSON.stringify({obsidian:1,at:Date.now(),data:bkData()}))}catch(e){}
- if(ok){store.set('ob_bkat',String(Date.now()))}bkShow();if(show)$('bkInfo').textContent=ok?'تم الحفظ في مجلد التنزيلات (Download) باسم Obsidian-backup.json':'ما قدرت أحفظ الملف';return ok};
-const bkShow=()=>{const at=+store.get('ob_bkat','0');$('bkAuto').textContent=bkCan()?(at?'نسخة تلقائية محفوظة في مجلد التنزيلات · آخر حفظ '+new Date(at).toLocaleString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit',day:'numeric',month:'long'}):'النسخة التلقائية تنحفظ في مجلد التنزيلات (Download)'):'إعداداتك محفوظة في الشاشة، وما تروح إذا طفيت السيارة. تروح بس إذا حذفت التطبيق. (النسخة التلقائية في ملف تحتاج تطبيق الشاشة رقم 9)'};
+ let ok=false;const J=JSON.stringify({obsidian:1,at:Date.now(),data:bkData()});try{if(ObsSys.save)ok=ObsSys.save('settings-backup.json',J)||ok}catch(e){}try{if(ObsSys.backup)ok=ObsSys.backup(J)||ok}catch(e){}
+ if(ok){store.set('ob_bkat',String(Date.now()))}bkShow();if(show)$('bkInfo').textContent=ok?(ObsSys.backup?'تم الحفظ، وفيه نسخة كمان في مجلد التنزيلات (Download)':'تم الحفظ داخل تطبيق الشاشة'):'ما قدرت أحفظ';return ok};
+const bkShow=()=>{const at=+store.get('ob_bkat','0');$('bkAuto').textContent=bkCan()?(at?'نسخة تلقائية محفوظة · آخر حفظ '+new Date(at).toLocaleString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit',day:'numeric',month:'long'}):'النسخة التلقائية شغالة'):'إعداداتك محفوظة في الشاشة، وما تروح إذا طفيت السيارة. تروح بس إذا حذفت التطبيق. (النسخة التلقائية في ملف تحتاج تطبيق الشاشة رقم 9)'};
 $('bkNow').addEventListener('click',()=>bkSave(true));
 $('bkFile').addEventListener('click',()=>$('bkPick').click());
 $('bkPick').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{let t=String(r.result).trim(),o;
@@ -2249,7 +2253,7 @@ $('setBtn').addEventListener('click',showHist);
 })();
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='74';
+const APPV='75';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
