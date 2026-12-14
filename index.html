@@ -68,6 +68,7 @@ body.nowel #ui{animation:none}
 @keyframes pg{50%{box-shadow:0 0 0 2px var(--glow),0 0 24px var(--glow)}}
 #pList{position:absolute;bottom:96px;right:22px;z-index:40;width:300px;padding:16px 20px;border-radius:22px;background:#111117;border:1px solid var(--line);display:none}
 #pList.open{display:block}
+#layWeek .lw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}#layWeek .lw span{font-size:15px;color:var(--ink)}#layWeek select{width:200px;height:42px;margin:0}
 #locNow{width:100%;height:44px;margin-top:10px;border-radius:22px;font-size:14px;color:#E9D9B0}
 #pList div{display:flex;justify-content:space-between;padding:9px 0;font-size:17px;border-bottom:1px solid rgba(255,255,255,.06)}
 #pList div:last-child{border:0}#pList .nx{color:var(--glow);font-weight:500}
@@ -185,6 +186,7 @@ body.dimmed #dimmer{opacity:.4}
 <b id="wName">أهلًا بك</b><div class="line"></div><span id="wSub"></span>
 </div>
 <div id="ui">
+<div id="lay"></div>
 
 <div class="top">
 <div class="side" style="flex-direction:column;align-items:flex-start;gap:0">
@@ -243,6 +245,66 @@ body.sk-aurora #clock{font-weight:200;font-size:58px;letter-spacing:2px;backgrou
 body.sk-aurora .bigbtn[style*="F2EFF8"],body.sk-aurora .mnPP,body.sk-aurora .seg button[aria-pressed=true]{background:linear-gradient(135deg,#6FF3E6,#8A7BFF)!important;color:#06121A!important}
 body.sk-aurora .chip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16)}
 body.sk-aurora #live{border-radius:34px}
+/* ===== layouts ===== */
+#lay{position:absolute;inset:0;z-index:4;display:none}
+body.L #lay{display:block}
+body.L #ui>*:not(#lay){visibility:hidden}
+body.L.light #ui{filter:none}
+/* مشكاة */
+.mk{position:absolute;inset:0;--g1:#F1DDA6;--g2:var(--glow);--bg1:#10231e;--bg2:#060c0b;--ink:#F6EBD2;--sub:#8f8a7c;--pt:#cfc6b2;--medal:#07100e;
+ background:radial-gradient(70% 80% at 72% 18%,var(--bg1),var(--bg2) 60%,#030605);font-family:'Reem Kufi','Readex Pro',sans-serif;color:var(--ink);overflow:hidden}
+body.day .mk{--bg1:#16302a;--bg2:#0a1513;--sub:#a8a291}
+body.light .mk{--bg1:#FBF6EA;--bg2:#EFE6D2;--ink:#2B2416;--sub:#7d7360;--pt:#4a4130;--medal:#FBF6EA;--g1:#C9A24E;background:radial-gradient(70% 80% at 72% 18%,#FFFDF7,#F3EBDA 60%,#E9DEC6)}
+.mk-bg,.mk-fg{position:absolute;left:0;top:0;pointer-events:none}
+.mk-bg{color:var(--glow)}.mk-gir{opacity:.055}.mk-mash{opacity:.045}
+body.light .mk-gir{opacity:.10}body.light .mk-mash{opacity:0}
+.mk .g1{stop-color:var(--g1)}.mk .g2{stop-color:var(--g2)}
+.mk-lamp{position:absolute;left:0;top:40px;width:520px;height:420px;background:radial-gradient(50% 50% at 50% 35%,rgba(233,207,143,.08),transparent 70%)}
+.mk-map{position:absolute;overflow:hidden;background:#06100e;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.mk-noMap{position:absolute;inset:0;display:grid;place-items:center;color:#6f6a5e;font-size:15px;padding:40px;text-align:center}
+.mk-fade{opacity:1}body.light .mk-fade{opacity:.5}
+.mk-thin{stroke:var(--glow);stroke-opacity:.3}
+.mk-medal{fill:var(--medal)}
+.mk-acc{fill:var(--glow)}
+.mk-lglow{fill:rgba(255,220,150,.10)}.mk-lbody{fill:rgba(255,226,160,.85);stroke:var(--glow)}
+.mk.ram .mk-lglow{fill:rgba(255,200,110,.35)}.mk.ram .mk-lbody{fill:#FFD88A}
+.mk-spd{font:200 44px 'Readex Pro';fill:var(--ink)}
+.mk-sml{font:12px 'Reem Kufi';fill:var(--sub)}
+.mk-tiny{font:12px 'Reem Kufi';fill:var(--sub);opacity:.8}
+.mk-qt{font:13px 'Reem Kufi';fill:var(--g1)}
+.mk-kaaba{fill:var(--medal);stroke:var(--g1);stroke-width:1.2}
+#mkNeedle{transition:transform .8s ease}
+.mk-track{stroke:var(--ink);stroke-opacity:.12}
+.mk-dot{fill:var(--medal);stroke:var(--ink);stroke-opacity:.45;stroke-width:2}
+.mk-dot.dn{fill:var(--g1);stroke:var(--g1);stroke-opacity:.7}
+.mk-dot.nx{stroke:var(--g1);stroke-opacity:1}
+.mk-pn{font:15px 'Reem Kufi';fill:var(--pt)}.mk-pt{font:13px 'Readex Pro';fill:var(--sub)}
+.mk-pn.nx{font-size:19px;fill:var(--g1)}.mk-pt.nx{font-size:17px;fill:var(--g1)}
+.mk-moonCut{fill:var(--bg2)}
+.mk-tag{position:absolute;left:40px;top:40px;width:180px;text-align:left;font-size:14px;color:var(--sub);letter-spacing:.06em}
+.mk-clock{position:absolute;right:62px;top:30px;text-align:right}
+.mk-clock b{display:block;font:400 96px/1 'Reem Kufi';direction:ltr;unicode-bidi:isolate;color:var(--g1);background:linear-gradient(180deg,#FFF3D1,var(--g1) 55%,var(--glow));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+body.light .mk-clock b{background:linear-gradient(180deg,#8a6a26,var(--glow));-webkit-background-clip:text;background-clip:text}
+.mk-hij{font-size:26px;color:var(--g1);margin-top:4px}
+.mk-greg{font-size:15px;color:var(--sub);margin-top:2px}
+.mk-next{position:absolute;left:560px;top:50px;background:none;border:0;color:inherit;font:inherit;text-align:right;padding:0}
+.mk-next .k{font-size:14px;color:var(--sub)}.mk-next .v{font-size:30px;margin-top:2px}.mk-next .c{font-size:16px;color:var(--g1);margin-top:4px}
+.mk-info{position:absolute;right:62px;top:572px;display:flex;gap:56px}
+.mk-info span{display:block;font-size:13px;color:var(--sub)}
+.mk-info b{font-weight:400;font-size:24px}.mk-info i{font-style:normal}
+.mk-mus{position:absolute;right:62px;bottom:18px;width:600px;height:66px;display:flex;align-items:center;gap:14px;padding:0 16px;border-top:1px solid rgba(216,180,106,.25);border-bottom:1px solid rgba(216,180,106,.25)}
+.mk-art{width:46px;height:46px;flex:none;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,rgba(233,207,143,.35),rgba(233,207,143,.08)) center/cover;box-shadow:0 0 0 1px var(--glow)}
+.mk-mt{flex:1;min-width:0;background:none;border:0;color:inherit;text-align:right;font:inherit;padding:0}
+.mk-mt b{display:block;font-weight:400;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mk-mt span{display:block;font-size:13px;color:var(--sub)}
+.mk-ctl{display:flex;gap:6px;direction:ltr}
+.mk-ctl button{width:46px;height:46px;border-radius:23px;border:0;background:none;color:var(--ink);display:grid;place-items:center}
+.mk-ctl .pp{color:#0a1412;background:linear-gradient(180deg,var(--g1),var(--glow))}
+.mk-ctl .pp .pa{display:none}.mk-ctl .pp.on .pa{display:block}.mk-ctl .pp.on .pl{display:none}
+.mk-dock{position:absolute;left:30px;bottom:6px;width:450px;display:flex;justify-content:space-between}
+.mk-dock a,.mk-dock button{width:44px;height:48px;border:0;background:none;display:grid;place-items:center;position:relative}
+.mk-dock svg{position:static}
+.mk-dock svg *{stroke:var(--sub)}.mk-dock .on svg *{stroke:var(--g1)}
+.mk-dock #mtDot,.mk-dock [id]{display:none}
 /* incoming call */
 #call{position:absolute;top:16px;left:50%;z-index:70;width:620px;margin-left:-310px;padding:18px 20px 18px 26px;border-radius:30px;display:flex;align-items:center;gap:18px;background:radial-gradient(80% 140% at 100% 0%,var(--glowS),transparent 70%),#111117;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.7);transform:translateY(-140%);transition:transform .32s cubic-bezier(.2,.8,.2,1);visibility:hidden}
 #call.on{transform:none;visibility:visible}
@@ -465,6 +527,8 @@ body.lite #call.ring .av{animation:none}
 <div><label>الموقع (لمواعيد الصلاة والطقس)</label><div class="seg" id="locSeg"><button data-l="fixed">مدينة ثابتة</button><button data-l="auto">تلقائي من الـ GPS</button></div><select id="citySel" aria-label="المدينة"></select></div>
 <div><label>وضع الشاشة</label><div class="seg" id="modeSeg"><button data-m="auto">تلقائي</button><button data-m="day">نهاري</button><button data-m="light">فاتح</button><button data-m="night">ليلي</button></div><label class="chk"><input type="checkbox" id="autoLight"> في الوضع التلقائي: النهار يكون فاتح (أوضح تحت الشمس)</label></div>
 <div><label for="nameIn">اسمك لشاشة الترحيب</label><input id="nameIn" class="fld" type="text" maxlength="24" placeholder="مثال: عبدالله"><label class="chk"><input type="checkbox" id="welOn" checked> إظهار شاشة الترحيب عند التشغيل</label><label style="display:block;margin-top:12px">نغمة الترحيب</label><div class="seg" id="toneSeg"><button data-n="soft">ناعمة</button><button data-n="calm">سينمائية هادئة</button><button data-n="none">بدون نغمة</button></div><button id="sndTest" class="chip" style="margin-top:8px;height:44px;padding:0 18px;border-radius:22px">جرّب النغمة</button></div>
+<div><label>شكل الواجهة</label><div class="seg" id="layRot" style="margin-top:8px"><button data-r="fixed">ثابتة</button><button data-r="daily">تتغير كل يوم</button><button data-r="week">حسب أيام الأسبوع</button></div>
+<div class="seg" id="laySeg" style="margin-top:8px"></div><div id="layWeek" style="margin-top:8px"></div></div>
 <div><label>ثيمات جاهزة</label><div class="seg" id="thSeg"><button data-t="royal">ملكي</button><button data-t="sport">رياضي</button><button data-t="classic">كلاسيكي</button><button data-t="star">سماء الليل</button><button data-t="aurora">شفق</button></div></div>
 <div><label>وضع الانتظار</label><div class="seg" id="sbSeg"><button data-s="digital">ساعة رقمية</button><button data-s="classic">ساعة كلاسيكية</button></div><label class="chk"><input type="checkbox" id="sbAuto" checked> تطلع الساعة تلقائي إذا وقفت السيارة 4 دقايق، وترجع الواجهة إذا تحركت</label><label class="chk"><input type="checkbox" id="arOn" checked> ملخص الرحلة لما توصل المنزل</label></div>
 <div><label>الأداء</label><label class="chk"><input type="checkbox" id="liteOn"> وضع خفيف للشاشات الضعيفة (يوقف الحركات والتوهج المتحرك)</label><div id="devInfo" class="hist"></div></div>
@@ -658,7 +722,7 @@ try{navigator.geolocation.watchPosition(p=>{geoOK=true;const k=p.coords;let v=k.
  let kmh=Math.max(0,Math.round((v||0)*3.6));if(kmh>250||(k.accuracy&&k.accuracy>50))kmh=lastKmh;setSpeed(kmh);motion(kmh);{const lim=+store.get('ob_lim','120');$('spdChip').classList.toggle('over',lim>0&&kmh>lim)}tripPoint(k,Math.min(kmh,lastKmh+25));lastKmh=kmh;
  const first=!coords;coords={latitude:k.latitude,longitude:k.longitude};
  if(!lastPos||Math.hypot(k.latitude-lastPos.latitude,k.longitude-lastPos.longitude)>0.01){lastPos=coords;store.set('ob_lastpos',JSON.stringify(coords))}
- live(k.latitude,k.longitude,k.heading);
+ window.obHead=k.heading;live(k.latitude,k.longitude,k.heading);
  if(first&&locMode==='auto'){weather();tick()}
  if(locMode==='auto'&&(!lastCity||Math.hypot(k.latitude-lastCity[0],k.longitude-lastCity[1])>0.02))updCity(k.latitude,k.longitude);
 },()=>{},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}catch(e){}
@@ -709,6 +773,157 @@ setInterval(()=>{if(!document.hidden)up()},700);
  const chk=()=>{const w=Date.now(),p=performance.now(),slept=(w-w0)-(p-p0);w0=w;p0=p;
   if(slept>45e3){try{sessionStorage.setItem('ob_woke','1')}catch(e){}location.reload()}};
  setInterval(chk,3000);document.addEventListener('visibilitychange',chk);window.addEventListener('focus',chk);window.addEventListener('pageshow',chk)})();
+// ===== alternate layouts (واجهات) =====
+// Each layout is a full-screen layer over the main screen. It reads the same live values the main
+// screen already shows (clock, prayer, trip, speed…) and forwards its buttons to the real controls,
+// so all features keep working whichever layout is shown.
+const LAYS={};let layCur=null;
+const layHome={p:$('live').parentElement,n:$('live').nextSibling};
+const T=id=>{const e=$(id);return e?e.textContent:''};
+const mapResize=()=>setTimeout(()=>{try{if(gmap)gmap.resize();if(map)map.invalidateSize()}catch(e){}},80);
+const placeMap=slot=>{const m=$('live');if(slot)slot.appendChild(m);else layHome.p.insertBefore(m,layHome.n);mapResize()};
+const MECCA=[21.4225,39.8262];
+const qiblaBearing=(la,ln)=>{const r=Math.PI/180,f1=la*r,f2=MECCA[0]*r,dl=(MECCA[1]-ln)*r;
+ const b=Math.atan2(Math.sin(dl)*Math.cos(f2),Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl))/r;return (b+360)%360};
+const hijriParts=d=>{try{const q=fmt({day:'numeric',month:'long',year:'numeric'},'islamic-umalqura').formatToParts(d);
+ const g=t=>(q.find(x=>x.type===t)||{}).value||'';return {d:g('day'),m:g('month'),y:g('year').replace(/\D/g,'')}}catch(e){return {d:'',m:'',y:''}}};
+const hijriMonth=d=>{try{return +fmt({month:'numeric'},'islamic-umalqura').format(d).replace(/\D/g,'')}catch(e){return 0}};
+// a cloned dock whose buttons press the real ones
+const layDock=cls=>{const src=document.querySelector('nav.dock'),nav=document.createElement('nav');nav.className=cls;
+ [...src.children].forEach(c=>{const k=c.cloneNode(true);k.removeAttribute('id');k.classList.remove('on');
+  if(c.id==='homeBtn')k.classList.add('on');
+  if(c.tagName==='BUTTON')k.addEventListener('click',e=>{e.preventDefault();c.click()});
+  nav.appendChild(k)});
+ const dua=document.createElement('button');dua.setAttribute('aria-label','دعاء السفر');
+ dua.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#CFCBD8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M8 7h8M8 11h6"/></svg>';
+ dua.addEventListener('click',()=>$('duaBtn').click());nav.insertBefore(dua,nav.children[1]||null);return nav};
+// music strip: shows the song when the app knows it, buttons go to the real player
+const layMusic=root=>{const tt=root.querySelector('[data-mt]'),ta=root.querySelector('[data-ma]'),art=root.querySelector('[data-mart]'),pp=root.querySelector('[data-mpp]');
+ const has=()=>!!window.ObsMedia;
+ root.querySelector('[data-mprev]').addEventListener('click',()=>has()&&($('mnPrev').offsetParent?$('mnPrev').click():(document.querySelector('[data-q=prev]')||{click(){}}).click()));
+ root.querySelector('[data-mnext]').addEventListener('click',()=>has()&&($('mnNext').offsetParent?$('mnNext').click():(document.querySelector('[data-q=next]')||{click(){}}).click()));
+ pp.addEventListener('click',()=>{if(!has()){window.open('https://soundcloud.com','_blank');return}$('mnPlay').offsetParent?$('mnPlay').click():(document.querySelector('[data-q=toggle]')||{click(){}}).click()});
+ root.querySelector('[data-mopen]').addEventListener('click',()=>{if(has())$('mnBig').click();else window.open('https://soundcloud.com','_blank')});
+ return ()=>{const now=!$('musNow').hidden;tt.textContent=now?T('mnT'):'الموسيقى';ta.textContent=now?T('mnA'):(has()?'من الجوال أو أي تطبيق':'SoundCloud · Spotify');
+  const bg=now?$('mnArt').style.backgroundImage:'';if(art.style.backgroundImage!==bg)art.style.backgroundImage=bg;pp.classList.toggle('on',now&&$('mnPlay').classList.contains('on'))}};
+
+// ---------- مشكاة ----------
+(()=>{
+ const W=1280,ax=40,ay=92,aw=430,ah=560,spring=ay+210,R=aw*.78;
+ const arch=`M${ax} ${ay+ah} V${spring} A${R} ${R} 0 0 1 ${ax+aw/2} ${ay} A${R} ${R} 0 0 1 ${ax+aw} ${spring} V${ay+ah} Z`;
+ const local=`M0 ${ah} V${spring-ay} A${R} ${R} 0 0 1 ${aw/2} 0 A${R} ${R} 0 0 1 ${aw} ${spring-ay} V${ah} Z`;
+ const mask="url('data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${aw}" height="${ah}"><path d="${local}" fill="#000"/></svg>`)+"')";
+ const star=(cx,cy,r)=>{let p=[];for(let i=0;i<16;i++){const rr=i%2?r*.8:r,a=(i*22.5-90)*Math.PI/180;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return p.join(' ')};
+ const mx=ax+aw/2,my=ay+ah-70,qx=ax+aw-60,qy=ay+250,lx=ax+aw/2,ly=ay-62;
+ const x0=700,x1=1150,by=468,top=290,rx=(x1-x0)/2,ry=by-top,cxa=(x0+x1)/2;
+ const html=`<div class="mk">
+<svg class="mk-bg" width="1280" height="720" aria-hidden="true"><defs>
+<pattern id="mkG" width="96" height="96" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" stroke-width="1"><rect x="28" y="28" width="40" height="40"/><rect x="28" y="28" width="40" height="40" transform="rotate(45 48 48)"/><path d="M0 48h20M76 48h20M48 0v20M48 76v20M0 0l20 20M96 0L76 20M0 96l20-20M96 96L76 76"/><circle cx="48" cy="48" r="8"/></g></pattern>
+<pattern id="mkM" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect x="5" y="5" width="24" height="24" rx="3" fill="#FFE7B0"/></pattern>
+<linearGradient id="mkS" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".6" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="mkSm"><rect width="1280" height="720" fill="url(#mkS)"/></mask></defs>
+<rect width="1280" height="720" fill="url(#mkG)" class="mk-gir"/><g mask="url(#mkSm)"><path d="M1280 0 L1280 330 L760 720 L520 720 Z" fill="url(#mkM)" class="mk-mash"/></g></svg>
+<div class="mk-lamp"></div>
+<div class="mk-map" style="left:${ax}px;top:${ay}px;width:${aw}px;height:${ah}px;-webkit-mask-image:${mask};mask-image:${mask}"><div class="mk-noMap">الخريطة تظهر هنا أول ما يتحدد موقعك</div></div>
+<svg class="mk-fg" width="1280" height="720"><defs>
+<linearGradient id="mkGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="g1"/><stop offset=".55" class="g2"/><stop offset="1" class="g1"/></linearGradient>
+<linearGradient id="mkArc" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#E7A6A0"/><stop offset=".5" stop-color="#FFF1C9"/><stop offset="1" stop-color="#E8923F"/></linearGradient>
+<radialGradient id="mkSun"><stop offset="0" stop-color="#fff7df"/><stop offset=".35" class="g1"/><stop offset="1" stop-color="#E9CF8F" stop-opacity="0"/></radialGradient>
+<linearGradient id="mkFade" x1="0" y1="0" x2="0" y2="1"><stop offset=".72" stop-color="#050b0a" stop-opacity="0"/><stop offset="1" stop-color="#050b0a" stop-opacity=".9"/></linearGradient></defs>
+<path d="${arch}" fill="url(#mkFade)" class="mk-fade"/>
+<path d="${arch}" fill="none" stroke="url(#mkGold)" stroke-width="2"/>
+<path d="${arch}" fill="none" class="mk-thin" stroke-width="1" transform="translate(${ax+aw/2} ${ay+ah}) scale(1.035) translate(${-(ax+aw/2)} ${-(ay+ah)})"/>
+<path d="${arch}" fill="none" class="mk-thin" stroke-width="1" transform="translate(${ax+aw/2} ${ay+ah}) scale(.965) translate(${-(ax+aw/2)} ${-(ay+ah)})"/>
+<g class="mk-lantern" transform="translate(${lx} ${ly})"><line x1="0" y1="-40" x2="0" y2="0" class="mk-thin"/><circle cy="14" r="26" class="mk-lglow"/><path d="M-9 0 h18 l5 10 l-5 20 h-18 l-5 -20 z" class="mk-lbody"/><path d="M-4 30 h8 l-4 7z" class="mk-acc"/></g>
+<polygon points="${star(mx,my,62)}" class="mk-medal" stroke="url(#mkGold)" stroke-width="1.6"/>
+<polygon points="${star(mx,my,52)}" fill="none" class="mk-thin"/>
+<text id="mkSpd" x="${mx}" y="${my+12}" text-anchor="middle" class="mk-spd">--</text>
+<text x="${mx}" y="${my+34}" text-anchor="middle" class="mk-sml">كم/س</text>
+<g id="mkQ" class="mk-q"><circle cx="${qx}" cy="${qy}" r="40" class="mk-medal" stroke="url(#mkGold)" stroke-width="1.4"/>
+<circle cx="${qx}" cy="${qy}" r="32" fill="none" class="mk-thin" stroke-dasharray="1 4"/>
+<g id="mkNeedle" style="transform-origin:${qx}px ${qy}px"><path d="M${qx} ${qy-28} L${qx+7} ${qy} L${qx} ${qy+6} L${qx-7} ${qy}Z" fill="url(#mkGold)"/>
+<rect x="${qx-5}" y="${qy-34}" width="10" height="10" rx="1.5" class="mk-kaaba"/></g>
+<circle cx="${qx}" cy="${qy}" r="3" class="mk-acc"/>
+<rect x="${qx-50}" y="${qy+44}" width="100" height="40" rx="10" class="mk-medal" stroke="none"/>
+<text x="${qx}" y="${qy+60}" text-anchor="middle" class="mk-qt">القبلة</text><text id="mkQs" x="${qx}" y="${qy+76}" text-anchor="middle" class="mk-sml">—</text></g>
+<g id="mkArcG"></g></svg>
+<div class="mk-tag" id="mkTag">—</div>
+<div class="mk-clock"><b id="mkClock">--:--</b><div class="mk-hij" id="mkHij">—</div><div class="mk-greg" id="mkGreg">—</div></div>
+<button class="mk-next" id="mkNext"><div class="k">الصلاة القادمة</div><div class="v" id="mkPN">—</div><div class="c" id="mkPL">—</div></button>
+<div class="mk-info"><div><span>رحلتك</span><b><i id="mkTD">0.0</i> كم</b></div><div><span>المدة</span><b id="mkTT">0:00</b></div><div><span>متوسط السرعة</span><b id="mkTA">0</b></div></div>
+<div class="mk-mus"><button class="mk-art" data-mart data-mopen aria-label="الموسيقى"></button><button class="mk-mt" data-mopen><b data-mt>الموسيقى</b><span data-ma></span></button>
+<div class="mk-ctl"><button data-mprev aria-label="السابق"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20L9 12l10-8zM5 19V5"/></svg></button>
+<button data-mpp class="pp" aria-label="تشغيل أو إيقاف"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="pl" d="M7 4l13 8-13 8z" fill="currentColor"/><path class="pa" d="M8 5v14M16 5v14"/></svg></button>
+<button data-mnext aria-label="التالي"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8zM19 5v14"/></svg></button></div></div>
+</div>`;
+ let mus=null,lastArc='';
+ const pt=f=>{const t=Math.PI*f;return [cxa+rx*Math.cos(t),by-ry*Math.sin(t)]};
+ const drawArc=d=>{const c=place(),L=times(d,c[1],c[2]),now=d.getHours()+d.getMinutes()/60,sr=L.sr,ss=L[3][1];
+  const key=Math.floor(now*30)+'|'+c[1]+'|'+T('pName');if(key===lastArc)return;lastArc=key;
+  const fr=h=>(h-sr)/(ss-sr),nxt=T('pName');let o=`<path d="M${x1} ${by} A${rx} ${ry} 0 0 0 ${x0} ${by}" fill="none" class="mk-track" stroke-width="1.5" stroke-dasharray="2 6"/>
+<line x1="${x0-60}" y1="${by}" x2="${x1+60}" y2="${by}" class="mk-thin"/><text x="${x1}" y="${by+22}" text-anchor="middle" class="mk-tiny">الشروق ${hm(sr)}</text>`;
+  const fn=fr(now),up=fn>=0&&fn<=1;
+  if(up){const [sx,sy]=pt(fn);o+=`<path d="M${x1} ${by} A${rx} ${ry} 0 0 0 ${sx.toFixed(1)} ${sy.toFixed(1)}" fill="none" stroke="url(#mkArc)" stroke-width="2.4"/>`}
+  L.forEach(([n,h])=>{const f=fr(h),isN=n===nxt,done=h<now&&!(isN);let x,y;
+   if(f<0){x=x1+70;y=by+26}else if(f>1){x=x0-80;y=by+26}else[x,y]=pt(f);
+   const below=y>by-4,ty1=below?y+28:y-32,ty2=below?y+46:y-14,cls=isN?'nx':done?'dn':'';
+   o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isN?7:5}" class="mk-dot ${cls}"/><text x="${x.toFixed(1)}" y="${ty1.toFixed(1)}" text-anchor="middle" class="mk-pn ${cls}">${n}</text><text x="${x.toFixed(1)}" y="${ty2.toFixed(1)}" text-anchor="middle" class="mk-pt ${cls}">${hm(h)}</text>`});
+  if(up){const [sx,sy]=pt(fn);o+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="40" fill="url(#mkSun)" opacity=".7"/><circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="9" fill="#FFF3D1"/>`}
+  else{ // moon below the horizon, between maghrib and fajr
+   const isha=L[4][1],fajr=L[0][1];let k=now>ss?(now-ss)/(24-ss+fajr):(now+24-ss)/(24-ss+fajr);k=Math.max(0,Math.min(1,k));
+   const mxp=x0-80+(x1+70-(x0-80))*k,myp=by+70-Math.sin(Math.PI*k)*22;
+   o+=`<circle cx="${mxp.toFixed(1)}" cy="${myp.toFixed(1)}" r="24" fill="url(#mkSun)" opacity=".35"/><circle cx="${mxp.toFixed(1)}" cy="${myp.toFixed(1)}" r="8" fill="#F3EFE2"/><circle cx="${(mxp+4).toFixed(1)}" cy="${(myp-3).toFixed(1)}" r="7" class="mk-moonCut"/>`}
+  $('mkArcG').innerHTML=o};
+ LAYS.mishkat={name:'مشكاة',night:'#D8B46A',day:'#C9A24E',
+  build(root){root.innerHTML=html;mus=layMusic(root);root.querySelector('.mk').appendChild(layDock('mk-dock'));
+   $('mkNext').addEventListener('click',()=>$('prayBox').click());lastArc='';return root.querySelector('.mk-map')},
+  tick(){const d=new Date();
+   $('mkClock').textContent=T('clock');$('mkSpd').textContent=T('speed');
+   const h=hijriParts(d);$('mkHij').textContent=fmt({weekday:'long'}).format(d)+' · '+h.d+' '+h.m+' '+h.y;
+   $('mkGreg').textContent=fmt({day:'numeric',month:'long',year:'numeric'}).format(d);
+   $('mkPN').textContent=T('pName');$('mkPL').textContent=T('pLeft');
+   $('mkTag').textContent=T('city')+' · '+T('temp');
+   $('mkTD').textContent=T('tDist');$('mkTT').textContent=T('tTime');$('mkTA').textContent=T('tAvg');
+   document.querySelector('.mk').classList.toggle('ram',hijriMonth(d)===9);
+   $('live').querySelector('*')&&document.querySelector('.mk-noMap')&&(document.querySelector('.mk-noMap').style.display='none');
+   // qibla
+   const c=place(),qb=qiblaBearing(c[1],c[2]),hd=window.obHead,moving=lastKmh>8&&hd!=null&&!isNaN(hd);
+   const rel=moving?((qb-hd+540)%360)-180:qb;
+   $('mkNeedle').style.transform='rotate('+rel+'deg)';
+   let s;if(!moving)s=Math.round(qb)+'° من الشمال';else{const a=Math.abs(rel);s=a<15?'قدامك':a>150?'خلفك':(rel>0?'يمينك':'يسارك')+(a<60?' قليلًا':'')}
+   $('mkQs').textContent=s;
+   drawArc(d);if(mus)mus()}};
+})();
+
+// ---------- choosing the layout: fixed, a different one each day, or one per weekday ----------
+const layList=()=>['',...Object.keys(LAYS)];
+const layFor=d=>{const rot=store.get('ob_layrot','fixed');
+ if(rot==='daily'){const l=layList(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return l[doy%l.length]}
+ if(rot==='week'){let w=[];try{w=JSON.parse(store.get('ob_layweek','[]'))}catch(e){}const v=w[d.getDay()];return v!=null&&layList().includes(v)?v:''}
+ const v=store.get('ob_lay','');return layList().includes(v)?v:''};
+const applyLay=id=>{if(id===layCur)return;const root=$('lay');
+ if(layCur)document.body.classList.remove('L','L-'+layCur);
+ placeMap(null);root.innerHTML='';layCur=id||'';
+ if(!layCur)return;
+ const slot=LAYS[layCur].build(root);document.body.classList.add('L','L-'+layCur);placeMap(slot);LAYS[layCur].tick()};
+setInterval(()=>{if(layCur&&!document.hidden)try{LAYS[layCur].tick()}catch(e){}},1000);
+setInterval(()=>{const want=layFor(new Date());if(want!==layCur)applyLay(want)},60000);
+// settings
+(()=>{const seg=$('laySeg');seg.innerHTML=layList().map(k=>`<button data-l="${k}">${k?LAYS[k].name:'الأساسية'}</button>`).join('');
+ const rs=$('layRot'),wk=$('layWeek'),days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ const opts=layList().map(k=>`<option value="${k}">${k?LAYS[k].name:'الأساسية'}</option>`).join('');
+ wk.innerHTML=days.map((n,i)=>`<label class="lw"><span>${n}</span><select data-i="${i}">${opts}</select></label>`).join('');
+ const show=()=>{const rot=store.get('ob_layrot','fixed');
+  seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===store.get('ob_lay','')));
+  rs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===rot));
+  seg.style.display=rot==='fixed'?'':'none';wk.style.display=rot==='week'?'':'none';
+  let w=[];try{w=JSON.parse(store.get('ob_layweek','[]'))}catch(e){}wk.querySelectorAll('select').forEach(s=>s.value=w[+s.dataset.i]||'')};
+ const pick=k=>{if(k&&LAYS[k]){store.set('ob_g_night',LAYS[k].night);store.set('ob_g_day',LAYS[k].day);setGlow()}};
+ seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_lay',b.dataset.l);pick(b.dataset.l);show();applyLay(layFor(new Date()))});
+ rs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set('ob_layrot',b.dataset.r);show();applyLay(layFor(new Date()))});
+ wk.addEventListener('change',()=>{const w=[...wk.querySelectorAll('select')].map(s=>s.value);store.set('ob_layweek',JSON.stringify(w));applyLay(layFor(new Date()))});
+ show();applyLay(layFor(new Date()))})();
+
 // version + support info (runs once the rest of the page is set up)
 setTimeout(()=>{const M=window.ObsMedia;let av='';try{av=M&&M.appVer?M.appVer():''}catch(e){}
  $('verTx').textContent='الشاشة: '+APPV+' · التطبيق: '+(M?(av?av.replace('lite','(خفيف)'):'1 (قديم، حمّل الجديد)'):'غير مثبت (تفتحها من المتصفح)');
@@ -964,7 +1179,7 @@ const showHist=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e
 $('setBtn').addEventListener('click',showHist);
 
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='47';
+const APPV='48';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
