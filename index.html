@@ -1208,6 +1208,8 @@ const loadMapLib=()=>{if(window.L||document.getElementById('lfjs'))return;const 
 setTimeout(()=>{if(store.get('ob_mapstyle','vec')==='vec')loadGL();else loadMapLib()},300);
 let map0=0;
 const autoZ=k=>k<30?17:k<70?16:k<110?15:14;
+// the clear (vector) map shows only roads, so it sits a bit higher to keep nearby streets in view
+const autoZv=k=>k<30?15.3:k<70?14.8:k<110?14.2:13.4;
 const updCity=(la,ln)=>{lastCity=[la,ln];$('city').textContent=nearName(la,ln);store.set('ob_lastcity',$('city').textContent);cityName(la.toFixed(5),ln.toFixed(5))};
 const cityName=(la,ln)=>fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+ln+'&localityLanguage=ar').then(r=>r.json()).then(j=>{const a=j.locality||'',b=j.city||j.principalSubdivision||'';const t=a&&b&&a!==b?a+'، '+b:(a||b);if(t){$('city').textContent=t;store.set('ob_lastcity',t)}}).catch(()=>{});
 let gmap=null,gmk=null,glFail=false;
@@ -1239,8 +1241,8 @@ const offProbe=()=>offHas()?fetch(offFile,{headers:{Range:'bytes=0-6'},cache:'no
 const offPrep=async()=>{if(OMAP.ready)return;const m=await import(offBase+'pmtiles.js');maplibregl.addProtocol('pmtiles',new m.Protocol().tile);
  for(const k of ['dark','light']){const j=await (await fetch(offBase+'style-'+k+'.json')).json();j.glyphs=offBase+'fonts/{fontstack}/{range}.pbf';j.sprite=offBase+'sprites/'+k;j.sources.protomaps.url='pmtiles://'+offFile;OMAP['st_'+k]=j}
  OMAP.ready=true};
-let gmapOff=false,gPos=null;
-window.obOffZ=z=>{manualZ=Date.now()+6e4;gmap.jumpTo({zoom:z})};window.obOff=()=>({ok:OMAP.ok,ready:OMAP.ready,off:gmapOff,gmap:!!gmap,tiles:!!(gmap&&gmap.areTilesLoaded()),pos:gPos});
+let gmapOff=false,gPos=null,gTileAt=0;
+window.obOffZ=z=>{manualZ=Date.now()+6e4;gmap.jumpTo({zoom:z})};window.obOff=()=>({z:gmap&&gmap.getZoom(),ok:OMAP.ok,ready:OMAP.ready,off:gmapOff,gmap:!!gmap,tiles:!!(gmap&&gmap.areTilesLoaded()),pos:gPos});
 const styleOf=k=>gmapOff?OMAP['st_'+k]:'https://tiles.openfreemap.org/styles/'+(k==='light'?'liberty':'dark');
 const offWant=()=>!!(OMAP.ok&&OMAP.ready&&!OMAP.bad&&gPos&&offIn(gPos[0],gPos[1])&&(!navigator.onLine||OMAP.force));
 // the saved map, dark: main roads white and thick like the online one
@@ -1251,12 +1253,12 @@ const tuneOff=()=>{const sp=(id,k,v)=>{try{gmap.setPaintProperty(id,k,v)}catch(e
 const liveGL=(la,ln,hd)=>{gPos=[la,ln];
  if(!gmap&&OMAP.ok&&!OMAP.ready&&offIn(la,ln)){pendingLive=[la,ln,hd];if(!OMAP.busy){OMAP.busy=true;offPrep().catch(()=>{OMAP.ok=false}).then(()=>{OMAP.busy=false;if(pendingLive)live.apply(null,pendingLive)})}return}
  if(!gmap){try{gmapOff=offWant();$('live').style.display='block';
-   gmap=new maplibregl.Map({container:'live',style:styleOf((typeof mapWantLight==='function'&&mapWantLight())?(mapKind='light'):(mapKind='dark')),center:[ln,la],zoom:autoZ(lastKmh),attributionControl:{compact:true},pitchWithRotate:false,dragRotate:false,fadeDuration:0});
-   gmap.on('style.load',()=>{if(mapKind==='dark')(gmapOff?tuneOff:tuneGL)()});gmap.on('error',e=>{try{window.__mapErr=(gmapOff?'محفوظة: ':'نت: ')+String(e&&e.error&&e.error.message||e).slice(0,120)}catch(x){}});gmap.on('dragstart',()=>{follow=false;setTimeout(()=>follow=true,15000)});
+   gmap=new maplibregl.Map({container:'live',style:styleOf((typeof mapWantLight==='function'&&mapWantLight())?(mapKind='light'):(mapKind='dark')),center:[ln,la],zoom:autoZv(lastKmh),attributionControl:{compact:true},pitchWithRotate:false,dragRotate:false,fadeDuration:0});
+   gmap.on('style.load',()=>{if(mapKind==='dark')(gmapOff?tuneOff:tuneGL)()});gmap.on('data',e=>{if(e&&e.tile)gTileAt=Date.now()});gmap.on('error',e=>{try{window.__mapErr=(gmapOff?'محفوظة: ':'نت: ')+String(e&&e.error&&e.error.message||e).slice(0,120)}catch(x){}});gmap.on('dragstart',()=>{follow=false;setTimeout(()=>follow=true,15000)});
    const el=document.createElement('div');el.className='me';el.innerHTML='<i></i>';gmk=new maplibregl.Marker({element:el}).setLngLat([ln,la]).addTo(gmap)}
   catch(e){glFail=true;gmap=null;$('live').innerHTML='';loadMapLib();pendingLive=[la,ln,hd];return}}
  gmk.setLngLat([ln,la]);if(hd!=null&&!isNaN(hd)){const i=gmk.getElement().querySelector('i');if(i)i.style.transform='rotate('+hd+'deg)'}
- const z=Date.now()>manualZ?autoZ(lastKmh):gmap.getZoom();if(follow)gmap.easeTo({center:[ln,la],zoom:z,duration:800})};
+ const z=Date.now()>manualZ?autoZv(lastKmh):gmap.getZoom();if(follow)gmap.easeTo({center:[ln,la],zoom:z,duration:800})};
 const live=(la,ln,hd)=>{if(wantVec()){if(!window.maplibregl){pendingLive=[la,ln,hd];loadGL();return}return liveGL(la,ln,hd)}
  if(typeof L==='undefined'){pendingLive=[la,ln,hd];loadMapLib();return}
  if(!map){$('live').style.display='block';map=L.map('live',{zoomControl:false,attributionControl:true}).setView([la,ln],16);
@@ -2341,7 +2343,7 @@ $('setBtn').addEventListener('click',showHist);
 // tell the driver why the map is empty (no internet), instead of a silent black box
 (()=>{let bad=0;const t0=Date.now();
  setInterval(()=>{const lv=$('live'),m=$('mapMsg');if(!lv||!m)return;const r=(lv.offsetWidth?lv:lv.parentElement).getBoundingClientRect(),st=$('stage').getBoundingClientRect(),f=st.width/1280;
-  let ok=true;try{const gOk=()=>{try{return !!(gmap.isStyleLoaded()&&(gmap.areTilesLoaded()||gmap.loaded()))}catch(x){return false}};if(gmap&&gmapOff)ok=gOk();else if(!navigator.onLine)ok=false;else if(gmap){ok=gOk()}else if(Date.now()-t0>25000&&!lv.querySelector('canvas,img'))ok=false}catch(e){}
+  let ok=true;try{const gOk=()=>{try{return !!(gmap.isStyleLoaded()&&(gmap.areTilesLoaded()||gmap.loaded()||Date.now()-gTileAt<15000))}catch(x){return false}};if(gmap&&gmapOff)ok=gOk();else if(!navigator.onLine)ok=false;else if(gmap){ok=gOk()}else if(Date.now()-t0>25000&&!lv.querySelector('canvas,img'))ok=false}catch(e){}
   bad=ok?0:bad+1;
   // online map stuck → use the saved one; saved one stuck while online → back to the online map
   if(gmap&&bad>=2&&gPos&&offIn(gPos[0],gPos[1])){if(!gmapOff&&OMAP.ok&&OMAP.ready&&!OMAP.bad&&!OMAP.force){OMAP.force=true;bad=0;mapFollow()}else if(gmapOff&&navigator.onLine){OMAP.bad=true;bad=0;mapFollow()}}
@@ -2349,7 +2351,7 @@ $('setBtn').addEventListener('click',showHist);
   if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';$('mapMsgS').textContent=(!OMAP.ok&&window.ObsSys&&ObsSys.download)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
   m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='82';
+const APPV='83';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)obReload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
