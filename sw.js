@@ -1,14 +1,18 @@
 // Obsidian offline cache: the page and its libraries load without internet; map tiles already seen stay available.
-const V='obsidian-v77', TILES='obsidian-tiles', MAX_TILES=1500;
+const V='obsidian-v78', TILES='obsidian-tiles', OFFMAP='obsidian-offmap', MAX_TILES=1500;
 const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./adhan.mp3','./tone-calm.mp3','./tone-soft.mp3','./thumbs/base.jpg','./thumbs/mishkat.jpg','./thumbs/sukoon.jpg','./thumbs/ufuq.jpg','./thumbs/sky.jpg','./thumbs/sport.jpg','./thumbs/classic.jpg','./thumbs/dunes.jpg','./thumbs/hyper.jpg','./thumbs/sadu.jpg','./thumbs/paper.jpg','./thumbs/glass.jpg','./intro/navy.mp4','./intro/silver.mp4','./intro/rise.mp4','./intro/earth.mp4','./intro/moon.mp4','./intro/navy.jpg','./intro/silver.jpg','./intro/rise.jpg','./intro/earth.jpg','./intro/moon.jpg','./intro/classic.jpg',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{mode:u.startsWith('http')?'no-cors':'same-origin'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V&&n!==TILES).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V&&n!==TILES&&n!==OFFMAP).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 async function trim(){const c=await caches.open(TILES),k=await c.keys();for(let i=0;i<k.length-MAX_TILES;i++)await c.delete(k[i])}
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
  if(u.hostname==='tile.openstreetmap.org'||(u.hostname==='tiles.openfreemap.org'&&!u.pathname.startsWith('/styles'))){e.respondWith(caches.open(TILES).then(async c=>{const hit=await c.match(r);if(hit)return hit;try{const res=await fetch(r);if(res.ok||res.type==='opaque'){c.put(r,res.clone());trim()}return res}catch(err){return hit||Response.error()}}));return}
  if(u.pathname.endsWith('version.txt'))return;
+ // the saved region map lives inside the app; the app hands it over directly
+ if(u.origin===location.origin&&u.pathname.includes('/_local/'))return;
+ // map library, map fonts and styles for the saved map: kept in their own cache so updates don't wipe them
+ if(u.origin===location.origin&&u.pathname.includes('/offline/')){e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok){const cl=res.clone();caches.open(OFFMAP).then(c=>c.put(r,cl))}return res})));return}
  // opening clips: kept whole in the cache and served in the pieces the video player asks for, so they play offline
  if(u.origin===location.origin&&u.pathname.endsWith('.mp4')){e.respondWith((async()=>{const c=await caches.open(V),key=new Request(u.origin+u.pathname);let full=await c.match(key);
   if(!full){try{const res=await fetch(key);if(res.ok){await c.put(key,res.clone());full=res}else return res}catch(err){return Response.error()}}

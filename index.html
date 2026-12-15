@@ -984,6 +984,7 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 <div class="grp"><div class="gt">لمسات إضافية</div><label>ثيمات جاهزة (للواجهة الأساسية)</label><div class="seg" id="thSeg"><button data-t="royal">ملكي</button><button data-t="sport">رياضي</button><button data-t="classic">كلاسيكي</button><button data-t="star">سماء الليل</button><button data-t="aurora">شفق</button></div><div style="margin-top:12px"><label>الخط</label><div class="seg" id="fSeg" style="flex-wrap:wrap"></div></div><div style="margin-top:12px"><label>خامة البطاقات</label><div class="seg" id="tSeg"><button data-t="none">بدون</button><button data-t="carbon">كربون</button><button data-t="metal">معدن</button><button data-t="leather">جلد</button></div></div><div style="margin-top:12px"><label>شكل الساعة</label><div class="seg" id="hSeg"><button data-h="12">12 ساعة</button><button data-h="24">24 ساعة</button></div></div></div>
 </section>
 <section data-tab="map" aria-label="الخريطة">
+<div class="grp"><div class="gt">خريطة بدون نت</div><div id="offInfo" class="hist">خريطة تربة والطائف ومكة وجدة وما حولها، محفوظة في الشاشة وتشتغل بدون نت · الحجم 31 ميقا · حمّلها وأنت على واي فاي</div><div style="height:8px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden;display:none" id="offBarW"><div id="offBar" style="height:100%;width:0;background:var(--glow,#9b8cff);transition:width .5s"></div></div><div class="act" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="offDl" class="chip" style="height:44px;padding:0 16px;border-radius:22px">تحميل الخريطة</button><button id="offDel" class="chip" style="height:44px;padding:0 16px;border-radius:22px;display:none">حذف</button></div></div>
 <div class="grp"><div class="gt">ألوان الخريطة</div><label class="chk"><input type="checkbox" id="mapAuto" checked> الخريطة تتبع الوضع: فاتحة بالنهار والوضع الفاتح، وغامقة بالليل</label><div style="margin-top:12px"><label>شكل الخريطة</label><div class="seg" id="mapSeg" style="flex-wrap:wrap"><button data-k="vec">واضحة (الأوضح)</button><button data-k="dim">معتمة</button><button data-k="inv">داكنة</button><button data-k="std">عادية فاتحة</button></div></div></div>
 </section>
 <section data-tab="screen" aria-label="الشاشة والسطوع">
@@ -1193,6 +1194,7 @@ $('fuelIn').value=store.get('ob_fuel','');
 $('fuelIn').addEventListener('input',e=>{store.set('ob_fuel',e.target.value);showTrip()});
 saveTrip();showTrip();
 let map=null,me=null,follow=true,manualZ=0,pendingLive=null;
+const offBase=new URL('offline/',location.href).href;
 const loadMapLib=()=>{if(window.L||document.getElementById('lfjs'))return;const sc=document.createElement('script');sc.id='lfjs';sc.async=true;sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=()=>{if(pendingLive)live.apply(null,pendingLive)};document.head.appendChild(sc)};
 setTimeout(()=>{if(store.get('ob_mapstyle','vec')==='vec')loadGL();else loadMapLib()},300);
 let map0=0;
@@ -1201,8 +1203,8 @@ const updCity=(la,ln)=>{lastCity=[la,ln];$('city').textContent=nearName(la,ln);s
 const cityName=(la,ln)=>fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+ln+'&localityLanguage=ar').then(r=>r.json()).then(j=>{const a=j.locality||'',b=j.city||j.principalSubdivision||'';const t=a&&b&&a!==b?a+'، '+b:(a||b);if(t){$('city').textContent=t;store.set('ob_lastcity',t)}}).catch(()=>{});
 let gmap=null,gmk=null,glFail=false;
 const wantVec=()=>store.get('ob_mapstyle','vec')==='vec'&&!glFail;
-const loadGL=()=>{if(window.maplibregl||document.getElementById('mljs'))return;const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';document.head.appendChild(l);
- const sc=document.createElement('script');sc.id='mljs';sc.async=true;sc.src='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';sc.onload=()=>{if(pendingLive)live.apply(null,pendingLive)};sc.onerror=()=>{glFail=true;loadMapLib()};document.head.appendChild(sc)};
+const loadGL=()=>{if(window.maplibregl||document.getElementById('mljs'))return;const l=document.createElement('link');l.rel='stylesheet';l.href=offBase+'maplibre-gl.css';document.head.appendChild(l);
+ const sc=document.createElement('script');sc.id='mljs';sc.async=true;sc.src=offBase+'maplibre-gl.js';sc.onload=()=>{try{const q=maplibregl.setRTLTextPlugin(offBase+'rtl-text.js',true);if(q&&q.catch)q.catch(e=>window.__rtlErr=String(e))}catch(e){window.__rtlErr=String(e)}if(pendingLive)live.apply(null,pendingLive)};sc.onerror=()=>{if(!sc.dataset.cdn){sc.dataset.cdn=1;sc.remove();const s2=document.createElement('script');s2.id='mljs';s2.dataset.cdn=1;s2.async=true;s2.src='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';s2.onload=sc.onload;s2.onerror=()=>{glFail=true;loadMapLib()};document.head.appendChild(s2)}};document.head.appendChild(sc)};
 // dark map with bright, thick streets: main roads white, others light grey
 const tuneGL=()=>{const L2=gmap.getStyle().layers,sp=(id,k,v)=>{try{gmap.setPaintProperty(id,k,v)}catch(e){}};
  const W=(a,b,c)=>['interpolate',['exponential',1.5],['zoom'],10,a,14,b,18,c];
@@ -1219,10 +1221,29 @@ const tuneGL=()=>{const L2=gmap.getStyle().layers,sp=(id,k,v)=>{try{gmap.setPain
    else{sp(id,'line-color','#6B7280');sp(id,'line-width',W(.6,1.8,8))}
    sp(id,'line-opacity',1)}
   else if(l.type==='symbol'){sp(id,'text-color','#E4E1EA');sp(id,'text-halo-color','#0d0f14');sp(id,'text-halo-width',1.4)}})};
-const liveGL=(la,ln,hd)=>{
- if(!gmap){try{$('live').style.display='block';
-   gmap=new maplibregl.Map({container:'live',style:'https://tiles.openfreemap.org/styles/'+((typeof mapWantLight==='function'&&mapWantLight())?(mapKind='light','liberty'):(mapKind='dark','dark')),center:[ln,la],zoom:autoZ(lastKmh),attributionControl:{compact:true},pitchWithRotate:false,dragRotate:false,fadeDuration:0});
-   gmap.on('style.load',()=>{if(mapKind==='dark')tuneGL()});gmap.on('dragstart',()=>{follow=false;setTimeout(()=>follow=true,15000)});
+// map without internet: the Makkah-region map file kept on the screen (downloaded once from settings)
+const OMAP={url:'https://github.com/Abdull2h90/obsidian/releases/download/map-data/west.pmtiles',name:'west.pmtiles',size:30870459,box:[38.9,20.4,42.6,22.6],ok:false,ready:false,busy:false};
+const offFile=new URL('_local/west.pmtiles',location.href).href;
+const offHas=()=>{try{return !!(window.ObsSys&&ObsSys.size&&+ObsSys.size(OMAP.name)>1e6)}catch(e){return false}};
+const offIn=(la,ln)=>ln>=OMAP.box[0]&&ln<=OMAP.box[2]&&la>=OMAP.box[1]&&la<=OMAP.box[3];
+const offProbe=()=>offHas()?fetch(offFile,{headers:{Range:'bytes=0-6'},cache:'no-store'}).then(r=>r.text()).then(t=>{OMAP.ok=t.slice(0,7)==='PMTiles';return OMAP.ok}).catch(()=>OMAP.ok=false):Promise.resolve(OMAP.ok=false);
+const offPrep=async()=>{if(OMAP.ready)return;const m=await import(offBase+'pmtiles.js');maplibregl.addProtocol('pmtiles',new m.Protocol().tile);
+ for(const k of ['dark','light']){const j=await (await fetch(offBase+'style-'+k+'.json')).json();j.glyphs=offBase+'fonts/{fontstack}/{range}.pbf';j.sprite=offBase+'sprites/'+k;j.sources.protomaps.url='pmtiles://'+offFile;OMAP['st_'+k]=j}
+ OMAP.ready=true};
+let gmapOff=false,gPos=null;
+window.obOffZ=z=>{manualZ=Date.now()+6e4;gmap.jumpTo({zoom:z})};window.obOff=()=>({ok:OMAP.ok,ready:OMAP.ready,off:gmapOff,gmap:!!gmap,tiles:!!(gmap&&gmap.areTilesLoaded()),pos:gPos});
+const styleOf=k=>gmapOff?OMAP['st_'+k]:'https://tiles.openfreemap.org/styles/'+(k==='light'?'liberty':'dark');
+const offWant=()=>!!(OMAP.ok&&OMAP.ready&&gPos&&offIn(gPos[0],gPos[1]));
+// the saved map, dark: main roads white and thick like the online one
+const tuneOff=()=>{const sp=(id,k,v)=>{try{gmap.setPaintProperty(id,k,v)}catch(e){}},W=(a,b,c)=>['interpolate',['exponential',1.5],['zoom'],10,a,14,b,18,c];
+ gmap.getStyle().layers.forEach(l=>{const id=l.id;if(l.type==='symbol'){sp(id,'text-color',/places_(locality|region|country)/.test(id)?'#F4F1FA':'#C9C6D2');sp(id,'text-halo-color','#0d0f14');sp(id,'text-halo-width',1.4);return}
+  if(l.type!=='line'||!/^roads_/.test(id)||/casing|rail|runway|taxiway|pier/.test(id))return;
+  if(/highway|major/.test(id)){sp(id,'line-color','#F4F1FA');sp(id,'line-width',W(1.6,4.5,16))}else if(/link/.test(id)){sp(id,'line-color','#C3C6D0');sp(id,'line-width',W(1.1,3,11))}else{sp(id,'line-color','#8A8F9A');sp(id,'line-width',W(.6,1.8,8))}})};
+const liveGL=(la,ln,hd)=>{gPos=[la,ln];
+ if(!gmap&&OMAP.ok&&!OMAP.ready&&offIn(la,ln)){pendingLive=[la,ln,hd];if(!OMAP.busy){OMAP.busy=true;offPrep().catch(()=>{OMAP.ok=false}).then(()=>{OMAP.busy=false;if(pendingLive)live.apply(null,pendingLive)})}return}
+ if(!gmap){try{gmapOff=offWant();$('live').style.display='block';
+   gmap=new maplibregl.Map({container:'live',style:styleOf((typeof mapWantLight==='function'&&mapWantLight())?(mapKind='light'):(mapKind='dark')),center:[ln,la],zoom:autoZ(lastKmh),attributionControl:{compact:true},pitchWithRotate:false,dragRotate:false,fadeDuration:0});
+   gmap.on('style.load',()=>{if(mapKind==='dark')(gmapOff?tuneOff:tuneGL)()});gmap.on('dragstart',()=>{follow=false;setTimeout(()=>follow=true,15000)});
    const el=document.createElement('div');el.className='me';el.innerHTML='<i></i>';gmk=new maplibregl.Marker({element:el}).setLngLat([ln,la]).addTo(gmap)}
   catch(e){glFail=true;gmap=null;$('live').innerHTML='';loadMapLib();pendingLive=[la,ln,hd];return}}
  gmk.setLngLat([ln,la]);if(hd!=null&&!isNaN(hd)){const i=gmk.getElement().querySelector('i');if(i)i.style.transform='rotate('+hd+'deg)'}
@@ -1630,9 +1651,28 @@ ${musHTML('sy-mus')}</div>`;
 let mapKind='dark';
 const mapWantLight=()=>{if(store.get('ob_mapauto','1')!=='1')return false;const b=document.body.classList,lit=b.contains('day')||b.contains('light');
  return lit&&(b.contains('L')||!b.contains('light'))};   // the original screen inverts itself in light mode, so it keeps the dark map
-const mapFollow=()=>{const want=mapWantLight()?'light':'dark';document.body.classList.toggle('mapL',want==='light');
- if(gmap&&want!==mapKind){mapKind=want;try{gmap.setStyle('https://tiles.openfreemap.org/styles/'+(want==='light'?'liberty':'dark'))}catch(e){}}};
+const mapFollow=()=>{const want=mapWantLight()?'light':'dark';if(OMAP.ok&&!OMAP.ready&&!OMAP.busy&&window.maplibregl&&gPos&&offIn(gPos[0],gPos[1])){OMAP.busy=true;offPrep().catch(()=>{OMAP.ok=false}).then(()=>{OMAP.busy=false})}document.body.classList.toggle('mapL',want==='light');
+ const off=offWant()||(gmapOff&&!navigator.onLine&&OMAP.ready);if(gmap&&(want!==mapKind||off!==gmapOff)){mapKind=want;gmapOff=off;try{gmap.setStyle(styleOf(want))}catch(e){}}};
 setInterval(mapFollow,3000);setTimeout(mapFollow,1500);
+// saved map: download once on Wi-Fi, then the map works with no internet inside the region
+const offUI=(msg)=>{const has=offHas(),mb=Math.round(OMAP.size/1048576);$('offDel').style.display=has?'':'none';
+ $('offDl').textContent=has?'تحديث الخريطة':'تحميل الخريطة';
+ $('offInfo').textContent=msg||(!window.ObsSys||!ObsSys.download?'تحتاج تطبيق Obsidian على الشاشة':has?(OMAP.ok?'✓ الخريطة محفوظة وتشتغل بدون نت · تربة والطائف ومكة وجدة وما حولها':'الخريطة محفوظة، بس الشاشة ما قدرت تقراها · جرّب تقفل التطبيق وتفتحه'):'خريطة تربة والطائف ومكة وجدة وما حولها، محفوظة في الشاشة وتشتغل بدون نت · الحجم '+mb+' ميقا · حمّلها وأنت على واي فاي')};
+const offAssets=()=>fetch(offBase+'files.json').then(r=>r.json()).then(l=>caches.open('obsidian-offmap').then(c=>Promise.all(l.map(u=>c.add(new URL(u,location.href).href).catch(()=>{})))));
+let offDling=false;
+$('offDl').addEventListener('click',()=>{if(!window.ObsSys||!ObsSys.download){offUI();return}if(offDling)return;
+ if(!navigator.onLine){offUI('ما فيه نت الحين · شغّل الواي فاي أو نقطة الاتصال وجرّب');return}
+ try{if(ObsSys.freeMb&&+ObsSys.freeMb()<OMAP.size/1048576+40){offUI('المساحة ما تكفي · تحتاج تقريباً '+Math.round(OMAP.size/1048576+40)+' ميقا فاضية');return}}catch(e){}
+ offDling=true;$('offBarW').style.display='block';$('offBar').style.width='0';offUI('جاري التحميل… خلّ الشاشة شغالة');offAssets().catch(()=>{});
+ try{ObsSys.download(OMAP.url,OMAP.name)}catch(e){offDling=false;offUI('ما قدرت أبدأ التحميل')}});
+$('offDel').addEventListener('click',()=>{try{ObsSys.remove(OMAP.name)}catch(e){}OMAP.ok=false;if(gmapOff){gmapOff=false;try{gmap.setStyle(styleOf(mapKind))}catch(e){}}offUI()});
+const prevDl=window.obsDl;window.obsDl=d=>{try{if(prevDl)prevDl(d)}catch(e){}if(!d||d.name!==OMAP.name)return;
+ const t=d.total>0?d.total:OMAP.size,pc=Math.min(100,Math.round(d.done*100/t));$('offBar').style.width=pc+'%';
+ if(!d.end){offUI('جاري التحميل… '+pc+'% ('+Math.round(d.done/1048576)+' من '+Math.round(t/1048576)+' ميقا)');return}
+ offDling=false;setTimeout(()=>$('offBarW').style.display='none',1500);
+ if(d.ok)offProbe().then(ok=>{offUI(ok?'✓ تم! الخريطة صارت تشتغل بدون نت':'تحمّلت، بس الشاشة ما قدرت تقراها · قفل التطبيق وافتحه');mapFollow()});
+ else offUI('التحميل انقطع · تأكد من النت وجرّب مرة ثانية')};
+offProbe().then(()=>{offUI();mapFollow()});
 $('mapAuto').checked=store.get('ob_mapauto','1')==='1';$('mapAuto').addEventListener('change',e=>{store.set('ob_mapauto',e.target.checked?'1':'0');mapFollow()});
 
 
@@ -2277,12 +2317,12 @@ $('setBtn').addEventListener('click',showHist);
 // tell the driver why the map is empty (no internet), instead of a silent black box
 (()=>{let bad=0;const t0=Date.now();
  setInterval(()=>{const lv=$('live'),m=$('mapMsg');if(!lv||!m)return;const r=(lv.offsetWidth?lv:lv.parentElement).getBoundingClientRect(),st=$('stage').getBoundingClientRect(),f=st.width/1280;
-  let ok=true;try{if(!navigator.onLine)ok=false;else if(gmap){ok=gmap.areTilesLoaded()||gmap.loaded()}else if(Date.now()-t0>25000&&!lv.querySelector('canvas,img'))ok=false}catch(e){}
+  let ok=true;try{if(gmap&&gmapOff)ok=true;else if(!navigator.onLine)ok=false;else if(gmap){ok=gmap.areTilesLoaded()||gmap.loaded()}else if(Date.now()-t0>25000&&!lv.querySelector('canvas,img'))ok=false}catch(e){}
   bad=ok?0:bad+1;const show=bad>=3&&r.width>80&&r.height>80;
-  if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
+  if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';$('mapMsgS').textContent=(!OMAP.ok&&window.ObsSys&&ObsSys.download)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
   m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='77';
+const APPV='78';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
