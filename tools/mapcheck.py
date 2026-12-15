@@ -13,7 +13,7 @@ with sync_playwright() as p:
         pg.add_init_script('try{'+';'.join(f'localStorage.setItem({json.dumps(k)},{json.dumps(v)})' for k,v in ls.items())+'}catch(e){}')
         pg.goto('https://abdull2h90.github.io/obsidian/');pg.wait_for_timeout(20000)
         st=pg.evaluate("window.obOff?obOff():null")
-        lay=pg.evaluate("(()=>{try{return gmap.getStyle().layers.filter(l=>l.type==='line'&&/transportation/.test(l['source-layer']||'')).slice(0,6).map(l=>[l.id,gmap.getPaintProperty(l.id,'line-color')])}catch(e){return String(e)}})()")
+        lay=pg.evaluate("(()=>{try{return obGmap().getStyle().layers.filter(l=>l.type==='line'&&/transportation/.test(l['source-layer']||'')).slice(0,6).map(l=>[l.id,obGmap().getPaintProperty(l.id,'line-color')])}catch(e){return String(e)}})()")
         pg.screenshot(path=f'shots/{name}.png')
         print(name,st,json.dumps(lay,ensure_ascii=False)[:600],errs[:6],flush=True)
         ctx.close()

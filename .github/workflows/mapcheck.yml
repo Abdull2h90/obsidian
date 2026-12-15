@@ -2,7 +2,9 @@ name: Map check
 on:
   workflow_dispatch:
   push:
-    paths: ['tools/mapcheck.py','.github/workflows/mapcheck.yml']
+    paths: ['tools/mapcheck.py','.github/workflows/mapcheck.yml','index.html']
+permissions:
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -10,5 +12,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: mkdir -p shots && python tools/mapcheck.py
-      - uses: actions/upload-artifact@v4
-        with: { name: shots, path: shots }
+      - run: |
+          cd shots && git init -q && git checkout -q -b shots && git add . && git -c user.name=bot -c user.email=bot@x commit -qm shots
+          git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} shots

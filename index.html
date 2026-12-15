@@ -1242,7 +1242,7 @@ const offPrep=async()=>{if(OMAP.ready)return;const m=await import(offBase+'pmtil
  for(const k of ['dark','light']){const j=await (await fetch(offBase+'style-'+k+'.json')).json();j.glyphs=offBase+'fonts/{fontstack}/{range}.pbf';j.sprite=offBase+'sprites/'+k;j.sources.protomaps.url='pmtiles://'+offFile;OMAP['st_'+k]=j}
  OMAP.ready=true};
 let gmapOff=false,gPos=null,gTileAt=0;
-window.obOffZ=z=>{manualZ=Date.now()+6e4;gmap.jumpTo({zoom:z})};window.obOff=()=>({z:gmap&&gmap.getZoom(),ok:OMAP.ok,ready:OMAP.ready,off:gmapOff,gmap:!!gmap,tiles:!!(gmap&&gmap.areTilesLoaded()),pos:gPos});
+window.obGmap=()=>gmap;window.obOffZ=z=>{manualZ=Date.now()+6e4;gmap.jumpTo({zoom:z})};window.obOff=()=>({z:gmap&&gmap.getZoom(),ok:OMAP.ok,ready:OMAP.ready,off:gmapOff,gmap:!!gmap,tiles:!!(gmap&&gmap.areTilesLoaded()),pos:gPos});
 const styleOf=k=>gmapOff?OMAP['st_'+k]:'https://tiles.openfreemap.org/styles/'+(k==='light'?'liberty':'dark');
 const offWant=()=>!!(OMAP.ok&&OMAP.ready&&!OMAP.bad&&gPos&&offIn(gPos[0],gPos[1])&&(!navigator.onLine||OMAP.force));
 // the saved map, dark: main roads white and thick like the online one
