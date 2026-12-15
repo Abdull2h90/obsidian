@@ -15,7 +15,7 @@ jobs:
       - name: Libraries, style, fonts and icons
         run: |
           mkdir -p /tmp/w && cd /tmp/w && npm init -y >/dev/null
-          npm i maplibre-gl@4.7.1 pmtiles@3 @mapbox/mapbox-gl-rtl-text@0.3.0 @protomaps/basemaps@5 >/dev/null
+          npm i maplibre-gl@4.7.1 pmtiles@3 @mapbox/mapbox-gl-rtl-text@0.2.3 @protomaps/basemaps@5 >/dev/null
           cd $GITHUB_WORKSPACE && node tools/offline-map.mjs /tmp/w
       - name: Cut the region out of the world map
         run: |

@@ -5,7 +5,7 @@ const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?
 const find=(pkg,re)=>{const all=walk(path.join(W,'node_modules',pkg)).filter(f=>re.test(path.basename(f)));all.sort((a,b)=>a.length-b.length);if(!all.length)throw new Error('missing '+pkg+' '+re);console.log('use',all[0]);return all[0]};
 fs.copyFileSync(find('maplibre-gl',/^maplibre-gl\.js$/),O+'/maplibre-gl.js');fs.copyFileSync(find('maplibre-gl',/^maplibre-gl\.css$/),O+'/maplibre-gl.css');
 fs.copyFileSync(find('pmtiles',/^pmtiles\.js$|^index\.js$/),O+'/pmtiles.js');
-fs.copyFileSync(find('@mapbox/mapbox-gl-rtl-text',/rtl-text.*\.js$/),O+'/rtl-text.js');
+fs.copyFileSync(find('@mapbox/mapbox-gl-rtl-text',/^mapbox-gl-rtl-text\.js$/),O+'/rtl-text.js');
 console.log('pmtiles files',walk(path.join(W,'node_modules/pmtiles/dist')).map(f=>path.basename(f)).join(' '));
 console.log('rtl files',walk(path.join(W,'node_modules/@mapbox/mapbox-gl-rtl-text')).map(f=>path.basename(f)).join(' '));
 const req=createRequire(path.join(W,'package.json'));const B=await import(pathToFileURL(req.resolve('@protomaps/basemaps')).href);
