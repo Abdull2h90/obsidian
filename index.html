@@ -1911,7 +1911,12 @@ const poll=()=>{let j;try{j=JSON.parse(M.state()||'{}')}catch(e){j={}}
  draw()};
 const pos=()=>Math.min(st.dur||0,(st.pos||0)+(st.playing?Date.now()-lastAt:0));
 const draw=()=>{if(!st.dur)return;const f=Math.max(0,Math.min(1,pos()/st.dur))*100;$('mnBar').style.width=f+'%';if(!dragging){$('mpFill').style.width=f+'%';$('mpKnob').style.left=f+'%';$('mpPos').textContent=fmt(pos())}$('mpDur').textContent=fmt(st.dur)};
-const act=c=>{try{M.cmd(c)}catch(e){}setTimeout(poll,350);setTimeout(poll,1200);bump()};
+// FYT: the Bluetooth music sometimes only answers after its own app has been opened once.
+// First play press of the session with nothing playing → open the Bluetooth app for a moment and come back.
+let btWoke=false;
+const btWake=()=>{if(btWoke)return;btWoke=true;const S=window.ObsSys;if(!S||!S.launch||!M.musicActive||!M.hasPkg||!M.hasPkg('com.syu.bt'))return;
+ setTimeout(()=>{try{if(M.musicActive())return;if(S.launch('com.syu.bt','full'))setTimeout(()=>{try{S.launch('app.obsidian.screen','full')}catch(e){}},1600)}catch(e){}},2500)};
+const act=c=>{let was=true;try{was=!M.musicActive||M.musicActive()}catch(e){}try{M.cmd(c)}catch(e){}if(c==='toggle'&&!was)btWake();setTimeout(poll,350);setTimeout(poll,1200);bump()};
 $('mnPrev').onclick=()=>act('prev');$('mnNext').onclick=()=>act('next');$('mnPlay').onclick=()=>act('toggle');
 const openMP=()=>{$('mp').classList.add('open');poll();bump()};
 $('mnBig').onclick=openMP;$('mnOpen').onclick=openMP;
@@ -2197,10 +2202,18 @@ window.runIntro=runIntro;
 const endWel=()=>{$('welcome').classList.add('out')};
 const skipWel=()=>{endWel();try{stopChime(true)}catch(e){}try{const v=$('wVid');v.pause()}catch(e){}$('ui').style.animation='uiIn .6s both'};
 const welQuiet=(()=>{try{const q=sessionStorage.getItem('ob_quiet');sessionStorage.removeItem('ob_quiet');if(q)return true}catch(e){}return Date.now()-(+store.get('ob_welat','0'))<90e3})();if(!welQuiet&&$('welOn').checked)store.set('ob_welat',String(Date.now()));
+const welHold=()=>{if(!window.ObsSys||!ObsSys.hush)return;(()=>{const M=window.ObsMedia,W=$('welcome');let paused=false,done=false;
+ try{ObsSys.hush(true)}catch(e){}
+ const chk=setInterval(()=>{try{if(!paused&&M&&M.musicActive&&M.musicActive()){paused=true;M.cmd('toggle')}}catch(e){}},800);
+ const end=()=>{if(done)return;done=true;clearInterval(chk);try{ObsSys.hush(false)}catch(e){}if(paused)setTimeout(()=>{try{if(!M.musicActive())M.cmd('toggle')}catch(e){}},700)};
+ new MutationObserver(()=>{if(W.classList.contains('out')||W.style.display==='none')end()}).observe(W,{attributes:true,attributeFilter:['class','style']});
+ setTimeout(end,15000)})()};
 if(welQuiet){$('welcome').style.display='none';document.body.classList.add('nowel')}
+
 else if($('welOn').checked&&runIntro(introPick())){if(longTone()){setTimeout(playChime,300);}$('welcome').addEventListener('click',skipWel)}
 else if($('welOn').checked){const lw=longTone();if(lw){$('welcome').classList.add('long');document.body.classList.add('wlong')}setTimeout(endWel,lw?10000:5300);if(longTone()){setTimeout(playChime,550);}$('welcome').addEventListener('click',skipWel)}
 else{$('welcome').style.display='none';document.body.classList.add('nowel')}
+if(!welQuiet&&$('welOn').checked)welHold();
 $('nameIn').addEventListener('input',e=>{store.set('ob_name',e.target.value.trim())});
 (()=>{const g=$('inGrid'),wk=$('inWeek'),days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
  g.innerHTML=INTRO_IDS.map(k=>`<button data-v="${k}"><img src="intro/${k}.jpg" alt="" loading="lazy"><span>${INTRO[k].n}</span></button>`).join('');
@@ -2336,7 +2349,7 @@ $('setBtn').addEventListener('click',showHist);
   if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';$('mapMsgS').textContent=(!OMAP.ok&&window.ObsSys&&ObsSys.download)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
   m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='81';
+const APPV='82';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)obReload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
