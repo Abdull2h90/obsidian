@@ -32,4 +32,4 @@ jobs:
           gh release view map-data >/dev/null 2>&1 || gh release create map-data --title "Offline map" --notes "Map of the Makkah region for use without internet."
           gh release upload map-data west.pmtiles --clobber
           git config user.name "Abdull2h90"; git config user.email "Abdull2h90@users.noreply.github.com"
-          git add offline && (git diff --cached --quiet || (git commit -m "Offline map files" && git pull --rebase -q && git push -q))
+          git add offline && (git diff --cached --quiet || (git commit -m "Offline map files" && git pull --rebase --autostash -q && git push -q))
