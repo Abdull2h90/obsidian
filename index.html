@@ -185,6 +185,9 @@ body.lite #prayBox.soon{animation:none;box-shadow:0 0 0 2px var(--glow)}
 .mt .act{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.mt .act button{height:40px;padding:0 14px;border-radius:20px;font-size:13px}
 /* adhan alert */
 
+
+#mapMsg{position:absolute;z-index:45;display:none;align-items:center;gap:10px;padding:10px 16px;border-radius:18px;background:rgba(14,14,20,.88);border:1px solid rgba(255,255,255,.12);color:#EDEAF4;font-size:14px;pointer-events:none;transform:translate(-50%,-50%);white-space:nowrap}
+#mapMsg.on{display:flex}#mapMsg b{font-weight:500}
 #adhan{position:absolute;inset:0;z-index:59;display:none;cursor:default;background:none}
 #adhan.on{display:block;animation:fIn .6s both}
 #adhan .adv{display:none;position:absolute;inset:0;overflow:hidden;font-family:'Readex Pro',sans-serif}
@@ -887,6 +890,7 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 <div class="gr"><div><b id="arD">0</b><small>كم · المسافة</small></div><div><b id="arT">0:00</b><small>المدة</small></div><div><b id="arA">0</b><small>كم/س · المتوسط</small></div><div><b id="arF">—</b><small>لتر تقريبًا</small></div></div>
 <div style="font-size:12px;color:var(--dim);margin-top:16px">اضغط في أي مكان للإغلاق</div></div></div>
 <div id="dimmer"></div>
+<div id="mapMsg" role="status"><span>📶</span><div><b id="mapMsgT">الخريطة ما حمّلت</b><div id="mapMsgS" style="font-size:12px;color:#A7A3B0">تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة</div></div></div>
 <div id="adhan" role="alertdialog" aria-label="تنبيه الأذان">
 <div class="adv ad-min"><div class="ad-sky"></div><div class="ad-stars"></div><div class="ad-beam"></div>
 <div class="ad-orb"></div><svg class="ad-scene sc-min" viewBox="0 0 600 330" aria-hidden="true"><g class="ad-sil"><path d="M0 330 V250 Q150 200 300 250 Q450 200 600 250 V330Z"/><path d="M180 330 V230 Q240 150 300 130 Q360 150 420 230 V330Z"/>
@@ -2269,8 +2273,16 @@ $('setBtn').addEventListener('click',showHist);
  if(V&&V.on)document.body.classList.add('valet');
 })();
 
+
+// tell the driver why the map is empty (no internet), instead of a silent black box
+(()=>{let bad=0;const t0=Date.now();
+ setInterval(()=>{const lv=$('live'),m=$('mapMsg');if(!lv||!m)return;const r=(lv.offsetWidth?lv:lv.parentElement).getBoundingClientRect(),st=$('stage').getBoundingClientRect(),f=st.width/1280;
+  let ok=true;try{if(!navigator.onLine)ok=false;else if(gmap){ok=gmap.areTilesLoaded()||gmap.loaded()}else if(Date.now()-t0>25000&&!lv.querySelector('canvas,img'))ok=false}catch(e){}
+  bad=ok?0:bad+1;const show=bad>=3&&r.width>80&&r.height>80;
+  if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
+  m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='76';
+const APPV='77';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
