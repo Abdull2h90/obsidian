@@ -1838,7 +1838,7 @@ const layFor=d=>{const rot=store.get('ob_layrot','fixed');
  if(rot==='daily'){let off=[];try{off=JSON.parse(store.get('ob_lay_off','[]'))}catch(e){}let l=layList().filter(k=>!off.includes(k));if(!l.length)l=layList();const doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return l[doy%l.length]}
  if(rot==='week'){let w=[];try{w=JSON.parse(store.get('ob_layweek','[]'))}catch(e){}const v=w[d.getDay()];return v!=null&&layList().includes(v)?v:''}
  const v=store.get('ob_lay','');return layList().includes(v)?v:''};
-const applyLay=id=>{if(id===layCur)return;const root=$('lay');
+window.obLay=id=>applyLay(id);const applyLay=id=>{if(id===layCur)return;const root=$('lay');
  if(layCur){document.body.classList.remove('L','L-'+layCur);try{LAYS[layCur].leave&&LAYS[layCur].leave()}catch(e){}}
  placeMap(null);root.innerHTML='';layCur=id||'';try{$('layCfgT').textContent='واجهة «'+(layCur?LAYS[layCur].name:'الأساسية')+'»';$('skyOpt').style.display=layCur==='sky'?'':'none'}catch(e){}window.layCurName=layCur;window.LAYDEF=window.LAYDEF||{};Object.keys(LAYS).forEach(k=>window.LAYDEF[k]={night:LAYS[k].night,day:LAYS[k].day});
  try{setGlow();if(typeof showSw==='function')showSw();window.setBg&&window.setBg()}catch(e){}
