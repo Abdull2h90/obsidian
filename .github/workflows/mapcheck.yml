@@ -1,0 +1,14 @@
+name: Map check
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/mapcheck.py','.github/workflows/mapcheck.yml']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: mkdir -p shots && python tools/mapcheck.py
+      - uses: actions/upload-artifact@v4
+        with: { name: shots, path: shots }
