@@ -646,6 +646,7 @@ body.light .sp{background:#EEF0F2;color:#111}body.light .sp-g circle:not(#spDot)
 .cl-mus .lm-t{width:220px;flex:none}
 body.light .cl{background:radial-gradient(80% 90% at 40% 30%,#c9a57e,#8a6440 75%)}
 /* smooth day/night change */
+::view-transition{pointer-events:none}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:5.5s;animation-timing-function:ease-in-out}
 #ui{transition:filter 5.5s ease-in-out}
 /* long-drive tips */
@@ -1145,24 +1146,31 @@ let locBusy='';
 
 // day / night: day mode is brighter and bolder for sunlight
 let mode=store.get('ob_mode','auto');
-const applyMode=()=>{let day=mode==='day'||mode==='light';if(mode==='auto'){const d=new Date(),c=place(),t=times(d,c[1],c[2]),now=d.getHours()+d.getMinutes()/60;day=now>t[0][1]+1.2&&now<t[3][1]}
+const applyMode=(manual)=>{let day=mode==='day'||mode==='light';if(mode==='auto'){const d=new Date(),c=place(),t=times(d,c[1],c[2]),now=d.getHours()+d.getMinutes()/60;day=now>t[0][1]+1.2&&now<t[3][1]}
  const light=mode==='light'||(mode==='auto'&&day&&store.get('ob_autolight','0')==='1');const chg=document.body.classList.contains('day')!==day||document.body.classList.contains('light')!==light;const doIt=()=>{document.body.classList.toggle('day',day);document.body.classList.toggle('light',light);loadGlow();setGlow()};
- if(chg&&window.__modeReady&&document.startViewTransition&&!document.body.classList.contains('lite')&&store.get('ob_smooth','1')==='1'){try{document.startViewTransition(doIt)}catch(e){doIt()}}else doIt();window.__modeReady=true;
+ if(chg&&!manual&&window.__modeReady&&document.startViewTransition&&!document.body.classList.contains('lite')&&store.get('ob_smooth','1')==='1'){try{document.startViewTransition(doIt)}catch(e){doIt()}}else doIt();window.__modeReady=true;
  document.querySelectorAll('#modeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))};
-$('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;store.set('ob_mode',mode);applyMode()});
-applyMode();setInterval(applyMode,60000);
-$('autoLight').checked=store.get('ob_autolight','0')==='1';$('autoLight').addEventListener('change',e=>{store.set('ob_autolight',e.target.checked?'1':'0');applyMode()});
+$('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;store.set('ob_mode',mode);applyMode(true)});
+applyMode();setInterval(()=>applyMode(),60000);
+$('autoLight').checked=store.get('ob_autolight','0')==='1';$('autoLight').addEventListener('change',e=>{store.set('ob_autolight',e.target.checked?'1':'0');applyMode(true)});
 const showCity=()=>{if(locMode==='fixed'||!(coords||lastPos))$('city').textContent=C[ci][0];else if(!coords&&lastPos)$('city').textContent=store.get('ob_lastcity','')||nearName(lastPos.latitude,lastPos.longitude);$('citySel').value=ci;$('citySel').style.display=locMode==='fixed'?'block':'none';document.querySelectorAll('#locSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===locMode))};
 $('locSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;locMode=b.dataset.l;store.set('ob_loc2',locMode);lastCity=null;showCity();tick();weather();{const k=coords||lastPos;if(locMode==='auto'&&k)updCity(k.latitude,k.longitude)}});
 $('citySel').addEventListener('change',e=>{ci=+e.target.value;store.set('ob_city2',ci);showCity();tick();weather()});
 showCity();tick();setInterval(tick,15000);
 
 // speed + weather: work when the page runs in the screen's own browser
-const showTemp=()=>{const t=store.get('ob_temp_'+(locMode==='fixed'?ci:'gps'),'');$('temp').textContent=t?t+'°':'—'};
+// temperature: live reading when online; with no internet, the saved hour-by-hour forecast for right now (not an old reading)
+const wxKey=()=>(locMode==='fixed'?ci:'gps');
+const hourTemp=()=>{try{const h=JSON.parse(store.get('ob_wxh_'+wxKey(),'null'));if(!h||!h.t)return null;const now=Date.now()/1000;
+ for(let i=0;i<h.t.length-1;i++)if(now>=h.t[i]&&now<h.t[i+1]){const f=(now-h.t[i])/(h.t[i+1]-h.t[i]);return Math.round(h.v[i]+(h.v[i+1]-h.v[i])*f)}}catch(e){}return null};
+const showTemp=()=>{let t=store.get('ob_temp_'+wxKey(),'');const at=+store.get('ob_tempat_'+wxKey(),'0');
+ if(Date.now()-at>40*60e3){const h=hourTemp();if(h!=null)t=h;else if(Date.now()-at>3*3600e3)t=''}
+ $('temp').textContent=t!==''?t+'°':'—'};
+setInterval(showTemp,5*60e3);
 const weather=()=>{const c=place();showTemp();
  fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+(+c[1]).toFixed(3)+'&longitude='+(+c[2]).toFixed(3)+'&current=dust').then(r=>r.json()).then(j=>{if(j&&j.current&&typeof j.current.dust==='number'){window.obWx=Object.assign(window.obWx||{},{dust:j.current.dust,dat:Date.now()});store.set('ob_wx',JSON.stringify(window.obWx))}}).catch(()=>{});
- fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+c[1]).toFixed(3)+'&longitude='+(+c[2]).toFixed(3)+'&current=temperature_2m,weather_code,visibility')
- .then(r=>r.json()).then(j=>{const t=j&&j.current&&j.current.temperature_2m;try{if(j&&j.current){window.obWx=Object.assign(window.obWx||{},{c:j.current.weather_code,v:j.current.visibility,at:Date.now()});store.set('ob_wx',JSON.stringify(window.obWx))}}catch(e){}if(typeof t==='number'){store.set('ob_temp_'+(locMode==='fixed'?ci:'gps'),Math.round(t));showTemp()}}).catch(()=>{})};
+ fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+c[1]).toFixed(3)+'&longitude='+(+c[2]).toFixed(3)+'&current=temperature_2m,weather_code,visibility&hourly=temperature_2m&forecast_days=4&timeformat=unixtime')
+ .then(r=>r.json()).then(j=>{const t=j&&j.current&&j.current.temperature_2m;try{if(j&&j.current){window.obWx=Object.assign(window.obWx||{},{c:j.current.weather_code,v:j.current.visibility,at:Date.now()});store.set('ob_wx',JSON.stringify(window.obWx))}}catch(e){}try{if(j.hourly&&j.hourly.time)store.set('ob_wxh_'+wxKey(),JSON.stringify({t:j.hourly.time,v:j.hourly.temperature_2m}))}catch(e){}if(typeof t==='number'){store.set('ob_temp_'+wxKey(),Math.round(t));store.set('ob_tempat_'+wxKey(),String(Date.now()));showTemp()}}).catch(()=>{})};
 const near=(la,ln)=>{let b=0,bd=1e9;C.forEach((c,i)=>{const dd=(c[1]-la)**2+((c[2]-ln)*Math.cos(la*Math.PI/180))**2;if(dd<bd){bd=dd;b=i}});return b};
 const nearName=(la,ln)=>{const i=near(la,ln),km=Math.hypot(C[i][1]-la,(C[i][2]-ln)*Math.cos(la*Math.PI/180))*111;return km<35?C[i][0]:'قرب '+C[i][0]};
 
@@ -2328,7 +2336,7 @@ $('setBtn').addEventListener('click',showHist);
   if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';$('mapMsgS').textContent=(!OMAP.ok&&window.ObsSys&&ObsSys.download)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
   m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='79';
+const APPV='80';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)obReload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
