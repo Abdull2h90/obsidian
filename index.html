@@ -1193,6 +1193,7 @@ $('tripReset').addEventListener('click',()=>{trip=newTrip();prevPt=null;resume=n
 $('fuelIn').value=store.get('ob_fuel','');
 $('fuelIn').addEventListener('input',e=>{store.set('ob_fuel',e.target.value);showTrip()});
 saveTrip();showTrip();
+window.obReload=()=>{try{sessionStorage.setItem('ob_quiet','1')}catch(e){}location.reload()};
 let map=null,me=null,follow=true,manualZ=0,pendingLive=null;
 const offBase=new URL('offline/',location.href).href;
 const loadMapLib=()=>{if(window.L||document.getElementById('lfjs'))return;const sc=document.createElement('script');sc.id='lfjs';sc.async=true;sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';sc.onload=()=>{if(pendingLive)live.apply(null,pendingLive)};document.head.appendChild(sc)};
@@ -1233,7 +1234,7 @@ const offPrep=async()=>{if(OMAP.ready)return;const m=await import(offBase+'pmtil
 let gmapOff=false,gPos=null;
 window.obOffZ=z=>{manualZ=Date.now()+6e4;gmap.jumpTo({zoom:z})};window.obOff=()=>({ok:OMAP.ok,ready:OMAP.ready,off:gmapOff,gmap:!!gmap,tiles:!!(gmap&&gmap.areTilesLoaded()),pos:gPos});
 const styleOf=k=>gmapOff?OMAP['st_'+k]:'https://tiles.openfreemap.org/styles/'+(k==='light'?'liberty':'dark');
-const offWant=()=>!!(OMAP.ok&&OMAP.ready&&gPos&&offIn(gPos[0],gPos[1]));
+const offWant=()=>!!(OMAP.ok&&OMAP.ready&&!OMAP.bad&&gPos&&offIn(gPos[0],gPos[1])&&(!navigator.onLine||OMAP.force));
 // the saved map, dark: main roads white and thick like the online one
 const tuneOff=()=>{const sp=(id,k,v)=>{try{gmap.setPaintProperty(id,k,v)}catch(e){}},W=(a,b,c)=>['interpolate',['exponential',1.5],['zoom'],10,a,14,b,18,c];
  gmap.getStyle().layers.forEach(l=>{const id=l.id;if(l.type==='symbol'){sp(id,'text-color',/places_(locality|region|country)/.test(id)?'#F4F1FA':'#C9C6D2');sp(id,'text-halo-color','#0d0f14');sp(id,'text-halo-width',1.4);return}
@@ -1243,7 +1244,7 @@ const liveGL=(la,ln,hd)=>{gPos=[la,ln];
  if(!gmap&&OMAP.ok&&!OMAP.ready&&offIn(la,ln)){pendingLive=[la,ln,hd];if(!OMAP.busy){OMAP.busy=true;offPrep().catch(()=>{OMAP.ok=false}).then(()=>{OMAP.busy=false;if(pendingLive)live.apply(null,pendingLive)})}return}
  if(!gmap){try{gmapOff=offWant();$('live').style.display='block';
    gmap=new maplibregl.Map({container:'live',style:styleOf((typeof mapWantLight==='function'&&mapWantLight())?(mapKind='light'):(mapKind='dark')),center:[ln,la],zoom:autoZ(lastKmh),attributionControl:{compact:true},pitchWithRotate:false,dragRotate:false,fadeDuration:0});
-   gmap.on('style.load',()=>{if(mapKind==='dark')(gmapOff?tuneOff:tuneGL)()});gmap.on('dragstart',()=>{follow=false;setTimeout(()=>follow=true,15000)});
+   gmap.on('style.load',()=>{if(mapKind==='dark')(gmapOff?tuneOff:tuneGL)()});gmap.on('error',e=>{try{window.__mapErr=(gmapOff?'محفوظة: ':'نت: ')+String(e&&e.error&&e.error.message||e).slice(0,120)}catch(x){}});gmap.on('dragstart',()=>{follow=false;setTimeout(()=>follow=true,15000)});
    const el=document.createElement('div');el.className='me';el.innerHTML='<i></i>';gmk=new maplibregl.Marker({element:el}).setLngLat([ln,la]).addTo(gmap)}
   catch(e){glFail=true;gmap=null;$('live').innerHTML='';loadMapLib();pendingLive=[la,ln,hd];return}}
  gmk.setLngLat([ln,la]);if(hd!=null&&!isNaN(hd)){const i=gmk.getElement().querySelector('i');if(i)i.style.transform='rotate('+hd+'deg)'}
@@ -1652,12 +1653,12 @@ let mapKind='dark';
 const mapWantLight=()=>{if(store.get('ob_mapauto','1')!=='1')return false;const b=document.body.classList,lit=b.contains('day')||b.contains('light');
  return lit&&(b.contains('L')||!b.contains('light'))};   // the original screen inverts itself in light mode, so it keeps the dark map
 const mapFollow=()=>{const want=mapWantLight()?'light':'dark';if(OMAP.ok&&!OMAP.ready&&!OMAP.busy&&window.maplibregl&&gPos&&offIn(gPos[0],gPos[1])){OMAP.busy=true;offPrep().catch(()=>{OMAP.ok=false}).then(()=>{OMAP.busy=false})}document.body.classList.toggle('mapL',want==='light');
- const off=offWant()||(gmapOff&&!navigator.onLine&&OMAP.ready);if(gmap&&(want!==mapKind||off!==gmapOff)){mapKind=want;gmapOff=off;try{gmap.setStyle(styleOf(want))}catch(e){}}};
+ const off=offWant();if(gmap&&(want!==mapKind||off!==gmapOff)){mapKind=want;gmapOff=off;try{gmap.setStyle(styleOf(want))}catch(e){}}};
 setInterval(mapFollow,3000);setTimeout(mapFollow,1500);
 // saved map: download once on Wi-Fi, then the map works with no internet inside the region
 const offUI=(msg)=>{const has=offHas(),mb=Math.round(OMAP.size/1048576);$('offDel').style.display=has?'':'none';
  $('offDl').textContent=has?'تحديث الخريطة':'تحميل الخريطة';
- $('offInfo').textContent=msg||(!window.ObsSys||!ObsSys.download?'تحتاج تطبيق Obsidian على الشاشة':has?(OMAP.ok?'✓ الخريطة محفوظة وتشتغل بدون نت · تربة والطائف ومكة وجدة وما حولها':'الخريطة محفوظة، بس الشاشة ما قدرت تقراها · جرّب تقفل التطبيق وتفتحه'):'خريطة تربة والطائف ومكة وجدة وما حولها، محفوظة في الشاشة وتشتغل بدون نت · الحجم '+mb+' ميقا · حمّلها وأنت على واي فاي')};
+ $('offInfo').textContent=(msg||(!window.ObsSys||!ObsSys.download?'تحتاج تطبيق Obsidian على الشاشة':has?(OMAP.ok?'✓ الخريطة محفوظة وتشتغل بدون نت · تربة والطائف ومكة وجدة وما حولها':'الخريطة محفوظة، بس الشاشة ما قدرت تقراها · جرّب تقفل التطبيق وتفتحه'):'خريطة تربة والطائف ومكة وجدة وما حولها، محفوظة في الشاشة وتشتغل بدون نت · الحجم '+mb+' ميقا · حمّلها وأنت على واي فاي'))+(window.__mapErr&&!msg?' · آخر خطأ: '+window.__mapErr:'')};
 const offAssets=()=>fetch(offBase+'files.json').then(r=>r.json()).then(l=>caches.open('obsidian-offmap').then(c=>Promise.all(l.map(u=>c.add(new URL(u,location.href).href).catch(()=>{})))));
 let offDling=false;
 $('offDl').addEventListener('click',()=>{if(!window.ObsSys||!ObsSys.download){offUI();return}if(offDling)return;
@@ -1860,7 +1861,7 @@ setInterval(()=>{const want=layFor(new Date());if(want!==layCur)applyLay(want)},
 // version + support info (runs once the rest of the page is set up)
 setTimeout(()=>{const M=window.ObsMedia;let av='';try{av=M&&M.appVer?M.appVer():''}catch(e){}
  $('verTx').textContent='الشاشة: '+APPV+' · التطبيق: '+(M?(av?av.replace('lite','(خفيف)'):'1 (قديم، حمّل الجديد)'):'غير مثبت (تفتحها من المتصفح)');
- $('verChk').onclick=()=>{$('verChk').textContent='جاري التحقق…';fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{v=v.trim();if(v&&v!==APPV){$('verChk').textContent='فيه تحديث، جاري التحميل…';setTimeout(()=>location.reload(),700)}else $('verChk').textContent='عندك آخر إصدار ✓'}).catch(()=>$('verChk').textContent='ما فيه نت حاليًا')};
+ $('verChk').onclick=()=>{$('verChk').textContent='جاري التحقق…';fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(v=>{v=v.trim();if(v&&v!==APPV){$('verChk').textContent='فيه تحديث، جاري التحميل…';setTimeout(()=>obReload(),700)}else $('verChk').textContent='عندك آخر إصدار ✓'}).catch(()=>$('verChk').textContent='ما فيه نت حاليًا')};
  if(M&&M.mediaAppList&&M.setKeyMode){let L=[];try{L=JSON.parse(M.mediaAppList())}catch(e){}
   const sel=$('keySel');sel.innerHTML=((M.hasPkg&&M.hasPkg('com.syu.music'))?'<option value="fyt">موسيقى بلوتوث FYT (شاشات SYU)</option>':'')+'<option value="bt">تلقائي (برنامج البلوتوث)</option><option value="all">كل برامج الموسيقى</option><option value="system">زر الوسائط العام فقط</option>'+L.map(o=>'<option value="'+o.pkg+'">'+(o.name||o.pkg).replace(/</g,'')+' · '+o.pkg+'</option>').join('');
   const hasF=!!(M.hasPkg&&M.hasPkg('com.syu.music'));sel.value=store.get('ob_keymode',hasF?'fyt':'bt');if(sel.selectedIndex<0)sel.value='bt';try{M.setKeyMode(sel.value)}catch(e){}
@@ -2098,18 +2099,18 @@ $('bkNow').addEventListener('click',()=>bkSave(true));
 $('bkFile').addEventListener('click',()=>$('bkPick').click());
 $('bkPick').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{let t=String(r.result).trim(),o;
   if(t.startsWith('OBS1-'))o=JSON.parse(b64d(t.slice(5)));else{const j=JSON.parse(t);o=j.data||j}
-  const n=bkApply(o);if(!n)throw 0;$('bkInfo').textContent='رجعت '+n+' إعدادات، الشاشة بتتحدث الحين';setTimeout(()=>location.reload(),1000)}catch(x){$('bkInfo').textContent='هذا الملف مو نسخة Obsidian'}};r.readAsText(f);e.target.value=''});
+  const n=bkApply(o);if(!n)throw 0;$('bkInfo').textContent='رجعت '+n+' إعدادات، الشاشة بتتحدث الحين';setTimeout(()=>obReload(),1000)}catch(x){$('bkInfo').textContent='هذا الملف مو نسخة Obsidian'}};r.readAsText(f);e.target.value=''});
 // save on its own: a few seconds after any change, and once a day
 (()=>{if(!bkCan()){bkShow();return}let t=0,last='';const snap=()=>JSON.stringify(bkData());last=snap();
  setInterval(()=>{const now=snap();if(now!==last){last=now;clearTimeout(t);t=setTimeout(()=>bkSave(false),4000)}},5000);
  if(Date.now()-+store.get('ob_bkat','0')>864e5)setTimeout(()=>bkSave(false),15000);bkShow()})();
 $('bkMake').addEventListener('click',()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('ob_')&&!['ob_trip','ob_adlast'].includes(k))o[k]=localStorage.getItem(k)}}catch(e){}$('bkCode').value='OBS1-'+b64e(JSON.stringify(o));$('bkInfo').textContent='انسخ الكود واحفظه في جوالك (مقطع الأذان ما يدخل في الكود)'});
 $('bkCopy').addEventListener('click',()=>{const v=$('bkCode').value;if(!v)return;$('bkCode').select();(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>$('bkInfo').textContent='تم النسخ').catch(()=>{try{document.execCommand('copy');$('bkInfo').textContent='تم النسخ'}catch(e){$('bkInfo').textContent='حدد الكود وانسخه بنفسك'}})});
-$('bkLoad').addEventListener('click',()=>{try{const v=$('bkCode').value.trim();if(!v.startsWith('OBS1-'))throw 0;const o=JSON.parse(b64d(v.slice(5)));let n=0;for(const k in o)if(k.startsWith('ob_')){store.set(k,o[k]);n++}$('bkInfo').textContent='رجعت '+n+' إعدادات، الصفحة بتتحدث الحين';setTimeout(()=>location.reload(),900)}catch(e){$('bkInfo').textContent='الكود غير صحيح'}});
+$('bkLoad').addEventListener('click',()=>{try{const v=$('bkCode').value.trim();if(!v.startsWith('OBS1-'))throw 0;const o=JSON.parse(b64d(v.slice(5)));let n=0;for(const k in o)if(k.startsWith('ob_')){store.set(k,o[k]);n++}$('bkInfo').textContent='رجعت '+n+' إعدادات، الصفحة بتتحدث الحين';setTimeout(()=>obReload(),900)}catch(e){$('bkInfo').textContent='الكود غير صحيح'}});
 
 // map style
 const setMapStyle=()=>{const k=store.get('ob_mapstyle','vec');document.body.classList.toggle('map-inv',k==='inv');document.body.classList.toggle('map-std',k==='std');document.querySelectorAll('#mapSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))};
-$('mapSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const was=store.get('ob_mapstyle','vec');store.set('ob_mapstyle',b.dataset.k);setMapStyle();if((was==='vec')!==(b.dataset.k==='vec'))location.reload()});setMapStyle();
+$('mapSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const was=store.get('ob_mapstyle','vec');store.set('ob_mapstyle',b.dataset.k);setMapStyle();if((was==='vec')!==(b.dataset.k==='vec'))obReload()});setMapStyle();
 // ready-made themes
 const TH={royal:{n:'#7A2333',d:'#E3C58A',t:'leather',f:'El Messiri'},sport:{n:'#C0392B',d:'#C0392B',t:'carbon',f:'IBM Plex Sans Arabic'},classic:{n:'#B8873A',d:'#E3C58A',t:'metal',f:'Reem Kufi'},star:{n:'#C9B37E',d:'#C9B37E',t:'none',f:'El Messiri'},aurora:{n:'#2ED3C4',d:'#2ED3C4',t:'none',f:'Readex Pro'}};
 const setSkin=()=>{const t=store.get('ob_theme','');['star','aurora'].forEach(x=>document.body.classList.toggle('sk-'+x,t===x))};setSkin();
@@ -2187,7 +2188,9 @@ const runIntro=(id,test)=>{const W=$('welcome'),C=INTRO[id];if(!W)return false;
 window.runIntro=runIntro;
 const endWel=()=>{$('welcome').classList.add('out')};
 const skipWel=()=>{endWel();try{stopChime(true)}catch(e){}try{const v=$('wVid');v.pause()}catch(e){}$('ui').style.animation='uiIn .6s both'};
-if($('welOn').checked&&runIntro(introPick())){if(longTone()){setTimeout(playChime,300);}$('welcome').addEventListener('click',skipWel)}
+const welQuiet=(()=>{try{const q=sessionStorage.getItem('ob_quiet');sessionStorage.removeItem('ob_quiet');if(q)return true}catch(e){}return Date.now()-(+store.get('ob_welat','0'))<90e3})();if(!welQuiet&&$('welOn').checked)store.set('ob_welat',String(Date.now()));
+if(welQuiet){$('welcome').style.display='none';document.body.classList.add('nowel')}
+else if($('welOn').checked&&runIntro(introPick())){if(longTone()){setTimeout(playChime,300);}$('welcome').addEventListener('click',skipWel)}
 else if($('welOn').checked){const lw=longTone();if(lw){$('welcome').classList.add('long');document.body.classList.add('wlong')}setTimeout(endWel,lw?10000:5300);if(longTone()){setTimeout(playChime,550);}$('welcome').addEventListener('click',skipWel)}
 else{$('welcome').style.display='none';document.body.classList.add('nowel')}
 $('nameIn').addEventListener('input',e=>{store.set('ob_name',e.target.value.trim())});
@@ -2317,18 +2320,21 @@ $('setBtn').addEventListener('click',showHist);
 // tell the driver why the map is empty (no internet), instead of a silent black box
 (()=>{let bad=0;const t0=Date.now();
  setInterval(()=>{const lv=$('live'),m=$('mapMsg');if(!lv||!m)return;const r=(lv.offsetWidth?lv:lv.parentElement).getBoundingClientRect(),st=$('stage').getBoundingClientRect(),f=st.width/1280;
-  let ok=true;try{if(gmap&&gmapOff)ok=true;else if(!navigator.onLine)ok=false;else if(gmap){ok=gmap.areTilesLoaded()||gmap.loaded()}else if(Date.now()-t0>25000&&!lv.querySelector('canvas,img'))ok=false}catch(e){}
-  bad=ok?0:bad+1;const show=bad>=3&&r.width>80&&r.height>80;
+  let ok=true;try{const gOk=()=>{try{return !!(gmap.isStyleLoaded()&&(gmap.areTilesLoaded()||gmap.loaded()))}catch(x){return false}};if(gmap&&gmapOff)ok=gOk();else if(!navigator.onLine)ok=false;else if(gmap){ok=gOk()}else if(Date.now()-t0>25000&&!lv.querySelector('canvas,img'))ok=false}catch(e){}
+  bad=ok?0:bad+1;
+  // online map stuck → use the saved one; saved one stuck while online → back to the online map
+  if(gmap&&bad>=2&&gPos&&offIn(gPos[0],gPos[1])){if(!gmapOff&&OMAP.ok&&OMAP.ready&&!OMAP.bad&&!OMAP.force){OMAP.force=true;bad=0;mapFollow()}else if(gmapOff&&navigator.onLine){OMAP.bad=true;bad=0;mapFollow()}}
+  const show=bad>=3&&r.width>80&&r.height>80;
   if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';$('mapMsgS').textContent=(!OMAP.ok&&window.ObsSys&&ObsSys.download)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
   m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='78';
+const APPV='79';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
- fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)location.reload()}).catch(()=>{})};
+ fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)obReload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 
 // wake lock, fullscreen, settings
-try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;obReload()}})}catch(e){}
 try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
 $('fsBtn').addEventListener('click',()=>{try{const el=document.documentElement;(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen()).catch(()=>{})}catch(e){}});
 const shTab=t=>{const pane=$('shPane');let nm='';document.querySelectorAll('.sh-nav button').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-current',on);if(on)nm=b.textContent});pane.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));$('shT').textContent=nm;pane.scrollTop=0;store.set('ob_stab',t)};window.shTab=shTab;
