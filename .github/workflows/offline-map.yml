@@ -1,0 +1,35 @@
+name: Build offline map
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/offline-map.yml', 'tools/offline-map.mjs']
+permissions:
+  contents: write
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Libraries, style, fonts and icons
+        run: |
+          mkdir -p /tmp/w && cd /tmp/w && npm init -y >/dev/null
+          npm i maplibre-gl@4.7.1 pmtiles@3 @mapbox/mapbox-gl-rtl-text@0.3.0 @protomaps/basemaps@5 >/dev/null
+          cd $GITHUB_WORKSPACE && node tools/offline-map.mjs /tmp/w
+      - name: Cut the region out of the world map
+        run: |
+          curl -sL https://github.com/protomaps/go-pmtiles/releases/download/v1.22.3/go-pmtiles_1.22.3_Linux_x86_64.tar.gz | tar xz
+          KEY=$(curl -s https://build-metadata.protomaps.dev/builds.json | jq -r 'map(.key)|sort|last')
+          echo "world map: $KEY"
+          ./pmtiles extract "https://build.protomaps.com/$KEY" west.pmtiles --bbox=38.9,20.4,42.6,22.6 --maxzoom=15 --download-threads=8
+          ls -la west.pmtiles
+          ./pmtiles show west.pmtiles | head -20
+          echo "$(stat -c%s west.pmtiles)" > offline/map-size.txt
+      - name: Publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view map-data >/dev/null 2>&1 || gh release create map-data --title "Offline map" --notes "Map of the Makkah region for use without internet."
+          gh release upload map-data west.pmtiles --clobber
+          git config user.name "Abdull2h90"; git config user.email "Abdull2h90@users.noreply.github.com"
+          git add offline && (git diff --cached --quiet || (git commit -m "Offline map files" && git pull --rebase -q && git push -q))
