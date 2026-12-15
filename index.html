@@ -1169,7 +1169,7 @@ const showTemp=()=>{let t=store.get('ob_temp_'+wxKey(),'');const at=+store.get('
 setInterval(showTemp,5*60e3);
 const weather=()=>{const c=place();showTemp();
  fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+(+c[1]).toFixed(3)+'&longitude='+(+c[2]).toFixed(3)+'&current=dust').then(r=>r.json()).then(j=>{if(j&&j.current&&typeof j.current.dust==='number'){window.obWx=Object.assign(window.obWx||{},{dust:j.current.dust,dat:Date.now()});store.set('ob_wx',JSON.stringify(window.obWx))}}).catch(()=>{});
- fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+c[1]).toFixed(3)+'&longitude='+(+c[2]).toFixed(3)+'&current=temperature_2m,weather_code,visibility&hourly=temperature_2m&forecast_days=4&timeformat=unixtime')
+ fetch('https://api.open-meteo.com/v1/forecast?latitude='+(+c[1]).toFixed(3)+'&longitude='+(+c[2]).toFixed(3)+'&current=temperature_2m,weather_code,visibility&hourly=temperature_2m&forecast_days=16&timeformat=unixtime')
  .then(r=>r.json()).then(j=>{const t=j&&j.current&&j.current.temperature_2m;try{if(j&&j.current){window.obWx=Object.assign(window.obWx||{},{c:j.current.weather_code,v:j.current.visibility,at:Date.now()});store.set('ob_wx',JSON.stringify(window.obWx))}}catch(e){}try{if(j.hourly&&j.hourly.time)store.set('ob_wxh_'+wxKey(),JSON.stringify({t:j.hourly.time,v:j.hourly.temperature_2m}))}catch(e){}if(typeof t==='number'){store.set('ob_temp_'+wxKey(),Math.round(t));store.set('ob_tempat_'+wxKey(),String(Date.now()));showTemp()}}).catch(()=>{})};
 const near=(la,ln)=>{let b=0,bd=1e9;C.forEach((c,i)=>{const dd=(c[1]-la)**2+((c[2]-ln)*Math.cos(la*Math.PI/180))**2;if(dd<bd){bd=dd;b=i}});return b};
 const nearName=(la,ln)=>{const i=near(la,ln),km=Math.hypot(C[i][1]-la,(C[i][2]-ln)*Math.cos(la*Math.PI/180))*111;return km<35?C[i][0]:'قرب '+C[i][0]};
@@ -2336,7 +2336,7 @@ $('setBtn').addEventListener('click',showHist);
   if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';$('mapMsgS').textContent=(!OMAP.ok&&window.ObsSys&&ObsSys.download)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
   m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='80';
+const APPV='81';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)obReload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
