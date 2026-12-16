@@ -1,5 +1,5 @@
 // Obsidian offline cache: the page and its libraries load without internet; map tiles already seen stay available.
-const V='obsidian-v92', TILES='obsidian-tiles', OFFMAP='obsidian-offmap', MAX_TILES=6000;
+const V='obsidian-v93', TILES='obsidian-tiles', OFFMAP='obsidian-offmap', MAX_TILES=6000;
 const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./adhan.mp3','./tone-calm.mp3','./tone-soft.mp3','./thumbs/base.jpg','./thumbs/mishkat.jpg','./thumbs/sukoon.jpg','./thumbs/ufuq.jpg','./thumbs/sky.jpg','./thumbs/sport.jpg','./thumbs/classic.jpg','./thumbs/dunes.jpg','./thumbs/hyper.jpg','./thumbs/sadu.jpg','./thumbs/paper.jpg','./thumbs/glass.jpg','./intro/navy.mp4','./intro/silver.mp4','./intro/rise.mp4','./intro/earth.mp4','./intro/moon.mp4','./intro/navy.jpg','./intro/silver.jpg','./intro/rise.jpg','./intro/earth.jpg','./intro/moon.jpg','./intro/classic.jpg',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];

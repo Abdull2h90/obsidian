@@ -881,6 +881,15 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 .tsn small,.tvn small{display:block;font-size:11px;color:#6E6757}
 #tvFull{position:absolute;inset:0;z-index:58;display:none;color:#EFE9DC;overflow:hidden;background:#02040b}
 #tvFull.on{display:block}
+/* calm at night: softer text, no shine, whole screen a little dimmer */
+#tvFull{filter:brightness(.8) saturate(.85)}
+#tvFull .tvhead .c{color:#E2D7BC!important;text-shadow:none!important}
+#tvFull .tvspd .n{color:#E2D7BC;font-weight:200}
+#tvFull .tvhead .s b,#tvFull .tq .v{color:#CFC4A6}
+#tvFull .tvclk{color:#CFC4A6}
+#tvFull .tvmoon{filter:none;opacity:.75}
+#tvFull .tvl em{box-shadow:0 0 8px rgba(233,214,165,.5)}
+body:not(.day) #tvStrip{filter:brightness(.82)}
 #tvFull .tvbg{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,#0b1536 0%,#050a1c 45%,#02040b 80%)}
 #tvFull .tvstars{position:absolute;inset:0 0 55% 0;opacity:.8;background:radial-gradient(1px 1px at 12% 20%,#fff9,transparent),radial-gradient(1px 1px at 30% 8%,#fff7,transparent),radial-gradient(1.5px 1.5px at 70% 14%,#fffb,transparent),radial-gradient(1px 1px at 85% 30%,#fff8,transparent),radial-gradient(1px 1px at 55% 22%,#fff6,transparent),radial-gradient(1.3px 1.3px at 92% 6%,#fffa,transparent),radial-gradient(1px 1px at 6% 36%,#fff7,transparent),radial-gradient(1px 1px at 42% 32%,#fff5,transparent),radial-gradient(1px 1px at 63% 5%,#fff8,transparent),radial-gradient(1px 1px at 22% 30%,#fff6,transparent)}
 #tvFull .tvm{position:absolute;inset:0;display:none}
@@ -2455,7 +2464,7 @@ $('setBtn').addEventListener('click',showHist);
   if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';setTimeout(()=>{try{$('mapMsgS').textContent+=' · ['+[navigator.onLine?'ن1':'ن0',offHas()?'م1':'م0',OMAP.ok?'ق1':'ق0',OMAP.ready?'ج1':'ج0',gmapOff?'مح':'نت',OMAP.force?'ف1':'ف0',OMAP.bad?'خ1':'خ0','ط'+gTilesN,'أ'+gErrOff].join(' ')+'] '+(window.__mapErr||'')}catch(e){}},0);$('mapMsgS').textContent=(!OMAP.ok)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
   m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='92';
+const APPV='93';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)obReload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -2556,21 +2565,21 @@ const openFull=()=>{if(!T)return;full=true;hideStrip();
  if(!ov){ov=document.createElement('div');ov.id='tvFull';ov.innerHTML='<div class="tvbg"></div><div class="tvstars"></div><div class="tvm"></div><div class="tvui"></div>';($('stage')||document.body).appendChild(ov);
   ov.addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(!b)return;const k=b.dataset.tv;
    if(k==='x'){refused=true;closeFull()}else{const i=VIEWS.indexOf(view);view=VIEWS[(i+(k==='n'?1:VIEWS.length-1))%VIEWS.length];store.set('ob_tvview',view);setView()}})}
- ov.classList.add('on');setView();drawFull()};
+ ov.classList.add('on');setView();drawFull();try{if(isNight()&&window.ObsSys&&ObsSys.bright)ObsSys.bright(+store.get('ob_tvbright','0.35'))}catch(e){}};
 const setView=()=>{ov.dataset.v=view;const lv=$('live');
  if(view==='map'&&window.obGmap&&obGmap()){if(!home)home=[lv.parentElement,lv.nextSibling];const slot=ov.querySelector('.tvm');if(lv.parentElement!==slot)slot.appendChild(lv);
   window.tvMapOn=true;window.tvBrg=head||0;try{const g=obGmap();g.resize();g.setPadding({top:150,bottom:250,left:0,right:0});glow(true)}catch(e){}}
  else unMap()};
 const unMap=()=>{const lv=$('live');window.tvMapOn=false;if(home){home[0].insertBefore(lv,home[1]);home=null}
  try{const g=obGmap();if(g){g.setPadding({top:0,bottom:0,left:0,right:0});g.jumpTo({pitch:0,bearing:0});g.resize();glow(false)}}catch(e){}};
-const closeFull=()=>{full=false;if(ov){ov.classList.remove('on');unMap()}};
+const closeFull=()=>{full=false;if(ov){ov.classList.remove('on');unMap()}try{window.ObsSys&&ObsSys.bright&&ObsSys.bright(-1)}catch(e){}};
 // soft glow under main roads while the map view is open
 const glow=onq=>{const g=obGmap();if(!g)return;try{const st=g.getStyle();
  st.layers.filter(l=>/_tvglow$/.test(l.id)).forEach(l=>g.removeLayer(l.id));if(!onq)return;
  const acc=(getComputedStyle(document.documentElement).getPropertyValue('--glow')||'#C9B37E').trim();
  st.layers.filter(l=>l.type==='line'&&!/casing|_tvglow/.test(l.id)&&/motorway|trunk|primary|major|highway/.test(l.id)).forEach(l=>{
   g.addLayer({id:l.id+'_tvglow',type:'line',source:l.source,'source-layer':l['source-layer'],filter:l.filter,minzoom:l.minzoom||0,
-   paint:{'line-color':acc,'line-width':24,'line-blur':16,'line-opacity':.35}},l.id)})}catch(e){}};
+   paint:{'line-color':acc,'line-width':18,'line-blur':14,'line-opacity':.18}},l.id)})}catch(e){}};
 document.addEventListener('obStyle',()=>{if(window.tvMapOn)glow(true)});
 const drawFull=()=>{if(!ov||!T||!T.A)return;window.tvBrg=head||window.tvBrg||0;
  const A=T.A,left=A.dest.d*ROAD,mins=left/avg()*60,eta=new Date(Date.now()+mins*60e3),d=new Date();
