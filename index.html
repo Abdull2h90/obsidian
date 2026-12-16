@@ -986,7 +986,7 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 </section>
 <section data-tab="map" aria-label="الخريطة">
 <div class="grp"><div class="gt">خريطة بدون نت</div><div id="offInfo" class="hist">خريطة تربة والطائف ومكة وجدة وما حولها، محفوظة في الشاشة وتشتغل بدون نت · الحجم 31 ميقا · حمّلها وأنت على واي فاي</div><div style="height:8px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden;display:none" id="offBarW"><div id="offBar" style="height:100%;width:0;background:var(--glow,#9b8cff);transition:width .5s"></div></div><div class="act" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="offDl" class="chip" style="height:44px;padding:0 16px;border-radius:22px">تحميل الخريطة</button><button id="offDel" class="chip" style="height:44px;padding:0 16px;border-radius:22px;display:none">حذف</button></div></div>
-<div class="grp"><div class="gt">ألوان الخريطة</div><label class="chk"><input type="checkbox" id="mapAuto" checked> الخريطة تتبع الوضع: فاتحة بالنهار والوضع الفاتح، وغامقة بالليل</label><div style="margin-top:12px"><label>شكل الخريطة</label><div class="seg" id="mapSeg" style="flex-wrap:wrap"><button data-k="vec">واضحة (الأوضح)</button><button data-k="dim">معتمة</button><button data-k="inv">داكنة</button><button data-k="std">عادية فاتحة</button></div></div></div>
+<div class="grp"><div class="gt">ألوان الخريطة</div><label class="chk"><input type="checkbox" id="mapAuto" checked> الخريطة تتبع الوضع: فاتحة بالنهار والوضع الفاتح، وغامقة بالليل</label><label class="chk"><input type="checkbox" id="mapTh" checked> الخريطة «واضحة» بألوان الثيم: الطرق الرئيسية بلون الثيم والأرضية بلون الخلفية</label><div style="margin-top:12px"><label>شكل الخريطة</label><div class="seg" id="mapSeg" style="flex-wrap:wrap"><button data-k="vec">واضحة (الأوضح)</button><button data-k="dim">معتمة</button><button data-k="inv">داكنة</button><button data-k="std">عادية فاتحة</button></div></div></div>
 </section>
 <section data-tab="screen" aria-label="الشاشة والسطوع">
 <div class="grp"><div class="gt">السطوع</div><label class="chk"><input type="checkbox" id="dimOn" checked> تخفيف السطوع من 11 الليل لين الفجر</label>
@@ -1073,7 +1073,7 @@ const isDay=()=>document.body.classList.contains('day');
 const gKey=w=>'ob_g_'+w+(window.layCurName?'_'+window.layCurName:'');
 const gDef=w=>window.layCurName&&window.LAYDEF&&window.LAYDEF[window.layCurName]?window.LAYDEF[window.layCurName][w]:DEF[w];
 const getG=w=>{const v=store.get(gKey(w),gDef(w));return /^#[0-9A-F]{6}$/i.test(v)?v:gDef(w)};
-const setGlow=()=>{const g=getG(isDay()?'day':'night'),r=document.documentElement.style;r.setProperty('--glow',g);r.setProperty('--glowS',g+'55');document.querySelectorAll('.gfill').forEach(e=>e.setAttribute('fill',g));
+const setGlow=()=>{setTimeout(()=>window.retuneMap&&window.retuneMap(),50);const g=getG(isDay()?'day':'night'),r=document.documentElement.style;r.setProperty('--glow',g);r.setProperty('--glowS',g+'55');document.querySelectorAll('.gfill').forEach(e=>e.setAttribute('fill',g));
  ['day','night'].forEach(w=>{const cur=getG(w);$('sw_'+w).innerHTML=G.map(([n,h])=>'<button style="background:'+h+'" aria-label="'+n+'" title="'+n+'" aria-pressed="'+(h===cur)+'" data-h="'+h+'"></button>').join('')})};
 ['day','night'].forEach(w=>$('sw_'+w).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store.set(gKey(w),b.dataset.h);setGlow()}));
 // ---- background colour & texture, saved for each layout ----
@@ -1087,7 +1087,7 @@ const TEX={carbon:'repeating-linear-gradient(45deg,rgba(255,255,255,.028) 0 3px,
  metal:'repeating-linear-gradient(90deg,rgba(255,255,255,.032) 0 1px,transparent 1px 3px),linear-gradient(135deg,rgba(255,255,255,.07),rgba(0,0,0,.25))',
  leather:'radial-gradient(rgba(0,0,0,.38) 1px,transparent 1.6px) 0 0/5px 5px,radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.6px) 2.5px 2.5px/5px 5px,radial-gradient(90% 70% at 50% 40%,rgba(255,255,255,.05),rgba(0,0,0,.3))',
  pattern:'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2746%27 height=%2746%27%3E%3Cpath d=%27M23 3l5.5 14.5L43 23l-14.5 5.5L23 43l-5.5-14.5L3 23l14.5-5.5z%27 fill=%27none%27 stroke=%27%23E3C58A%27 stroke-opacity=%27.08%27/%3E%3C/svg%3E")'};
-const setBg=()=>{const c=store.get(bgK('c'),'def'),t=store.get(bgK('t'),'none'),tm=store.get(bgK('time'),'0')==='1';
+const setBg=()=>{setTimeout(()=>window.retuneMap&&window.retuneMap(),50);const c=store.get(bgK('c'),'def'),t=store.get(bgK('t'),'none'),tm=store.get(bgK('time'),'0')==='1';
  let pair=tm?BGPH[bgPhase()]:(c==='def'?(t==='none'?null:BGDEF[window.layCurName||'']||BGDEF['']):(/^#[0-9a-f]{6}$/i.test(c)?c+','+lighten(c,.14):c));
  const b=document.body;
  if(!pair){b.classList.remove('bgx')}else{const [c1,c2]=pair.split(',');
@@ -1260,6 +1260,33 @@ window.obGmap=()=>gmap;window.obOffZ=z=>{manualZ=Date.now()+6e4;gmap.jumpTo({zoo
 const styleOf=k=>gmapOff?OMAP['st_'+k]:'https://tiles.openfreemap.org/styles/'+(k==='light'?'liberty':'dark');
 const offWant=()=>!!(OMAP.ok&&OMAP.ready&&!OMAP.bad&&gPos&&offIn(gPos[0],gPos[1])&&(OMAP.force||!navigator.onLine));
 // the saved map, dark: main roads white and thick like the online one
+// map in the theme's own colours: ground from the background colour, main roads in the accent colour, streets a soft tint of it
+const hx=h=>{h=String(h||'').trim();if(/^#[0-9a-f]{3}$/i.test(h))h='#'+[...h.slice(1)].map(c=>c+c).join('');return /^#[0-9a-f]{6}$/i.test(h)?[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)):null};
+const mixC=(a,b,t)=>{const A=hx(a),B=hx(b);if(!A||!B)return a;return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const lumC=h=>{const c=hx(h);return c?(0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255:0};
+const mapPal=()=>{const cs=getComputedStyle(document.documentElement),bs=getComputedStyle(document.body);
+ let acc=(cs.getPropertyValue('--glow')||'#C9B37E').trim();if(!hx(acc))acc='#C9B37E';
+ for(let k=0;k<6&&lumC(acc)<.55;k++)acc=mixC(acc,'#ffffff',.22);        // dark accents (burgundy…) lifted so roads stay readable
+ const sk=document.body.classList.contains('sk-star')?'#081022':document.body.classList.contains('sk-aurora')?'#051419':null;
+ const c=store.get(bgK('c'),'def');let g=null;if(c!=='def'){const pr=/^#[0-9a-f]{6}$/i.test(c)?c:c.split(',')[0];g=mixC(pr,'#000000',.05)}
+ g=g||sk||mixC('#07080B',acc,.06);if(lumC(g)>.12)g=mixC(g,'#000000',.6);
+ const ink=(bs.getPropertyValue('--ink')||'#ECEAF0').trim();
+ return {g,acc,sec:mixC(acc,g,.28),minor:mixC(mixC('#8C93A8',acc,.2),g,.42),water:mixC(g,'#2A5BC0',.32),bld:mixC(g,'#ffffff',.06),park:mixC(g,'#2E8A5A',.12),ink:hx(ink)?ink:'#ECEAF0'}};
+const tuneTheme=()=>{const P=mapPal(),sp=(id,k,v)=>{try{gmap.setPaintProperty(id,k,v)}catch(e){}};
+ gmap.getStyle().layers.forEach(l=>{const id=l.id,sl=l['source-layer']||'',k=id+' '+sl;
+  if(l.type==='background')sp(id,'background-color',P.g);
+  else if(l.type==='fill'){if(/water/.test(k))sp(id,'fill-color',P.water);else if(/build/.test(k)){sp(id,'fill-color',P.bld);sp(id,'fill-outline-color',mixC(P.bld,'#ffffff',.05))}
+   else if(/park|green|wood|grass|landcover|forest/.test(k))sp(id,'fill-color',P.park);else sp(id,'fill-color',P.g)}
+  else if(l.type==='line'){if(/water|river|stream/.test(k)){sp(id,'line-color',P.water);return}
+   if(/boundary/.test(k)){sp(id,'line-color',P.acc+'40');return}
+   if(!/road|highway|transport|bridge|tunnel/.test(k)||/rail|path|ferry|aeroway|pier/.test(id))return;
+   if(/casing/.test(id)){sp(id,'line-color',P.g);return}
+   if(/motorway|trunk|primary|major/.test(id))sp(id,'line-color',P.acc);
+   else if(/secondary|tertiary|link|subtle/.test(id))sp(id,'line-color',P.sec);
+   else sp(id,'line-color',P.minor)}
+  else if(l.type==='symbol'){sp(id,'text-color',/place|locality|city|town|country|region/.test(id)?P.ink:mixC(P.ink,P.g,.18));sp(id,'text-halo-color',P.g);sp(id,'text-halo-width',1.4)}})};
+const mapThemed=()=>store.get('ob_mapth','1')==='1';
+window.retuneMap=()=>retuneMap();const retuneMap=()=>{try{if(gmap&&mapKind==='dark'&&gmap.isStyleLoaded()){(gmapOff?tuneOff:tuneGL)();if(mapThemed())tuneTheme()}}catch(e){}};
 const tuneOff=()=>{const sp=(id,k,v)=>{try{gmap.setPaintProperty(id,k,v)}catch(e){}},W=(a,b,c)=>['interpolate',['exponential',1.5],['zoom'],10,a,14,b,18,c];
  gmap.getStyle().layers.forEach(l=>{const id=l.id;if(l.type==='symbol'){sp(id,'text-color',/places_(locality|region|country)/.test(id)?'#F4F1FA':'#C9C6D2');sp(id,'text-halo-color','#0d0f14');sp(id,'text-halo-width',1.4);return}
   if(l.type!=='line'||!/^roads_/.test(id)||/casing|rail|runway|taxiway|pier/.test(id))return;
@@ -1268,7 +1295,7 @@ const liveGL=(la,ln,hd)=>{gPos=[la,ln];
  if(!gmap&&OMAP.ok&&!OMAP.ready&&offIn(la,ln)){pendingLive=[la,ln,hd];if(!OMAP.busy){OMAP.busy=true;offPrep().catch(()=>{OMAP.ok=false}).then(()=>{OMAP.busy=false;if(pendingLive)live.apply(null,pendingLive)})}return}
  if(!gmap){try{gmapOff=offWant();$('live').style.display='block';
    gmap=new maplibregl.Map({container:'live',style:styleOf((typeof mapWantLight==='function'&&mapWantLight())?(mapKind='light'):(mapKind='dark')),center:[ln,la],zoom:autoZv(lastKmh),attributionControl:{compact:true},pitchWithRotate:false,dragRotate:false,fadeDuration:0});
-   gmap.on('style.load',()=>{if(mapKind==='dark')(gmapOff?tuneOff:tuneGL)()});gmap.on('data',e=>{if(e&&e.tile){gTileAt=Date.now();gTilesN++}});gmap.on('error',e=>{try{if(gmapOff)gErrOff++;window.__mapErr=(gmapOff?'محفوظة: ':'نت: ')+String(e&&e.error&&e.error.message||e).slice(0,120)}catch(x){}});gmap.on('dragstart',()=>{follow=false;setTimeout(()=>follow=true,15000)});
+   gmap.on('style.load',()=>{if(mapKind==='dark'){(gmapOff?tuneOff:tuneGL)();if(mapThemed())tuneTheme()}});gmap.on('data',e=>{if(e&&e.tile){gTileAt=Date.now();gTilesN++}});gmap.on('error',e=>{try{if(gmapOff)gErrOff++;window.__mapErr=(gmapOff?'محفوظة: ':'نت: ')+String(e&&e.error&&e.error.message||e).slice(0,120)}catch(x){}});gmap.on('dragstart',()=>{follow=false;setTimeout(()=>follow=true,15000)});
    const el=document.createElement('div');el.className='me';el.innerHTML='<i></i>';gmk=new maplibregl.Marker({element:el}).setLngLat([ln,la]).addTo(gmap)}
   catch(e){glFail=true;gmap=null;$('live').innerHTML='';loadMapLib();pendingLive=[la,ln,hd];return}}
  gmk.setLngLat([ln,la]);if(hd!=null&&!isNaN(hd)){const i=gmk.getElement().querySelector('i');if(i)i.style.transform='rotate('+hd+'deg)'}
@@ -1704,6 +1731,7 @@ $('offDel').addEventListener('click',async()=>{try{await (await caches.open(OMAP
 // the old copy inside the app (from the first version of this feature) is no longer used
 try{if(window.ObsSys&&ObsSys.size&&+ObsSys.size('west.pmtiles')>0)ObsSys.remove('west.pmtiles')}catch(e){}
 offProbe().then(()=>{offUI();mapFollow()});
+$('mapTh').checked=mapThemed();$('mapTh').addEventListener('change',e=>{store.set('ob_mapth',e.target.checked?'1':'0');retuneMap()});
 $('mapAuto').checked=store.get('ob_mapauto','1')==='1';$('mapAuto').addEventListener('change',e=>{store.set('ob_mapauto',e.target.checked?'1':'0');mapFollow()});
 
 
@@ -2148,7 +2176,7 @@ const setMapStyle=()=>{const k=store.get('ob_mapstyle','vec');document.body.clas
 $('mapSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const was=store.get('ob_mapstyle','vec');store.set('ob_mapstyle',b.dataset.k);setMapStyle();if((was==='vec')!==(b.dataset.k==='vec'))obReload()});setMapStyle();
 // ready-made themes
 const TH={royal:{n:'#7A2333',d:'#E3C58A',t:'leather',f:'El Messiri'},sport:{n:'#C0392B',d:'#C0392B',t:'carbon',f:'IBM Plex Sans Arabic'},classic:{n:'#B8873A',d:'#E3C58A',t:'metal',f:'Reem Kufi'},star:{n:'#C9B37E',d:'#C9B37E',t:'none',f:'El Messiri'},aurora:{n:'#2ED3C4',d:'#2ED3C4',t:'none',f:'Readex Pro'}};
-const setSkin=()=>{const t=store.get('ob_theme','');['star','aurora'].forEach(x=>document.body.classList.toggle('sk-'+x,t===x))};setSkin();
+const setSkin=()=>{setTimeout(()=>window.retuneMap&&window.retuneMap(),50);const t=store.get('ob_theme','');['star','aurora'].forEach(x=>document.body.classList.toggle('sk-'+x,t===x))};setSkin();
 $('thSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=TH[b.dataset.t];store.set('ob_g_night',t.n);store.set('ob_g_day',t.d);store.set('ob_tex',t.t);store.set('ob_font',t.f);store.set('ob_theme',b.dataset.t);setGlow();setTex();setFont();setSkin();showTheme()});
 const showTheme=()=>document.querySelectorAll('#thSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===store.get('ob_theme','')));showTheme();
 // standby
@@ -2371,7 +2399,7 @@ $('setBtn').addEventListener('click',showHist);
   if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';setTimeout(()=>{try{$('mapMsgS').textContent+=' · ['+[navigator.onLine?'ن1':'ن0',offHas()?'م1':'م0',OMAP.ok?'ق1':'ق0',OMAP.ready?'ج1':'ج0',gmapOff?'مح':'نت',OMAP.force?'ف1':'ف0',OMAP.bad?'خ1':'خ0','ط'+gTilesN,'أ'+gErrOff].join(' ')+'] '+(window.__mapErr||'')}catch(e){}},0);$('mapMsgS').textContent=(!OMAP.ok)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
   m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='89';
+const APPV='90';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)obReload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});

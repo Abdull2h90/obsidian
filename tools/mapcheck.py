@@ -8,7 +8,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1280,'height':720},geolocation={'latitude':21.2142,'longitude':41.6331},permissions=['geolocation'])
     pg=ctx.new_page();errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.add_init_script("try{localStorage.setItem('ob_wel','0');localStorage.setItem('ob_mapstyle','vec');localStorage.setItem('ob_mapauto','0');localStorage.setItem('ob_theme','star')}catch(e){}")
+    pg.add_init_script("try{localStorage.setItem('ob_wel','0');localStorage.setItem('ob_mapstyle','vec');localStorage.setItem('ob_mapauto','0');localStorage.setItem('ob_theme','star');localStorage.setItem('ob_g_night','#C9B37E');localStorage.setItem('ob_bgc_','#060B1A,#13224A');localStorage.setItem('ob_mode','night')}catch(e){}")
     pg.goto('https://abdull2h90.github.io/obsidian/');pg.wait_for_timeout(8000);pg.reload();pg.wait_for_timeout(12000)
     print('1 online',st(pg),flush=True);pg.screenshot(path='shots/1_online.png')
     pg.evaluate("document.getElementById('setBtn').click()");pg.wait_for_timeout(500);pg.evaluate("shTab('map')");pg.wait_for_timeout(300)
