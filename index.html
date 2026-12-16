@@ -1234,22 +1234,29 @@ const tuneGL=()=>{const L2=gmap.getStyle().layers,sp=(id,k,v)=>{try{gmap.setPain
    else{sp(id,'line-color','#8A8F9A');sp(id,'line-width',W(.6,1.8,8))}
    sp(id,'line-opacity',1)}
   else if(l.type==='symbol'){sp(id,'text-color','#E4E1EA');sp(id,'text-halo-color','#0d0f14');sp(id,'text-halo-width',1.4)}})};
-// map without internet: the Makkah-region map file kept on the screen (downloaded once from settings)
-const OMAP={url:'https://github.com/Abdull2h90/obsidian/releases/download/map-data/west.pmtiles',name:'west.pmtiles',size:30870459,box:[38.9,20.4,42.6,22.6],ok:false,ready:false,busy:false};
-const offFile=new URL('_local/west.pmtiles',location.href).href;
-const offHas=()=>{try{return !!(window.ObsSys&&ObsSys.size&&+ObsSys.size(OMAP.name)>1e6)}catch(e){return false}};
+// map without internet: the region map is saved inside the page's own storage (downloaded once from settings),
+// then read piece by piece straight from that storage, so it needs nothing from the app and no internet.
+const OMAP={file:'region.pmtiles',size:43862183,box:[38.6,19.8,43.2,23.2],ok:false,ready:false,busy:false,has:false};
+const OMAPC='obsidian-offmap',offKey=()=>new URL('offline/'+OMAP.file,location.href).href;
+const offHas=()=>OMAP.has;
 const offIn=(la,ln)=>ln>=OMAP.box[0]&&ln<=OMAP.box[2]&&la>=OMAP.box[1]&&la<=OMAP.box[3];
-const offProbe=()=>offHas()?fetch(offFile,{headers:{Range:'bytes=0-6'},cache:'no-store'}).then(r=>r.text()).then(t=>{OMAP.ok=t.slice(0,7)==='PMTiles';return OMAP.ok}).catch(()=>OMAP.ok=false):Promise.resolve(OMAP.ok=false);
-const offPrep=async()=>{if(OMAP.ready)return;const m=await import(offBase+'pmtiles.js');maplibregl.addProtocol('pmtiles',new m.Protocol().tile);
- for(const k of ['dark','light']){const j=await (await fetch(offBase+'style-'+k+'.json')).json();j.glyphs=offBase+'fonts/{fontstack}/{range}.pbf';j.sprite=offBase+'sprites/'+k;j.sources.protomaps.url='pmtiles://'+offFile;OMAP['st_'+k]=j}
- try{const P=new m.PMTiles(offFile),la=(gPos||[21.27,40.9])[0],ln=(gPos||[21.27,40.9])[1],z=12,n=1<<z,x=Math.floor((ln+180)/360*n),
-   y=Math.floor((1-Math.log(Math.tan(la*Math.PI/180)+1/Math.cos(la*Math.PI/180))/Math.PI)/2*n),t=await P.getZxy(z,x,y);
-   if(!t||!t.data||!t.data.byteLength)throw new Error('ما فيه بيانات للمكان')}catch(e){OMAP.ok=false;window.__offErr=window.__mapErr='محفوظة: '+String(e&&e.message||e).slice(0,100);throw e}
+let offPM=null,offMod=null;
+const offTile=async(la,ln)=>{const z=12,n=1<<z,x=Math.floor((ln+180)/360*n),y=Math.floor((1-Math.log(Math.tan(la*Math.PI/180)+1/Math.cos(la*Math.PI/180))/Math.PI)/2*n);
+ const t=await offPM.getZxy(z,x,y);if(!t||!t.data||!t.data.byteLength)throw new Error('ما فيه بيانات للمكان')};
+// open the saved file and read one real piece of map, so we only trust it if it truly works
+const offProbe=async()=>{OMAP.ok=false;try{if(!window.caches)throw new Error('التخزين مو متاح');
+  const r=await (await caches.open(OMAPC)).match(offKey());OMAP.has=!!r;if(!r)return false;
+  const b=await r.blob();if(b.size<1e6)throw new Error('الملف ناقص');
+  offMod=offMod||await import(offBase+'pmtiles.js');offPM=new offMod.PMTiles(new offMod.FileSource(new File([b],OMAP.file)));
+  await offTile(21.2142,41.6331);OMAP.ok=true;window.__offErr=''}catch(e){OMAP.ok=false;window.__offErr='محفوظة: '+String(e&&e.message||e).slice(0,100)}
+ return OMAP.ok};
+const offPrep=async()=>{if(OMAP.ready)return;if(!offPM)throw new Error('no file');const pr=new offMod.Protocol();pr.add(offPM);maplibregl.addProtocol('pmtiles',pr.tile);
+ for(const k of ['dark','light']){const j=await (await fetch(offBase+'style-'+k+'.json')).json();j.glyphs=offBase+'fonts/{fontstack}/{range}.pbf';j.sprite=offBase+'sprites/'+k;j.sources.protomaps.url='pmtiles://'+OMAP.file;OMAP['st_'+k]=j}
  OMAP.ready=true};
 let gmapOff=false,gPos=null,gTileAt=0,gErrOff=0,gTilesN=0;
 window.obGmap=()=>gmap;window.obOffZ=z=>{manualZ=Date.now()+6e4;gmap.jumpTo({zoom:z})};window.obOff=()=>({z:gmap&&gmap.getZoom(),ok:OMAP.ok,ready:OMAP.ready,off:gmapOff,gmap:!!gmap,tiles:!!(gmap&&gmap.areTilesLoaded()),pos:gPos});
 const styleOf=k=>gmapOff?OMAP['st_'+k]:'https://tiles.openfreemap.org/styles/'+(k==='light'?'liberty':'dark');
-const offWant=()=>!!(OMAP.ok&&OMAP.ready&&!OMAP.bad&&gPos&&offIn(gPos[0],gPos[1])&&OMAP.force);
+const offWant=()=>!!(OMAP.ok&&OMAP.ready&&!OMAP.bad&&gPos&&offIn(gPos[0],gPos[1])&&(OMAP.force||!navigator.onLine));
 // the saved map, dark: main roads white and thick like the online one
 const tuneOff=()=>{const sp=(id,k,v)=>{try{gmap.setPaintProperty(id,k,v)}catch(e){}},W=(a,b,c)=>['interpolate',['exponential',1.5],['zoom'],10,a,14,b,18,c];
  gmap.getStyle().layers.forEach(l=>{const id=l.id;if(l.type==='symbol'){sp(id,'text-color',/places_(locality|region|country)/.test(id)?'#F4F1FA':'#C9C6D2');sp(id,'text-halo-color','#0d0f14');sp(id,'text-halo-width',1.4);return}
@@ -1673,21 +1680,27 @@ setInterval(mapFollow,3000);setTimeout(mapFollow,1500);
 // saved map: download once on Wi-Fi, then the map works with no internet inside the region
 const offUI=(msg)=>{const has=offHas(),mb=Math.round(OMAP.size/1048576);$('offDel').style.display=has?'':'none';
  $('offDl').textContent=has?'تحديث الخريطة':'تحميل الخريطة';
- $('offInfo').textContent=(msg||(!window.ObsSys||!ObsSys.download?'تحتاج تطبيق Obsidian على الشاشة':has?(OMAP.ok?'✓ الخريطة محفوظة وتشتغل بدون نت · تربة والطائف ومكة وجدة وما حولها':'الخريطة محفوظة، بس الشاشة ما قدرت تقراها · جرّب تقفل التطبيق وتفتحه'):'خريطة تربة والطائف ومكة وجدة وما حولها، محفوظة في الشاشة وتشتغل بدون نت · الحجم '+mb+' ميقا · حمّلها وأنت على واي فاي'))+(!msg&&(window.__offErr||window.__mapErr)?' · آخر خطأ: '+(window.__offErr||window.__mapErr):'')};
-const offAssets=()=>fetch(offBase+'files.json').then(r=>r.json()).then(l=>caches.open('obsidian-offmap').then(c=>Promise.all(l.map(u=>c.add(new URL(u,location.href).href).catch(()=>{})))));
+ const area='مكة وجدة والطائف وتربة ورنية والخرمة والباحة وما حولها';
+ $('offInfo').textContent=(msg||(has?(OMAP.ok?'✓ الخريطة محفوظة وتشتغل بدون نت · '+area:'الخريطة محفوظة بس ما قدرت أقراها · حمّلها مرة ثانية'):'خريطة '+area+'، تنحفظ في الشاشة وتشتغل بدون نت · الحجم '+mb+' ميقا · حمّلها وأنت على واي فاي'))+(!msg&&(window.__offErr||window.__mapErr)?' · آخر خطأ: '+(window.__offErr||window.__mapErr):'')};
+const offAssets=()=>fetch(offBase+'files.json').then(r=>r.json()).then(l=>caches.open(OMAPC).then(c=>Promise.all(l.map(u=>c.add(new URL(u,location.href).href).catch(()=>{})))));
 let offDling=false;
-$('offDl').addEventListener('click',()=>{if(!window.ObsSys||!ObsSys.download){offUI();return}if(offDling)return;
+$('offDl').addEventListener('click',async()=>{if(offDling)return;
  if(!navigator.onLine){offUI('ما فيه نت الحين · شغّل الواي فاي أو نقطة الاتصال وجرّب');return}
- try{if(ObsSys.freeMb&&+ObsSys.freeMb()<OMAP.size/1048576+40){offUI('المساحة ما تكفي · تحتاج تقريباً '+Math.round(OMAP.size/1048576+40)+' ميقا فاضية');return}}catch(e){}
- offDling=true;$('offBarW').style.display='block';$('offBar').style.width='0';offUI('جاري التحميل… خلّ الشاشة شغالة');offAssets().catch(()=>{});
- try{ObsSys.download(OMAP.url,OMAP.name)}catch(e){offDling=false;offUI('ما قدرت أبدأ التحميل')}});
-$('offDel').addEventListener('click',()=>{try{ObsSys.remove(OMAP.name)}catch(e){}OMAP.ok=false;if(gmapOff){gmapOff=false;try{gmap.setStyle(styleOf(mapKind))}catch(e){}}offUI()});
-const prevDl=window.obsDl;window.obsDl=d=>{try{if(prevDl)prevDl(d)}catch(e){}if(!d||d.name!==OMAP.name)return;
- const t=d.total>0?d.total:OMAP.size,pc=Math.min(100,Math.round(d.done*100/t));$('offBar').style.width=pc+'%';
- if(!d.end){offUI('جاري التحميل… '+pc+'% ('+Math.round(d.done/1048576)+' من '+Math.round(t/1048576)+' ميقا)');return}
- offDling=false;setTimeout(()=>$('offBarW').style.display='none',1500);
- if(d.ok)offProbe().then(ok=>{offUI(ok?'✓ تم! الخريطة صارت تشتغل بدون نت':'تحمّلت، بس الشاشة ما قدرت تقراها · قفل التطبيق وافتحه');mapFollow()});
- else offUI('التحميل انقطع · تأكد من النت وجرّب مرة ثانية')};
+ try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(e.quota&&e.quota-e.usage<OMAP.size+20e6){offUI('المساحة ما تكفي');return}}}catch(e){}
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ offDling=true;$('offBarW').style.display='block';$('offBar').style.width='0';offUI('جاري التحميل… خلّ الشاشة شغالة');
+ try{await offAssets();const r=await fetch(offKey()+'?d='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);
+  const t=+r.headers.get('content-length')||OMAP.size,rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;const pc=Math.min(100,Math.round(got*100/t));$('offBar').style.width=pc+'%';offUI('جاري التحميل… '+pc+'% ('+Math.round(got/1048576)+' من '+Math.round(t/1048576)+' ميقا)')}
+  const blob=new Blob(parts);parts.length=0;if(blob.size<t*0.98)throw new Error('انقطع');
+  await (await caches.open(OMAPC)).put(offKey(),new Response(blob,{headers:{'Content-Type':'application/octet-stream'}}));
+  OMAP.ready=false;try{window.ObsSys&&ObsSys.remove&&ObsSys.remove('west.pmtiles')}catch(e){}
+  const ok=await offProbe();offUI(ok?'✓ تم! الخريطة صارت تشتغل بدون نت':'تحمّلت بس ما قدرت أقراها · '+(window.__offErr||''));if(ok&&window.maplibregl&&!OMAP.ready)offPrep().catch(()=>{});mapFollow()}
+ catch(e){offUI('التحميل انقطع · تأكد من النت وجرّب مرة ثانية')}
+ offDling=false;setTimeout(()=>$('offBarW').style.display='none',1500)});
+$('offDel').addEventListener('click',async()=>{try{await (await caches.open(OMAPC)).delete(offKey())}catch(e){}OMAP.ok=false;OMAP.has=false;if(gmapOff){gmapOff=false;try{gmap.setStyle(styleOf(mapKind))}catch(e){}}offUI()});
+// the old copy inside the app (from the first version of this feature) is no longer used
+try{if(window.ObsSys&&ObsSys.size&&+ObsSys.size('west.pmtiles')>0)ObsSys.remove('west.pmtiles')}catch(e){}
 offProbe().then(()=>{offUI();mapFollow()});
 $('mapAuto').checked=store.get('ob_mapauto','1')==='1';$('mapAuto').addEventListener('change',e=>{store.set('ob_mapauto',e.target.checked?'1':'0');mapFollow()});
 
@@ -2353,10 +2366,10 @@ $('setBtn').addEventListener('click',showHist);
   // online map stuck → use the saved one; saved one stuck while online → back to the online map
   if(gmap&&bad>=2&&gPos&&offIn(gPos[0],gPos[1])){if(!gmapOff&&OMAP.ok&&OMAP.ready&&!OMAP.bad&&!OMAP.force){OMAP.force=true;bad=0;mapFollow();const n0=gTilesN;setTimeout(()=>{if(gmapOff&&gTilesN===n0){OMAP.bad=true;OMAP.force=false;window.__mapErr=window.__mapErr||'محفوظة: ما طلعت أي قطعة';mapFollow()}},10000)}else if(gmapOff&&navigator.onLine&&gErrOff>=3){OMAP.bad=true;bad=0;mapFollow()}}
   const show=bad>=3&&r.width>80&&r.height>80;
-  if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';setTimeout(()=>{try{$('mapMsgS').textContent+=' · ['+[navigator.onLine?'ن1':'ن0',offHas()?'م1':'م0',OMAP.ok?'ق1':'ق0',OMAP.ready?'ج1':'ج0',gmapOff?'مح':'نت',OMAP.force?'ف1':'ف0',OMAP.bad?'خ1':'خ0','ط'+gTilesN,'أ'+gErrOff].join(' ')+'] '+(window.__mapErr||'')}catch(e){}},0);$('mapMsgS').textContent=(!OMAP.ok&&window.ObsSys&&ObsSys.download)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
+  if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';setTimeout(()=>{try{$('mapMsgS').textContent+=' · ['+[navigator.onLine?'ن1':'ن0',offHas()?'م1':'م0',OMAP.ok?'ق1':'ق0',OMAP.ready?'ج1':'ج0',gmapOff?'مح':'نت',OMAP.force?'ف1':'ف0',OMAP.bad?'خ1':'خ0','ط'+gTilesN,'أ'+gErrOff].join(' ')+'] '+(window.__mapErr||'')}catch(e){}},0);$('mapMsgS').textContent=(!OMAP.ok)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
   m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='86';
+const APPV='87';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)obReload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});

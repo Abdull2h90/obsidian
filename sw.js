@@ -1,5 +1,5 @@
 // Obsidian offline cache: the page and its libraries load without internet; map tiles already seen stay available.
-const V='obsidian-v86', TILES='obsidian-tiles', OFFMAP='obsidian-offmap', MAX_TILES=1500;
+const V='obsidian-v87', TILES='obsidian-tiles', OFFMAP='obsidian-offmap', MAX_TILES=6000;
 const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./adhan.mp3','./tone-calm.mp3','./tone-soft.mp3','./thumbs/base.jpg','./thumbs/mishkat.jpg','./thumbs/sukoon.jpg','./thumbs/ufuq.jpg','./thumbs/sky.jpg','./thumbs/sport.jpg','./thumbs/classic.jpg','./thumbs/dunes.jpg','./thumbs/hyper.jpg','./thumbs/sadu.jpg','./thumbs/paper.jpg','./thumbs/glass.jpg','./intro/navy.mp4','./intro/silver.mp4','./intro/rise.mp4','./intro/earth.mp4','./intro/moon.mp4','./intro/navy.jpg','./intro/silver.jpg','./intro/rise.jpg','./intro/earth.jpg','./intro/moon.jpg','./intro/classic.jpg',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
@@ -12,6 +12,8 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
  // the saved region map lives inside the app; the app hands it over directly
  if(u.origin===location.origin&&u.pathname.includes('/_local/'))return;
  // map library, map fonts and styles for the saved map: kept in their own cache so updates don't wipe them
+ // the region map file is saved by the page itself, never copied here
+ if(u.pathname.endsWith('.pmtiles'))return;
  if(u.origin===location.origin&&u.pathname.includes('/offline/')){e.respondWith(caches.match(r).then(hit=>{const net=fetch(r).then(res=>{if(res.ok){const cl=res.clone();caches.open(OFFMAP).then(c=>c.put(r,cl))}return res});if(hit){net.catch(()=>{});return hit}return net}));return}
  // opening clips: kept whole in the cache and served in the pieces the video player asks for, so they play offline
  if(u.origin===location.origin&&u.pathname.endsWith('.mp4')){e.respondWith((async()=>{const c=await caches.open(V),key=new Request(u.origin+u.pathname);let full=await c.match(key);
