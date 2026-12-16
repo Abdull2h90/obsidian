@@ -25,5 +25,7 @@ with sync_playwright() as p:
         print('4',name,st(pg),flush=True);pg.screenshot(path=f'shots/4_{name}.png')
     pg.evaluate("obLay('sky')");pg.wait_for_timeout(9000);print('5 sky',st(pg));pg.screenshot(path='shots/5_sky.png')
     pg.reload();pg.wait_for_timeout(15000);print('6 reload offline',st(pg));pg.screenshot(path='shots/6_reload.png')
+    pg.evaluate("localStorage.setItem('ob_mapstyle','inv')");pg.reload();pg.wait_for_timeout(15000)
+    print('7 dim colour offline',st(pg),pg.evaluate('!!window.maplibregl'));pg.screenshot(path='shots/7_inv.png')
     print('errors',errs[:10])
     b.close()
