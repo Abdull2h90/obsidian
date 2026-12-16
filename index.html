@@ -865,6 +865,56 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 .sw label.bgc{display:block;width:44px;height:44px;border-radius:22px;border:2px dashed rgba(255,255,255,.35);background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);opacity:.85}
 .sw label.bgc input{opacity:0;width:100%;height:100%}
 
+/* travel road: day strip on the map + calm night screen */
+#tvStrip{position:absolute;left:262px;right:16px;bottom:16px;z-index:6;padding:12px 22px 10px;border-radius:20px;background:linear-gradient(180deg,rgba(14,20,40,.93),rgba(6,9,20,.95));border:1px solid color-mix(in srgb,var(--glow) 40%,transparent);box-shadow:0 12px 30px rgba(0,0,0,.5);color:#EFE9DC;cursor:pointer}
+#tvStrip.narrow{left:12px;right:12px;bottom:104px}
+#tvStrip .th{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:#A89F8A}#tvStrip .th b{font-size:22px;color:#F7EDD3;font-weight:500}#tvStrip .th i{font-style:normal;color:var(--glow)}
+.tsl,.tvl{position:relative;height:2px;background:rgba(201,179,126,.2);margin:16px 8px 6px}
+.tsl i,.tvl i{position:absolute;right:0;top:-1px;height:4px;border-radius:2px;background:linear-gradient(270deg,rgba(201,179,126,.25),#F1E1B8)}
+.tsl b,.tvl b{position:absolute;top:50%;width:10px;height:10px;margin:-5px -5px 0 0;border-radius:50%;background:#0b1330;border:1.5px solid rgba(201,179,126,.7)}
+.tsl b.e,.tvl b.e{width:14px;height:14px;margin:-7px -7px 0 0;border:2px solid #E9D6A5}
+.tsl s,.tvl s{position:absolute;top:50%;width:20px;height:20px;margin:-10px -10px 0 0;border-radius:50%;display:grid;place-items:center;font-size:10px;text-decoration:none;background:#0b1330;border:1px solid rgba(201,179,126,.5)}
+.tsl em,.tvl em{position:absolute;top:50%;width:15px;height:15px;margin:-7.5px -7.5px 0 0;border-radius:50%;background:#F7EDD3;box-shadow:0 0 14px #E9D6A5,0 0 0 6px rgba(233,214,165,.12)}
+.tsn,.tvn{position:relative;height:30px;margin:0 8px;font-size:13px;color:#8F8775}
+.tsn span,.tvn span{position:absolute;top:4px;transform:translateX(50%);white-space:nowrap;text-align:center}
+.tsn span:first-child,.tvn span:first-child{transform:none}.tsn span:last-child,.tvn span:last-child{transform:translateX(100%)}
+.tsn small,.tvn small{display:block;font-size:11px;color:#6E6757}
+#tvFull{position:absolute;inset:0;z-index:58;display:none;color:#EFE9DC;overflow:hidden;background:#02040b}
+#tvFull.on{display:block}
+#tvFull .tvbg{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,#0b1536 0%,#050a1c 45%,#02040b 80%)}
+#tvFull .tvstars{position:absolute;inset:0 0 55% 0;opacity:.8;background:radial-gradient(1px 1px at 12% 20%,#fff9,transparent),radial-gradient(1px 1px at 30% 8%,#fff7,transparent),radial-gradient(1.5px 1.5px at 70% 14%,#fffb,transparent),radial-gradient(1px 1px at 85% 30%,#fff8,transparent),radial-gradient(1px 1px at 55% 22%,#fff6,transparent),radial-gradient(1.3px 1.3px at 92% 6%,#fffa,transparent),radial-gradient(1px 1px at 6% 36%,#fff7,transparent),radial-gradient(1px 1px at 42% 32%,#fff5,transparent),radial-gradient(1px 1px at 63% 5%,#fff8,transparent),radial-gradient(1px 1px at 22% 30%,#fff6,transparent)}
+#tvFull .tvm{position:absolute;inset:0;display:none}
+#tvFull[data-v=map] .tvm{display:block}
+#tvFull .tvm #live{position:absolute!important;inset:0!important;display:block!important;border-radius:0!important}
+#tvFull[data-v=map] .tvstars{z-index:1;inset:0 0 72% 0}
+#tvFull .tvui{position:absolute;inset:0;z-index:2;pointer-events:none}
+#tvFull .tvui button{pointer-events:auto}
+#tvFull[data-v=map] .tvui:before{content:'';position:absolute;left:0;right:0;top:0;height:34%;background:linear-gradient(180deg,#01030a 0%,rgba(5,13,36,.85) 55%,transparent 100%)}
+#tvFull .tvfade{position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(0deg,#03050f 0%,rgba(3,5,15,.95) 55%,transparent 100%)}
+#tvFull .tvmoon{position:absolute;top:70px;right:150px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 32% 40%,transparent 52%,#EDE2C4 53%);filter:drop-shadow(0 0 14px rgba(237,226,196,.5))}
+#tvFull .tvd{position:absolute;left:0;right:0;bottom:0;width:100%;height:260px}
+#tvFull .tvtop{position:absolute;top:24px;left:44px;right:44px;display:flex;justify-content:space-between;align-items:center;font-size:17px;color:#8F8775}
+#tvFull .tvtop b{color:#D9CCA8;font-weight:500}
+#tvFull .tvclk{font-size:26px;font-weight:200;letter-spacing:8px;color:#E9DDBD}
+#tvFull .tvtop button{font:inherit;font-size:15px;color:#BDB4A0;background:rgba(8,14,32,.6);border:1px solid rgba(201,179,126,.3);border-radius:18px;padding:8px 16px;min-height:40px}
+#tvFull .tvhead{position:absolute;top:76px;left:0;right:0;text-align:center}
+#tvFull[data-v=horizon] .tvhead{top:140px}
+#tvFull .tvhead .k{font-size:15px;letter-spacing:.3em;color:#8F8775}
+#tvFull .tvhead .c{font-size:46px;font-weight:400;line-height:1.15;color:#F7EDD3;text-shadow:0 0 30px rgba(233,214,165,.3)}
+#tvFull[data-v=horizon] .tvhead .c{font-size:76px;font-weight:300}
+#tvFull .tvhead .s{display:flex;justify-content:center;gap:28px;margin-top:4px;font-size:18px;color:#A89F8A}
+#tvFull .tvhead .s b{font-size:24px;font-weight:500;color:#EDE2C4;margin-left:3px}
+#tvFull[data-v=horizon] .tvhead .s b{font-size:30px;font-weight:400}
+#tvFull .tvtrip{position:absolute;left:110px;right:110px;bottom:150px}
+#tvFull[data-v=horizon] .tvtrip{bottom:auto;top:400px;left:120px;right:120px}
+#tvFull .tvbot{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;align-items:flex-end;gap:56px}
+#tvFull .tq{text-align:center}#tvFull .tq .k{font-size:13px;color:#7A735F}#tvFull .tq .v{font-size:22px;color:#DCD0AE}#tvFull .tq small{font-size:13px;color:#8F8775}
+#tvFull .tvspd .n{font-size:62px;line-height:1;font-weight:200;color:#F7EDD3;text-align:center}#tvFull .tvspd .u{font-size:13px;color:var(--glow);text-align:center}
+#tvFull .tvspd.over .n{color:#FFB4A0}
+#tvFull .tvlim{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;border:4px solid #C9B37E;font-size:17px;color:#F1E4C3}
+#tvFull .tvsw{position:absolute;bottom:34px;left:40px;display:flex;align-items:center;gap:6px;font-size:14px;color:#8F8775;pointer-events:auto}
+#tvFull .tvsw button{width:44px;height:44px;border-radius:22px;font-size:24px;line-height:1;color:#D9CCA8;background:rgba(8,14,32,.6);border:1px solid rgba(201,179,126,.3)}
+#tvFull .tvsw span{min-width:64px;text-align:center}
 </style>
 <div id="standby" role="dialog" aria-label="وضع الانتظار"><div class="orb"></div>
 <svg id="sbRing" viewBox="0 0 560 560" aria-hidden="true"><circle cx="280" cy="280" r="270" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="2"></circle><circle id="sbSec" cx="280" cy="280" r="270" fill="none" stroke="var(--glow)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1696" stroke-dashoffset="1696" transform="rotate(-90 280 280)" style="filter:drop-shadow(0 0 6px var(--glow))"></circle></svg>
@@ -1001,6 +1051,10 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 <label class="chk"><input type="checkbox" id="adBarOn" checked> وأنا أسوق: شريط صغير فوق بدل الشاشة الكاملة</label><div id="adInfo" class="hist">يشتغل صوت الأذان المدمج، أو المقطع اللي تختاره أنت</div></div>
 </section>
 <section data-tab="drive" aria-label="القيادة والرحلات">
+<div class="grp"><div class="gt">طريق السفر</div><div class="hist">لين تطلع من مدينة لمدينة على طريق رئيسي، الشاشة تعرف لحالها (بدون نت) وتبين لك المدينة اللي قدامك وكم باقي ومتى توصل</div>
+<label class="chk"><input type="checkbox" id="tvOn" checked> شغّل ميزة طريق السفر</label>
+<label class="chk"><input type="checkbox" id="tvStripOn" checked> شريط السفر على الخريطة</label>
+<div class="hist">بالليل يسألك إذا تبي شاشة الطريق الكاملة، وتبدّل بين شكل «الخريطة» و«الأفق» بالأسهم تحت</div></div>
 <div class="grp"><div class="gt">أثناء السواقة</div><label for="limIn">تنبيه السرعة (كم/س) — 0 يوقفه</label><input id="limIn" class="fld" type="number" inputmode="numeric" min="0" max="250" step="10"><label class="chk"><input type="checkbox" id="restOn" checked> تذكير بالاستراحة بعد كل ساعتين سواقة متواصلة</label><label class="chk"><input type="checkbox" id="dustOn" checked> تنبيه إذا فيه غبار أو ضباب والرؤية ضعيفة</label></div>
 <div class="grp"><div class="gt">وضع الحارس</div><div class="hist">لما تعطي السيارة للمغسلة أو الفاليه: يخفي معلوماتك، ويقفل الإعدادات برمز، ويسجّل لك المسافة وأعلى سرعة والوقفات</div><button id="valGo" class="chip" style="height:48px;padding:0 22px;border-radius:24px;margin-top:10px">فعّل وضع الحارس</button></div>
 <div class="grp"><div class="gt">المنزل</div><input id="homeName" class="fld" type="text" maxlength="20" placeholder="اسم المنزل (اختياري)، مثال: منزل العائلة"><button id="setHome" class="bigbtn chip" style="width:100%;margin-top:8px">احفظ موقعي الحالي كمنزل</button><div id="homeInfo" class="hist"></div><label class="chk"><input type="checkbox" id="arOn" checked> ملخص الرحلة لما توصل المنزل</label></div>
@@ -1295,10 +1349,11 @@ const liveGL=(la,ln,hd)=>{gPos=[la,ln];
  if(!gmap&&OMAP.ok&&!OMAP.ready&&offIn(la,ln)){pendingLive=[la,ln,hd];if(!OMAP.busy){OMAP.busy=true;offPrep().catch(()=>{OMAP.ok=false}).then(()=>{OMAP.busy=false;if(pendingLive)live.apply(null,pendingLive)})}return}
  if(!gmap){try{gmapOff=offWant();$('live').style.display='block';
    gmap=new maplibregl.Map({container:'live',style:styleOf((typeof mapWantLight==='function'&&mapWantLight())?(mapKind='light'):(mapKind='dark')),center:[ln,la],zoom:autoZv(lastKmh),attributionControl:{compact:true},pitchWithRotate:false,dragRotate:false,fadeDuration:0});
-   gmap.on('style.load',()=>{if(mapKind==='dark'){(gmapOff?tuneOff:tuneGL)();if(mapThemed())tuneTheme()}});gmap.on('data',e=>{if(e&&e.tile){gTileAt=Date.now();gTilesN++}});gmap.on('error',e=>{try{if(gmapOff)gErrOff++;window.__mapErr=(gmapOff?'محفوظة: ':'نت: ')+String(e&&e.error&&e.error.message||e).slice(0,120)}catch(x){}});gmap.on('dragstart',()=>{follow=false;setTimeout(()=>follow=true,15000)});
+   gmap.on('style.load',()=>{if(mapKind==='dark'){(gmapOff?tuneOff:tuneGL)();if(mapThemed())tuneTheme()}try{document.dispatchEvent(new Event('obStyle'))}catch(e){}});gmap.on('data',e=>{if(e&&e.tile){gTileAt=Date.now();gTilesN++}});gmap.on('error',e=>{try{if(gmapOff)gErrOff++;window.__mapErr=(gmapOff?'محفوظة: ':'نت: ')+String(e&&e.error&&e.error.message||e).slice(0,120)}catch(x){}});gmap.on('dragstart',()=>{follow=false;setTimeout(()=>follow=true,15000)});
    const el=document.createElement('div');el.className='me';el.innerHTML='<i></i>';gmk=new maplibregl.Marker({element:el}).setLngLat([ln,la]).addTo(gmap)}
   catch(e){glFail=true;gmap=null;$('live').innerHTML='';loadMapLib();pendingLive=[la,ln,hd];return}}
  gmk.setLngLat([ln,la]);if(hd!=null&&!isNaN(hd)){const i=gmk.getElement().querySelector('i');if(i)i.style.transform='rotate('+hd+'deg)'}
+ if(window.tvMapOn){gmap.easeTo({center:[ln,la],zoom:Date.now()>manualZ?12.9:gmap.getZoom(),bearing:window.tvBrg||0,pitch:62,duration:900});return}
  const z=Date.now()>manualZ?autoZv(lastKmh):gmap.getZoom();if(follow)gmap.easeTo({center:[ln,la],zoom:z,duration:800})};
 const live=(la,ln,hd)=>{if(wantVec()){if(!window.maplibregl){pendingLive=[la,ln,hd];loadGL();return}return liveGL(la,ln,hd)}
  if(typeof L==='undefined'){pendingLive=[la,ln,hd];loadMapLib();return}
@@ -1732,6 +1787,7 @@ $('offDel').addEventListener('click',async()=>{try{await (await caches.open(OMAP
 try{if(window.ObsSys&&ObsSys.size&&+ObsSys.size('west.pmtiles')>0)ObsSys.remove('west.pmtiles')}catch(e){}
 offProbe().then(()=>{offUI();mapFollow()});
 $('mapTh').checked=mapThemed();$('mapTh').addEventListener('change',e=>{store.set('ob_mapth',e.target.checked?'1':'0');retuneMap()});
+$('tvOn').checked=store.get('ob_tv','1')==='1';$('tvOn').addEventListener('change',e=>store.set('ob_tv',e.target.checked?'1':'0'));$('tvStripOn').checked=store.get('ob_tvstrip','1')==='1';$('tvStripOn').addEventListener('change',e=>store.set('ob_tvstrip',e.target.checked?'1':'0'));
 $('mapAuto').checked=store.get('ob_mapauto','1')==='1';$('mapAuto').addEventListener('change',e=>{store.set('ob_mapauto',e.target.checked?'1':'0');mapFollow()});
 
 
@@ -2399,7 +2455,7 @@ $('setBtn').addEventListener('click',showHist);
   if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';setTimeout(()=>{try{$('mapMsgS').textContent+=' · ['+[navigator.onLine?'ن1':'ن0',offHas()?'م1':'م0',OMAP.ok?'ق1':'ق0',OMAP.ready?'ج1':'ج0',gmapOff?'مح':'نت',OMAP.force?'ف1':'ف0',OMAP.bad?'خ1':'خ0','ط'+gTilesN,'أ'+gErrOff].join(' ')+'] '+(window.__mapErr||'')}catch(e){}},0);$('mapMsgS').textContent=(!OMAP.ok)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
   m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='91';
+const APPV='92';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)obReload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -2414,6 +2470,123 @@ shTab(store.get('ob_stab','look'));
 $('setBtn').addEventListener('click',()=>{shTab(store.get('ob_stab','look'));$('panel').classList.add('open')});
 $('closeBtn').addEventListener('click',()=>$('panel').classList.remove('open'));
 $('panel').addEventListener('click',e=>{if(e.target.id==='panel')$('panel').classList.remove('open')});
+
+// ───── travel road: spots a trip between cities (no internet needed), shows a strip by day, offers a calm full screen at night ─────
+(()=>{
+const $=id=>document.getElementById(id),R=Math.PI/180;
+const on=()=>store.get('ob_tv','1')==='1';
+let PL=null,PO=null;
+const loadData=()=>{if(PL)return;PL=[];PO=[];
+ fetch('offline/places.json').then(r=>r.json()).then(j=>{PL=j}).catch(()=>{PL=null});
+ fetch('offline/roadpois.json').then(r=>r.json()).then(j=>{PO=j}).catch(()=>{})};
+const km=(a,b,c,d)=>{const x=Math.sin((c-a)*R/2)**2+Math.cos(a*R)*Math.cos(c*R)*Math.sin((d-b)*R/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const brg=(a,b,c,d)=>{const y=Math.sin((d-b)*R)*Math.cos(c*R),x=Math.cos(a*R)*Math.sin(c*R)-Math.sin(a*R)*Math.cos(c*R)*Math.cos((d-b)*R);return (Math.atan2(y,x)/R+360)%360};
+const adiff=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
+const ROAD=1.2;                                        // straight line × this ≈ distance by road
+// recent track: one point every ~250 m → steady direction even when the GPS has no heading
+const H=[];let head=null;
+const track=(la,ln)=>{const l=H[H.length-1];if(!l||km(l[0],l[1],la,ln)>.25){H.push([la,ln,Date.now()]);if(H.length>12)H.shift()}
+ for(let i=0;i<H.length-1;i++){if(km(H[i][0],H[i][1],la,ln)>=.9){head=brg(H[i][0],H[i][1],la,ln);break}}};
+// is the car on a main road? (motorway / trunk / primary on the map under the car)
+const onMain=(la,ln)=>{if(window.__tvMain!=null)return window.__tvMain;const g=window.obGmap&&obGmap();if(!g||!g.isStyleLoaded())return null;
+ try{const p=g.project([ln,la]),f=g.queryRenderedFeatures([[p.x-14,p.y-14],[p.x+14,p.y+14]]);
+  return f.some(x=>{const q=x.properties||{},sl=x.sourceLayer||'';if(!/road|transport/.test(sl))return false;
+   return q.kind==='highway'||/^(motorway|trunk|primary)/.test(q.kind_detail||q.class||'')})}catch(e){return null}};
+// what is ahead: the next town or city in the direction of travel, places on the way, stops on the road
+const ahead=(la,ln)=>{if(!PL||!PL.length||head==null)return null;
+ const cand=[];for(const p of PL){const d=km(la,ln,p.lat,p.lon);if(d<4||d>260)continue;const a=adiff(head,brg(la,ln,p.lat,p.lon));if(a>24)continue;
+  cand.push({...p,d,a,x:d*Math.sin(a*R)})}
+ const sc=p=>p.d*(1+p.a/30)-12*(p.r-7),dest=cand.filter(p=>p.r>=7).sort((a,b)=>sc(a)-sc(b))[0];if(!dest)return null;
+ const mid=cand.filter(p=>p.d<dest.d-6&&p.r>=4&&p.r<7&&p.x<8).sort((a,b)=>b.r-a.r||a.d-b.d)[0]||null;
+ const stop=t=>(PO||[]).map(p=>{const d=km(la,ln,p.lat,p.lon);return {...p,d,a:adiff(head,brg(la,ln,p.lat,p.lon))}})
+   .filter(p=>p.t===t&&p.d>.4&&p.d<dest.d+2&&p.a<(p.d<5?40:20)).sort((a,b)=>a.d-b.d)[0]||null;
+ return {dest,mid,fuel:stop('f'),mosque:stop('m')}};
+const nearestTown=(la,ln)=>{if(!PL||!PL.length)return null;let b=null;for(const p of PL){if(p.r<5)continue;const d=km(la,ln,p.lat,p.lon)-(p.r-5)*2;if(!b||d<b.d)b={...p,d}}return b&&b.d<30?b:null};
+const isNight=()=>{if(window.__tvNight!=null)return window.__tvNight;try{const P=P5(new Date()),r=P.raw;return P.now>=r[4][1]||P.now<r[0][1]}catch(e){const h=new Date().getHours();return h>=18||h<5}};
+// state of the current trip
+let T=null,samples=[],offered=false,refused=false,slowSince=0,full=false,view=store.get('ob_tvview','map');
+const reset=()=>{T=null;samples=[];offered=false;refused=false;slowSince=0;hideStrip();if(full)closeFull()};
+const fmtT=m=>{m=Math.max(0,Math.round(m));return m<60?m+' دقيقة':Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' ساعة'};
+const clock=d=>{let h=d.getHours()%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0')};
+const avg=()=>{if(!T)return 90;const h=(Date.now()-T.t0)/3600e3,v=h>.05?T.dist/h:lastKmh;return Math.max(60,Math.min(130,v||90))};
+let lastPt=null,drive0=null,idle=0;
+const step=()=>{if(!on()||!coords)return;loadData();const la=coords.latitude,ln=coords.longitude,v=lastKmh;track(la,ln);
+ if(v<5){idle++;if(idle>600&&!T)drive0=null}else idle=0;if(!drive0&&v>10)drive0=[la,ln];
+ if(T&&lastPt){const d=km(lastPt[0],lastPt[1],la,ln);if(d<3)T.dist+=d}lastPt=[la,ln];
+ if(!T){samples.push([Date.now(),v,onMain(la,ln)]);samples=samples.filter(s=>Date.now()-s[0]<130e3);
+  const fast=samples.length>=10&&samples.every(s=>s[1]>=70)&&Date.now()-samples[0][0]>=110e3,
+   main=samples.filter(s=>s[2]===true).length>=samples.length*.5;
+  if(fast&&main){const A=ahead(la,ln);if(A&&A.dest.d>12){const o=(drive0&&nearestTown(drive0[0],drive0[1]))||nearestTown(la,ln)||{n:'',lat:la,lon:ln};
+   T={t0:Date.now(),from:o,start:[la,ln],dist:o.n?km(o.lat,o.lon,la,ln)*ROAD:0,dest:A.dest,A}}}
+  return}
+ // during the trip
+ const A=ahead(la,ln);if(A){if(A.dest.n!==T.dest.n&&A.dest.d>6)T.dest=A.dest;T.A=A}
+ const left=T.A?T.A.dest.d*ROAD:0;
+ if(v<25){slowSince=slowSince||Date.now()}else slowSince=0;
+ if((left<3)||(slowSince&&Date.now()-slowSince>240e3)||!T.A){reset();return}
+ const night=isNight();
+ if(night&&!offered&&!refused&&!full&&window.obTip){offered=true;
+  obTip('🛣','شكلك مسافر إلى '+T.dest.n,'تبي شاشة الطريق لين توصل؟','ابدأ','لا',()=>openFull())
+  setTimeout(()=>{if(!full)refused=true},26000)}
+ if(full)drawFull();else showStrip()};
+setInterval(step,1000);
+// ── shared bits ──
+const tripLine=(cls)=>{const A=T.A,done=T.dist,left=A.dest.d*ROAD,tot=done+left,pc=v=>Math.max(0,Math.min(100,v/tot*100));
+ const me=pc(done);let h=`<div class="${cls}l"><i style="width:${me}%"></i><b class="e" style="right:0"></b><b class="e" style="right:100%"></b>`;
+ const lbl=[[0,T.from.n||'البداية','']];
+ if(A.mid){const p=pc(done+A.mid.d*ROAD);h+=`<b style="right:${p}%"></b>`;lbl.push([p,A.mid.n,'بعد '+Math.round(A.mid.d*ROAD)+' كم'])}
+ if(A.fuel){const p=pc(done+A.fuel.d*1.1);h+=`<s style="right:${p}%">⛽</s>`}
+ if(A.mosque){const p=pc(done+A.mosque.d*1.1);h+=`<s style="right:${p}%">🕌</s>`}
+ lbl.push([100,A.dest.n,clock(new Date(Date.now()+left/avg()*3600e3))]);
+ h+=`<em style="right:${me}%"></em></div><div class="${cls}n">`+lbl.map(([p,n,s])=>`<span style="right:${p}%">${n}${s?'<small>'+s+'</small>':''}</span>`).join('')+'</div>';
+ return h};
+// ── day strip on the main map ──
+let strip=null;
+const showStrip=()=>{if(store.get('ob_tvstrip','1')!=='1'){hideStrip();return}const lv=$('live'),host=lv&&lv.parentElement;if(!host)return;
+ if(!strip){strip=document.createElement('div');strip.id='tvStrip';strip.addEventListener('click',()=>openFull())}
+ if(strip.parentElement!==host)host.appendChild(strip);
+ const w=host.getBoundingClientRect().width;strip.classList.toggle('narrow',w<700);
+ const left=T.A.dest.d*ROAD,eta=new Date(Date.now()+left/avg()*3600e3);
+ strip.innerHTML=`<div class="th"><span>طريق سفر · <b>${T.dest.n}</b></span><span><b>${Math.round(left)}</b> كم · <i>توصل ${clock(eta)}</i></span></div>`+tripLine('ts')};
+const hideStrip=()=>{if(strip&&strip.parentElement)strip.remove()};
+// ── full screen (night) ──
+let ov=null,home=null;
+const VIEWS=['map','horizon'],VN={map:'الخريطة',horizon:'الأفق'};
+const openFull=()=>{if(!T)return;full=true;hideStrip();
+ if(!ov){ov=document.createElement('div');ov.id='tvFull';ov.innerHTML='<div class="tvbg"></div><div class="tvstars"></div><div class="tvm"></div><div class="tvui"></div>';($('stage')||document.body).appendChild(ov);
+  ov.addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(!b)return;const k=b.dataset.tv;
+   if(k==='x'){refused=true;closeFull()}else{const i=VIEWS.indexOf(view);view=VIEWS[(i+(k==='n'?1:VIEWS.length-1))%VIEWS.length];store.set('ob_tvview',view);setView()}})}
+ ov.classList.add('on');setView();drawFull()};
+const setView=()=>{ov.dataset.v=view;const lv=$('live');
+ if(view==='map'&&window.obGmap&&obGmap()){if(!home)home=[lv.parentElement,lv.nextSibling];const slot=ov.querySelector('.tvm');if(lv.parentElement!==slot)slot.appendChild(lv);
+  window.tvMapOn=true;window.tvBrg=head||0;try{const g=obGmap();g.resize();g.setPadding({top:150,bottom:250,left:0,right:0});glow(true)}catch(e){}}
+ else unMap()};
+const unMap=()=>{const lv=$('live');window.tvMapOn=false;if(home){home[0].insertBefore(lv,home[1]);home=null}
+ try{const g=obGmap();if(g){g.setPadding({top:0,bottom:0,left:0,right:0});g.jumpTo({pitch:0,bearing:0});g.resize();glow(false)}}catch(e){}};
+const closeFull=()=>{full=false;if(ov){ov.classList.remove('on');unMap()}};
+// soft glow under main roads while the map view is open
+const glow=onq=>{const g=obGmap();if(!g)return;try{const st=g.getStyle();
+ st.layers.filter(l=>/_tvglow$/.test(l.id)).forEach(l=>g.removeLayer(l.id));if(!onq)return;
+ const acc=(getComputedStyle(document.documentElement).getPropertyValue('--glow')||'#C9B37E').trim();
+ st.layers.filter(l=>l.type==='line'&&!/casing|_tvglow/.test(l.id)&&/motorway|trunk|primary|major|highway/.test(l.id)).forEach(l=>{
+  g.addLayer({id:l.id+'_tvglow',type:'line',source:l.source,'source-layer':l['source-layer'],filter:l.filter,minzoom:l.minzoom||0,
+   paint:{'line-color':acc,'line-width':24,'line-blur':16,'line-opacity':.35}},l.id)})}catch(e){}};
+document.addEventListener('obStyle',()=>{if(window.tvMapOn)glow(true)});
+const drawFull=()=>{if(!ov||!T||!T.A)return;window.tvBrg=head||window.tvBrg||0;
+ const A=T.A,left=A.dest.d*ROAD,mins=left/avg()*60,eta=new Date(Date.now()+mins*60e3),d=new Date();
+ let pr='';try{const P=P5(d);pr=P.L[P.i][0]+' <b>'+P.L[P.i][1]+'</b>'}catch(e){}
+ const lim=+store.get('ob_lim','120')||120,v=lastKmh,fk=typeof fuelK==='function'?fuelK():0,dur=(Date.now()-T.t0)/60e3;
+ const stat=(k,val)=>`<div class="tq"><div class="k">${k}</div><div class="v">${val}</div></div>`;
+ ov.querySelector('.tvui').innerHTML=`${view==='horizon'?'<div class="tvmoon"></div><svg class="tvd" viewBox="0 0 1280 260" preserveAspectRatio="none"><path d="M0 120 C160 80,300 70,460 104 S760 150,900 110 S1150 60,1280 96 L1280 260 L0 260Z" fill="#0b1330"/><path d="M0 120 C160 80,300 70,460 104 S760 150,900 110 S1150 60,1280 96" stroke="rgba(201,179,126,.25)" fill="none"/><path d="M0 190 C200 150,380 150,560 178 S900 210,1080 170 S1220 150,1280 160 L1280 260 L0 260Z" fill="#050916"/><path d="M0 190 C200 150,380 150,560 178 S900 210,1080 170 S1220 150,1280 160" stroke="rgba(201,179,126,.15)" fill="none"/></svg>':'<div class="tvfade"></div>'}
+ <div class="tvtop"><span>${pr}</span><span class="tvclk">${clock(d)}</span><span><button data-tv="x">✕ الرئيسية</button></span></div>
+ <div class="tvhead">${view==='horizon'?'<div class="k">متّجه إلى</div>':''}<div class="c">${A.dest.n}</div><div class="s"><span><b>${Math.round(left)}</b> كم</span><span><b>${Math.round(mins)}</b> دقيقة</span><span>توصل <b>${clock(eta)}</b></span></div></div>
+ <div class="tvtrip">${tripLine('tv')}</div>
+ <div class="tvbot">${stat('محطة البنزين الجاية',A.fuel?Math.round(A.fuel.d*1.1)+' <small>كم</small>':'—')}${stat('المسجد الجاي',A.mosque?Math.round(A.mosque.d*1.1)+' <small>كم</small>':'—')}
+ <div class="tvspd${v>lim?' over':''}"><div class="n">${v}</div><div class="u">كم/س</div></div>
+ ${stat('حد السرعة','<span class="tvlim">'+lim+'</span>')}${stat(fk?'البنزين للوصول':'مدة الطريق',fk?(left/fk).toFixed(1)+' <small>لتر</small>':Math.floor(dur/60)+':'+String(Math.round(dur%60)).padStart(2,'0'))}</div>
+ <div class="tvsw"><button data-tv="p">‹</button><span>${VN[view]}</span><button data-tv="n">›</button></div>`;};
+window.obTravel={state:()=>({kmh:lastKmh,T:T&&{dest:T.dest.n,from:T.from.n,dist:T.dist,A:T.A&&{d:T.A.dest.d,mid:T.A.mid&&T.A.mid.n,fuel:T.A.fuel&&T.A.fuel.d,mos:T.A.mosque&&T.A.mosque.d}},head,full,view,samples:samples.length}),open:openFull,close:closeFull};
+})();
 }
 </script>
 </body>
