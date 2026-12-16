@@ -1704,7 +1704,7 @@ let mapKind='dark';
 const mapWantLight=()=>{if(store.get('ob_mapauto','1')!=='1')return false;const b=document.body.classList,lit=b.contains('day')||b.contains('light');
  return lit&&(b.contains('L')||!b.contains('light'))};   // the original screen inverts itself in light mode, so it keeps the dark map
 const mapFollow=()=>{const want=mapWantLight()?'light':'dark';if(OMAP.ok&&!OMAP.ready&&!OMAP.busy&&window.maplibregl&&gPos&&offIn(gPos[0],gPos[1])){OMAP.busy=true;offPrep().catch(()=>{OMAP.ok=false}).then(()=>{OMAP.busy=false})}document.body.classList.toggle('mapL',want==='light');
- const off=offWant();if(gmap&&(want!==mapKind||off!==gmapOff)){mapKind=want;gmapOff=off;try{gmap.setStyle(styleOf(want))}catch(e){}}};
+ const off=offWant();if(gmap&&(want!==mapKind||off!==gmapOff)){mapKind=want;gmapOff=off;try{gmap.setStyle(styleOf(want),{diff:false})}catch(e){}}};
 setInterval(mapFollow,3000);setTimeout(mapFollow,1500);
 // saved map: download once on Wi-Fi, then the map works with no internet inside the region
 const offUI=(msg)=>{const has=offHas(),mb=Math.round(OMAP.size/1048576);$('offDel').style.display=has?'':'none';
@@ -1727,7 +1727,7 @@ $('offDl').addEventListener('click',async()=>{if(offDling)return;
   const ok=await offProbe();offUI(ok?'✓ تم! الخريطة صارت تشتغل بدون نت':'تحمّلت بس ما قدرت أقراها · '+(window.__offErr||''));if(ok&&window.maplibregl&&!OMAP.ready)offPrep().catch(()=>{});mapFollow()}
  catch(e){offUI('التحميل انقطع · تأكد من النت وجرّب مرة ثانية')}
  offDling=false;setTimeout(()=>$('offBarW').style.display='none',1500)});
-$('offDel').addEventListener('click',async()=>{try{await (await caches.open(OMAPC)).delete(offKey())}catch(e){}OMAP.ok=false;OMAP.has=false;store.set('ob_offmap','0');if(gmapOff){gmapOff=false;try{gmap.setStyle(styleOf(mapKind))}catch(e){}}offUI()});
+$('offDel').addEventListener('click',async()=>{try{await (await caches.open(OMAPC)).delete(offKey())}catch(e){}OMAP.ok=false;OMAP.has=false;store.set('ob_offmap','0');if(gmapOff){gmapOff=false;try{gmap.setStyle(styleOf(mapKind),{diff:false})}catch(e){}}offUI()});
 // the old copy inside the app (from the first version of this feature) is no longer used
 try{if(window.ObsSys&&ObsSys.size&&+ObsSys.size('west.pmtiles')>0)ObsSys.remove('west.pmtiles')}catch(e){}
 offProbe().then(()=>{offUI();mapFollow()});
@@ -2399,7 +2399,7 @@ $('setBtn').addEventListener('click',showHist);
   if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';setTimeout(()=>{try{$('mapMsgS').textContent+=' · ['+[navigator.onLine?'ن1':'ن0',offHas()?'م1':'م0',OMAP.ok?'ق1':'ق0',OMAP.ready?'ج1':'ج0',gmapOff?'مح':'نت',OMAP.force?'ف1':'ف0',OMAP.bad?'خ1':'خ0','ط'+gTilesN,'أ'+gErrOff].join(' ')+'] '+(window.__mapErr||'')}catch(e){}},0);$('mapMsgS').textContent=(!OMAP.ok)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
   m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='90';
+const APPV='91';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)obReload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
