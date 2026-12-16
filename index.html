@@ -1261,7 +1261,7 @@ const offWant=()=>!!(OMAP.ok&&OMAP.ready&&!OMAP.bad&&gPos&&offIn(gPos[0],gPos[1]
 const tuneOff=()=>{const sp=(id,k,v)=>{try{gmap.setPaintProperty(id,k,v)}catch(e){}},W=(a,b,c)=>['interpolate',['exponential',1.5],['zoom'],10,a,14,b,18,c];
  gmap.getStyle().layers.forEach(l=>{const id=l.id;if(l.type==='symbol'){sp(id,'text-color',/places_(locality|region|country)/.test(id)?'#F4F1FA':'#C9C6D2');sp(id,'text-halo-color','#0d0f14');sp(id,'text-halo-width',1.4);return}
   if(l.type!=='line'||!/^roads_/.test(id)||/casing|rail|runway|taxiway|pier/.test(id))return;
-  if(/highway|major/.test(id)){sp(id,'line-color','#F4F1FA');sp(id,'line-width',W(1.6,4.5,16))}else if(/link/.test(id)){sp(id,'line-color','#C3C6D0');sp(id,'line-width',W(1.1,3,11))}else{sp(id,'line-color','#8A8F9A');sp(id,'line-width',W(.6,1.8,8))}})};
+  if(/highway|major/.test(id)){sp(id,'line-color','#F4F1FA');sp(id,'line-width',W(1.6,4.5,16))}else if(/link/.test(id)){sp(id,'line-color','#C3C6D0');sp(id,'line-width',W(1.1,3,11))}else{sp(id,'line-color','#A9AEB8');sp(id,'line-width',W(.9,2.4,9))}})};
 const liveGL=(la,ln,hd)=>{gPos=[la,ln];
  if(!gmap&&OMAP.ok&&!OMAP.ready&&offIn(la,ln)){pendingLive=[la,ln,hd];if(!OMAP.busy){OMAP.busy=true;offPrep().catch(()=>{OMAP.ok=false}).then(()=>{OMAP.busy=false;if(pendingLive)live.apply(null,pendingLive)})}return}
  if(!gmap){try{gmapOff=offWant();$('live').style.display='block';
@@ -2369,7 +2369,7 @@ $('setBtn').addEventListener('click',showHist);
   if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';setTimeout(()=>{try{$('mapMsgS').textContent+=' · ['+[navigator.onLine?'ن1':'ن0',offHas()?'م1':'م0',OMAP.ok?'ق1':'ق0',OMAP.ready?'ج1':'ج0',gmapOff?'مح':'نت',OMAP.force?'ف1':'ف0',OMAP.bad?'خ1':'خ0','ط'+gTilesN,'أ'+gErrOff].join(' ')+'] '+(window.__mapErr||'')}catch(e){}},0);$('mapMsgS').textContent=(!OMAP.ok)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
   m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='87';
+const APPV='88';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)obReload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
