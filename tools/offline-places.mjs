@@ -1,9 +1,9 @@
 // Reads the saved region map and writes the small lists the travel screens need (works with no internet later):
 //   offline/places.json  — cities, towns and villages with their position
 //   offline/roadpois.json — fuel stations and mosques that sit right on main roads (not inside neighbourhoods)
-import fs from 'fs';import path from 'path';import {createRequire} from 'module';
+import fs from 'fs';import path from 'path';import {createRequire} from 'module';import {pathToFileURL} from 'url';
 const W=process.argv[2];const req=createRequire(path.join(W,'package.json'));
-const {PMTiles}=await import(req.resolve('pmtiles'));const {VectorTile}=req('@mapbox/vector-tile');const Pbf=req('pbf');
+const PM=await import(pathToFileURL(req.resolve('pmtiles')).href);const PMTiles=PM.PMTiles||(PM.default&&PM.default.PMTiles)||req('pmtiles').PMTiles;const {VectorTile}=req('@mapbox/vector-tile');const Pbf=req('pbf');
 const fd=fs.openSync('offline/region.pmtiles','r');
 const src={getKey:()=>'r',getBytes:async(o,l)=>{const b=Buffer.alloc(l);fs.readSync(fd,b,0,l,o);return {data:b.buffer.slice(b.byteOffset,b.byteOffset+l)}}};
 const P=new PMTiles(src);const H=await P.getHeader();
