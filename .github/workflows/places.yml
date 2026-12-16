@@ -1,0 +1,20 @@
+name: Places and road stops
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/offline-places.mjs','.github/workflows/places.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          mkdir -p /tmp/w && cd /tmp/w && npm init -y >/dev/null && npm i pmtiles@3 @mapbox/vector-tile@1 pbf@3 >/dev/null
+          cd $GITHUB_WORKSPACE && node tools/offline-places.mjs /tmp/w
+          ls -la offline/places.json offline/roadpois.json
+          git config user.name "Abdull2h90"; git config user.email "Abdull2h90@users.noreply.github.com"
+          git add offline/places.json offline/roadpois.json && (git diff --cached --quiet || (git commit -m "Places and road stops for the travel screens" && git pull --rebase --autostash -q && git push -q))
