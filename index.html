@@ -925,6 +925,45 @@ body:not(.day) #tvStrip{filter:brightness(.82)}
 #tvFull .tvsw{position:absolute;bottom:34px;left:40px;display:flex;align-items:center;gap:6px;font-size:14px;color:#8F8775;pointer-events:auto}
 #tvFull .tvsw button{width:44px;height:44px;border-radius:22px;font-size:24px;line-height:1;color:#D9CCA8;background:rgba(8,14,32,.6);border:1px solid rgba(201,179,126,.3)}
 #tvFull .tvsw span{min-width:64px;text-align:center}
+/* «رحلاتي» sheet */
+#trSheet{position:absolute;inset:0;z-index:57;display:none;color:#EFE9DC;overflow:hidden}
+#trSheet.on{display:block}
+#trSheet .trBg{position:absolute;inset:0;background:radial-gradient(45% 65% at 82% 32%,#16285a 0%,#08102a 45%,#02040b 85%),#02040b}
+#trSheet .trBg:after{content:"";position:absolute;inset:0;background:radial-gradient(1px 1px at 12% 20%,#fff9,transparent),radial-gradient(1px 1px at 30% 8%,#fff7,transparent),radial-gradient(1.5px 1.5px at 70% 14%,#fffb,transparent),radial-gradient(1px 1px at 55% 92%,#fff6,transparent),radial-gradient(1px 1px at 6% 76%,#fff7,transparent),radial-gradient(1px 1px at 42% 52%,#fff5,transparent),radial-gradient(1px 1px at 93% 66%,#fff8,transparent);opacity:.5}
+#trSheet .trIn{position:absolute;inset:0}
+#trSheet h1{position:absolute;top:26px;right:44px;font-size:28px;font-weight:400;color:#F1E4C3}
+#trSheet h1 small{display:block;font-size:14px;color:#8F8775;margin-top:2px}
+#trSheet .trX{position:absolute;top:26px;left:30px;width:52px;height:52px;border-radius:26px;border:1px solid rgba(201,179,126,.35);background:rgba(8,14,32,.5);color:#BDB4A0;font-size:18px}
+#trSheet .trG{position:absolute;top:96px;right:40px;width:380px;height:300px}
+#trSheet .trG svg{position:absolute;inset:0}
+#trSheet .trG .c{position:absolute;left:0;right:0;top:112px;text-align:center}
+#trSheet .trG .k2{font-size:12px;color:#7A735F;letter-spacing:.2em;margin-bottom:2px}
+#trSheet .trG .n{font-size:64px;font-weight:200;color:#F7EDD3;line-height:1}#trSheet .trG .n small{font-size:20px;color:#A89F8A}
+#trSheet .trG .n.low{color:#F2B98E}
+#trSheet .trG .s{font-size:16px;color:#BDB28F;margin-top:4px}#trSheet .trG .s b{color:#F1E4C3;font-weight:500}
+#trSheet .trG .ef{position:absolute;top:250px;width:100%;display:flex;justify-content:space-between;padding:0 54px;font-size:15px;color:#7A735F;direction:ltr}
+#trSheet .trFb{position:absolute;top:410px;right:40px;width:380px;display:flex;gap:12px;align-items:center;justify-content:center}
+#trSheet .trFb .btn{font:inherit;padding:11px 22px;border-radius:22px;font-size:16px;color:#1B1408;background:linear-gradient(180deg,#EADBB2,#B8995C);border:none;min-height:46px;box-shadow:0 8px 22px rgba(201,179,126,.25),inset 0 1px 0 rgba(255,255,255,.5)}
+#trSheet .trFb .s{font-size:13px;color:#8F8775}
+#trSheet .trWk{position:absolute;top:478px;right:40px;width:380px;display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid rgba(201,179,126,.18);padding-top:16px}
+#trSheet .trWk div{text-align:center}#trSheet .trWk .k{font-size:13px;color:#7A735F}#trSheet .trWk .v{font-size:26px;color:#EDE2C4}#trSheet .trWk .v small{font-size:13px;color:#8F8775}
+#trSheet .trWk>div+div{border-right:1px solid rgba(201,179,126,.14)}
+#trSheet .trSp{position:absolute;bottom:18px;right:40px;width:380px}
+#trSheet .trSp .k{display:flex;justify-content:space-between;font-size:13px;color:#7A735F;margin-bottom:4px}#trSheet .trSp .k span+span{color:#BDB28F}
+#trSheet .trSp .dl{display:flex;justify-content:space-between;font-size:10px;color:#6E6757}#trSheet .trSp .dl .t{color:#E9DDBD}
+#trSheet .trJl{position:absolute;top:110px;bottom:24px;left:250px;width:560px;overflow:hidden}
+#trSheet .trJl .ttl{font-size:14px;color:#8F8775;letter-spacing:.2em;margin-bottom:10px}
+#trSheet .trJl .line{position:absolute;right:13px;top:40px;bottom:20px;width:2px;background:linear-gradient(180deg,#F1E1B8,rgba(201,179,126,.25) 40%,rgba(201,179,126,.05));box-shadow:0 0 10px rgba(233,214,165,.25)}
+#trSheet .trDay{position:relative;padding:4px 46px 4px 0;font-size:13px;color:var(--glow);letter-spacing:.15em}
+#trSheet .trIt{position:relative;padding:6px 46px 10px 0;margin-bottom:2px}
+#trSheet .trIt:before{content:'';position:absolute;right:6px;top:14px;width:14px;height:14px;border-radius:50%;background:#0b1330;border:2px solid rgba(201,179,126,.7)}
+#trSheet .trIt.now:before{background:#F7EDD3;border-color:#F7EDD3;box-shadow:0 0 14px #E9D6A5}
+#trSheet .trIt.tv:before{width:20px;height:20px;right:3px;top:11px;background:linear-gradient(180deg,#EADBB2,#B8995C);border:none}
+#trSheet .trIt .w{font-size:20px;color:#EDE2C4}#trSheet .trIt .w i{font-style:normal;color:#8F8775;margin:0 6px}
+#trSheet .trIt .m{display:flex;gap:22px;font-size:15px;color:#8F8775;margin-top:2px}#trSheet .trIt .m b{color:#CFC4A6;font-weight:400}
+#trSheet .trIt .d{position:absolute;left:0;top:10px;font-size:14px;color:#7A735F}
+#trSheet .trIt .bar{height:3px;border-radius:2px;margin-top:7px;background:linear-gradient(270deg,var(--glow),rgba(201,179,126,0));opacity:.55}
+#trSheet .tag{font-size:12px;color:#1B1408;background:linear-gradient(180deg,#EADBB2,#B8995C);border-radius:10px;padding:1px 9px;margin-left:8px;vertical-align:middle}
 </style>
 <div id="standby" role="dialog" aria-label="وضع الانتظار"><div class="orb"></div>
 <svg id="sbRing" viewBox="0 0 560 560" aria-hidden="true"><circle cx="280" cy="280" r="270" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="2"></circle><circle id="sbSec" cx="280" cy="280" r="270" fill="none" stroke="var(--glow)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1696" stroke-dashoffset="1696" transform="rotate(-90 280 280)" style="filter:drop-shadow(0 0 6px var(--glow))"></circle></svg>
@@ -1061,6 +1100,9 @@ body:not(.day) #tvStrip{filter:brightness(.82)}
 <label class="chk"><input type="checkbox" id="adBarOn" checked> وأنا أسوق: شريط صغير فوق بدل الشاشة الكاملة</label><div id="adInfo" class="hist">يشتغل صوت الأذان المدمج، أو المقطع اللي تختاره أنت</div></div>
 </section>
 <section data-tab="drive" aria-label="القيادة والرحلات">
+<div class="grp"><div class="gt">البنزين</div><div class="hist">لين تعبّي فل اضغط «عبّيت فل» من «رحلاتي» (اضغط على بطاقة الرحلة). الشاشة تعد الكيلوات من الـ GPS وتنبهك قبل ما يخلص</div>
+<label class="chk" style="gap:10px">سعة الخزان <input id="tankIn" type="number" inputmode="numeric" style="width:90px"> لتر</label>
+<label class="chk" style="gap:10px">الفل يمشي معي تقريباً <input id="rangeIn" type="number" inputmode="numeric" style="width:100px"> كم</label></div>
 <div class="grp"><div class="gt">طريق السفر</div><div class="hist">لين تطلع من مدينة لمدينة على طريق رئيسي، الشاشة تعرف لحالها (بدون نت) وتبين لك المدينة اللي قدامك وكم باقي ومتى توصل</div>
 <label class="chk"><input type="checkbox" id="tvOn" checked> شغّل ميزة طريق السفر</label>
 <label class="chk"><input type="checkbox" id="tvStripOn" checked> شريط السفر على الخريطة</label>
@@ -1244,7 +1286,7 @@ const nearName=(la,ln)=>{const i=near(la,ln),km=Math.hypot(C[i][1]-la,(C[i][2]-l
 const OFF=2*60e3,LONG=6*3600e3;
 let trip=null;try{trip=JSON.parse(store.get('ob_trip','null'))}catch(e){}
 const mkTrip=()=>({d:0,start:Date.now(),max:0,last:Date.now(),la:null,ln:null});
-const archive=t=>{if(!t||t.d<200)return;let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e){}h.unshift({s:t.start,d:Math.round(t.d),m:Math.round((t.last-t.start)/60000)});store.set('ob_hist',JSON.stringify(h.slice(0,10)))};
+const archive=t=>{if(!t||t.d<200)return;let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e){}const nm=window.obPlaceName||(()=>'');h.unshift({s:t.start,d:Math.round(t.d),m:Math.round((t.last-t.start)/60000),mx:Math.round(t.max||0),tv:t.tv?1:0,f:t.s0?nm(t.s0[0],t.s0[1]):'',to:t.la!=null?nm(t.la,t.ln):''});store.set('ob_hist',JSON.stringify(h.slice(0,80)))};
 const newTrip=()=>{archive(trip);return mkTrip()};
 const saveTrip=()=>store.set('ob_trip',JSON.stringify(trip));
 if(!trip||Date.now()-trip.last>OFF)trip=newTrip();   // page opened after the car was off
@@ -1262,7 +1304,7 @@ const tripPoint=(k,kmh)=>{
   resume=null;prevPt=null}
  if(k.accuracy&&k.accuracy>40){trip.last=Date.now();return}
  if(prevPt){const dx=Math.hypot((k.latitude-prevPt[0])*111320,(k.longitude-prevPt[1])*111320*cos(k.latitude));if(dx>4&&dx<2000){trip.d+=dx;store.set('ob_gpskm',String(+store.get('ob_gpskm','0')+dx/1000))}}
- prevPt=[k.latitude,k.longitude];trip.la=k.latitude;trip.ln=k.longitude;if(kmh>trip.max&&kmh<300)trip.max=kmh;trip.last=Date.now();saveTrip();showTrip()};
+ prevPt=[k.latitude,k.longitude];if(!trip.s0)trip.s0=[k.latitude,k.longitude];trip.la=k.latitude;trip.ln=k.longitude;if(kmh>trip.max&&kmh<300)trip.max=kmh;trip.last=Date.now();saveTrip();showTrip()};
 $('tripReset').addEventListener('click',()=>{trip=newTrip();prevPt=null;resume=null;saveTrip();showTrip()});
 $('fuelIn').value=store.get('ob_fuel','');
 $('fuelIn').addEventListener('input',e=>{store.set('ob_fuel',e.target.value);showTrip()});
@@ -1799,7 +1841,8 @@ $('offDel').addEventListener('click',async()=>{try{await (await caches.open(OMAP
 try{if(window.ObsSys&&ObsSys.size&&+ObsSys.size('west.pmtiles')>0)ObsSys.remove('west.pmtiles')}catch(e){}
 offProbe().then(()=>{offUI();mapFollow()});
 $('mapTh').checked=mapThemed();$('mapTh').addEventListener('change',e=>{store.set('ob_mapth',e.target.checked?'1':'0');retuneMap()});
-$('tvOn').checked=store.get('ob_tv','1')==='1';$('tvOn').addEventListener('change',e=>store.set('ob_tv',e.target.checked?'1':'0'));$('tvZone').value=store.get('ob_tvzone','30');$('tvZone').addEventListener('change',e=>store.set('ob_tvzone',e.target.value));$('tvStripOn').checked=store.get('ob_tvstrip','1')==='1';$('tvStripOn').addEventListener('change',e=>store.set('ob_tvstrip',e.target.checked?'1':'0'));
+$('tvOn').checked=store.get('ob_tv','1')==='1';$('tvOn').addEventListener('change',e=>store.set('ob_tv',e.target.checked?'1':'0'));$('tankIn').value=store.get('ob_tank','60');$('tankIn').addEventListener('change',e=>{if(+e.target.value>20)store.set('ob_tank',e.target.value)});$('rangeIn').value=store.get('ob_range','750');$('rangeIn').addEventListener('change',e=>{if(+e.target.value>100)store.set('ob_range',e.target.value)});
+$('tvZone').value=store.get('ob_tvzone','30');$('tvZone').addEventListener('change',e=>store.set('ob_tvzone',e.target.value));$('tvStripOn').checked=store.get('ob_tvstrip','1')==='1';$('tvStripOn').addEventListener('change',e=>store.set('ob_tvstrip',e.target.checked?'1':'0'));
 $('mapAuto').checked=store.get('ob_mapauto','1')==='1';$('mapAuto').addEventListener('change',e=>{store.set('ob_mapauto',e.target.checked?'1':'0');mapFollow()});
 
 
@@ -2467,7 +2510,7 @@ $('setBtn').addEventListener('click',showHist);
   if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';setTimeout(()=>{try{$('mapMsgS').textContent+=' · ['+[navigator.onLine?'ن1':'ن0',offHas()?'م1':'م0',OMAP.ok?'ق1':'ق0',OMAP.ready?'ج1':'ج0',gmapOff?'مح':'نت',OMAP.force?'ف1':'ف0',OMAP.bad?'خ1':'خ0','ط'+gTilesN,'أ'+gErrOff].join(' ')+'] '+(window.__mapErr||'')}catch(e){}},0);$('mapMsgS').textContent=(!OMAP.ok)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
   m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='94';
+const APPV='95';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)obReload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -2603,7 +2646,92 @@ const drawFull=()=>{if(!ov||!T||!T.A)return;window.tvBrg=head||window.tvBrg||0;
  <div class="tvspd${v>lim?' over':''}"><div class="n">${v}</div><div class="u">كم/س</div></div>
  ${stat('حد السرعة','<span class="tvlim">'+lim+'</span>')}${stat(fk?'البنزين للوصول':'مدة الطريق',fk?(left/fk).toFixed(1)+' <small>لتر</small>':Math.floor(dur/60)+':'+String(Math.round(dur%60)).padStart(2,'0'))}</div>
  <div class="tvsw"><button data-tv="p">‹</button><span>${VN[view]}</span><button data-tv="n">›</button></div>`;};
+window.obPlaceName=(la,ln)=>{const hh=store.get('ob_home','').split(',').map(Number);if(hh.length===2&&km(la,ln,hh[0],hh[1])<1.5)return 'البيت';if(!PL||!PL.length){loadData();return ''}let b=null,bd=1e9;for(const p of PL){if(p.r<3)continue;const d=km(la,ln,p.lat,p.lon)-(p.r>=7?3:0);if(d<bd){bd=d;b=p}}return !b?'':bd<4?b.n:'قرب '+b.n};
+setInterval(()=>{if(T&&typeof trip!=='undefined'&&trip&&!trip.tv){trip.tv=1}},5000);
 window.obTravel={zone:()=>({c:zoneCenters(),r:zoneR()}),state:()=>({kmh:lastKmh,notTrip,T:T&&{dest:T.dest.n,from:T.from.n,dist:T.dist,A:T.A&&{d:T.A.dest.d,mid:T.A.mid&&T.A.mid.n,fuel:T.A.fuel&&T.A.fuel.d,mos:T.A.mosque&&T.A.mosque.d}},head,full,view,samples:samples.length}),open:openFull,close:closeFull};
+})();
+
+// ───── «رحلاتي»: tap the trip card → recent trips, this week, and a fuel gauge that counts down from the last fill-up ─────
+(()=>{
+const $=id=>document.getElementById(id),R=Math.PI/180;
+const km=(a,b,c,d)=>{const x=Math.sin((c-a)*R/2)**2+Math.cos(a*R)*Math.cos(c*R)*Math.sin((d-b)*R/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+// fuel: tank size and how far a full tank goes (owner's own numbers), counted on the GPS distance since the last fill-up
+const TANK=()=>+store.get('ob_tank','60')||60,RANGE=()=>+store.get('ob_range','750')||750;
+const GPS=()=>+store.get('ob_gpskm','0');
+const fill=()=>{const v=store.get('ob_fillkm','');return v===''?null:+v};
+const fuel=()=>{const f=fill();if(f==null)return null;const used=Math.max(0,GPS()-f),left=Math.max(0,RANGE()-used);return {used,left,L:left/RANGE()*TANK(),pc:left/RANGE()}};
+const doFill=()=>{store.set('ob_fillkm',String(GPS()));store.set('ob_fillat',String(Date.now()));store.set('ob_fuelal','0');draw()};
+window.obFill=doFill;
+// home name for the trip list
+const homeName=(la,ln)=>{const h=store.get('ob_home','').split(',').map(Number);return h.length===2&&km(la,ln,h[0],h[1])<1.5?'البيت':null};
+const pname=(n,la,ln)=>n;
+// low fuel: a calm reminder before the warning light, with the «عبّيت فل» button right there
+setInterval(()=>{const F=fuel();if(!F||!window.obTip)return;const st=+store.get('ob_fuelal','0');
+ const lvl=F.left<=40?2:F.left<=110?1:0;if(lvl>st){store.set('ob_fuelal',String(lvl));
+  obTip('⛽',lvl===2?'البنزين قارب يخلص':'البنزين قرب يخلص','باقي تقريباً '+Math.round(F.left)+' كم · لين تعبّي فل اضغط','عبّيت فل','لاحقاً',doFill)}},20000);
+// stopped at a fuel station for a while, then drove off → ask if the tank was filled
+let FS=null,atSt=0,asked=0;fetch('offline/fuel.json').then(r=>r.json()).then(j=>{FS=j}).catch(()=>{});
+setInterval(()=>{if(!FS||typeof coords==='undefined'||!coords)return;const la=coords.latitude,ln=coords.longitude,v=lastKmh;
+ if(v<4){const near=FS.some(p=>Math.abs(p[1]-la)<.0012&&Math.abs(p[0]-ln)<.0012&&km(la,ln,p[1],p[0])<.07);atSt=near?atSt+1:0}
+ else if(v>15){const F=fuel();if(atSt>=60&&Date.now()-asked>15*60e3&&(!F||F.used>120)&&window.obTip){asked=Date.now();
+   obTip('⛽','عبّيت فل؟','وقفت عند محطة · اضغط عشان يبدأ عدّاد البنزين من جديد','عبّيت فل','لا',doFill)}atSt=0}},1000);
+// ── the sheet ──
+let sh=null;
+const fmtD=t=>{const d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5),same=(a,b)=>a.toDateString()===b.toDateString();
+ return same(d,n)?'اليوم':same(d,y)?'أمس':new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{weekday:'long'}).format(d)};
+const hm=t=>{const d=new Date(t);let h=d.getHours();const ap=h<12?'ص':'م';h=h%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0')+ap};
+const all=()=>{let h=[];try{h=JSON.parse(store.get('ob_hist','[]'))}catch(e){}
+ if(typeof trip!=='undefined'&&trip&&trip.d>=200){const nm=window.obPlaceName||(()=>'');h=[{s:trip.start,d:Math.round(trip.d),m:Math.round((trip.last-trip.start)/60000),mx:Math.round(trip.max||0),tv:trip.tv?1:0,
+  f:trip.s0?(homeName(trip.s0[0],trip.s0[1])||nm(trip.s0[0],trip.s0[1])):'',to:trip.la!=null?(homeName(trip.la,trip.ln)||nm(trip.la,trip.ln)):'',now:1}].concat(h)}
+ return h};
+const route=t=>{const f=t.f||'',to=t.to||'';if(!f&&!to)return 'مشوار';if(f===to||!to)return 'داخل '+f.replace(/^قرب /,'');return f+'<i>←</i>'+to};
+const draw=()=>{if(!sh||!sh.classList.contains('on'))return;const H=all(),now=new Date(),kmL=RANGE()/TANK();
+ const wk=H.filter(t=>Date.now()-t.s<7*864e5),wKm=wk.reduce((a,t)=>a+t.d,0)/1000,wMin=wk.reduce((a,t)=>a+t.m,0);
+ const days=[];for(let i=6;i>=0;i--){const d=new Date(Date.now()-i*864e5);days.push({d,km:H.filter(t=>new Date(t.s).toDateString()===d.toDateString()).reduce((a,t)=>a+t.d,0)/1000})}
+ const today=days[6].km,mx=Math.max(1,...days.map(x=>x.km));
+ // gauge (240° arc)
+ const F=fuel(),pc=F?F.pc:0,a=(150+pc*240)*R,cx=190+125*Math.cos(a),cy=175+125*Math.sin(a),large=pc*240>180?1:0;
+ let ticks='';for(let i=0;i<25;i++){const b=(150+i*10)*R,r1=i%6?112:106;ticks+=`<line x1="${(190+r1*Math.cos(b)).toFixed(1)}" y1="${(175+r1*Math.sin(b)).toFixed(1)}" x2="${(190+118*Math.cos(b)).toFixed(1)}" y2="${(175+118*Math.sin(b)).toFixed(1)}" stroke="rgba(233,214,165,${i%6?'.22':'.55'})" stroke-width="${i%6?1.2:2}"/>`}
+ const arc=pc>0.005?`<path d="M 81.7 237.5 A 125 125 0 ${large} 1 ${cx.toFixed(1)} ${cy.toFixed(1)}" fill="none" stroke="var(--glow)" stroke-opacity=".35" stroke-width="20" stroke-linecap="round" filter="url(#trGl)"/><path d="M 81.7 237.5 A 125 125 0 ${large} 1 ${cx.toFixed(1)} ${cy.toFixed(1)}" fill="none" stroke="url(#trGa)" stroke-width="16" stroke-linecap="round"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="16" fill="#E9D6A5" opacity=".18"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="8" fill="#F7EDD3" stroke="#0b1330" stroke-width="2"/>`:'';
+ const low=F&&F.left<=110;
+ // sparkline
+ const pts=days.map((x,i)=>[i*(380/6),56-(x.km/mx)*48]);const ln=pts.map(p=>p[0].toFixed(0)+' '+p[1].toFixed(0)).join(' L ');
+ const pk=days.reduce((b,x,i)=>x.km>days[b].km?i:b,0);
+ // trips grouped by day
+ let list='',last='',shown=0;
+ for(const t of H){if(shown>=6)break;const g=fmtD(t.s);if(g!==last){const tot=H.filter(x=>fmtD(x.s)===g&&Date.now()-x.s<7*864e5).reduce((a,x)=>a+x.d,0)/1000;list+=`<div class="trDay">${g} · ${tot.toFixed(tot<10?1:0)} كم</div>`;last=g}
+  const sp=t.m>0?Math.round(t.d/1000/(t.m/60)):0,w=Math.min(100,Math.max(8,t.d/1000/Math.max(20,mx)*100));
+  list+=`<div class="trIt${t.now?' now':''}${t.tv?' tv':''}"><div class="w">${t.tv?'<span class="tag">سفر</span>':''}${route(t)}</div>
+   <div class="m"><span><b>${(t.d/1000).toFixed(t.d<1e4?1:0)}</b> كم</span><span><b>${Math.floor(t.m/60)}:${String(t.m%60).padStart(2,'0')}</b></span><span><b>${sp}</b> كم/س</span>${t.tv?`<span><b>${(t.d/1000/kmL).toFixed(1)}</b> لتر</span>`:''}</div>
+   <div class="d">${t.now?'الحين':hm(t.s)}</div><div class="bar" style="width:${w}%"></div></div>`;shown++}
+ if(!H.length)list='<div class="trDay" style="letter-spacing:0">لين تمشي أول مشوار يطلع هنا</div>';
+ const fa=+store.get('ob_fillat','0');
+ sh.querySelector('.trIn').innerHTML=`
+ <h1>رحلاتي<small>${new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{weekday:'long',day:'numeric',month:'long'}).format(now)} · مشيت اليوم ${today.toFixed(today<10?1:0)} كم</small></h1>
+ <button class="trX" data-tr="x">✕</button>
+ <div class="trG"><svg viewBox="0 0 380 300"><defs><linearGradient id="trGa" x1="0" x2="1"><stop offset="0" stop-color="#8F7A4A"/><stop offset="1" stop-color="#F1E1B8"/></linearGradient><filter id="trGl"><feGaussianBlur stdDeviation="4"/></filter><radialGradient id="trIn"><stop offset="0" stop-color="#13224a" stop-opacity=".55"/><stop offset="1" stop-color="#13224a" stop-opacity="0"/></radialGradient></defs>
+  <path d="M 81.7 237.5 A 125 125 0 1 1 298.3 237.5" fill="none" stroke="rgba(201,179,126,.14)" stroke-width="16" stroke-linecap="round"/>${ticks}<circle cx="190" cy="175" r="96" fill="url(#trIn)"/><circle cx="190" cy="175" r="96" fill="none" stroke="rgba(201,179,126,.12)"/>${arc}</svg>
+  <div class="c"><div class="k2">البنزين</div>${F?`<div class="n${low?' low':''}">${Math.round(F.L)} <small>لتر</small></div><div class="s">يمشي فيك حوالي <b>${Math.round(F.left)} كم</b></div>`:`<div class="n" style="font-size:30px;margin-top:14px">—</div><div class="s">أول ما تعبّي فل اضغط الزر</div>`}</div>
+  <div class="ef"><span>E</span><span></span><span>F</span></div></div>
+ <div class="trFb"><button class="btn" data-tr="fill">⛽ عبّيت فل</button><span class="s">${F?'آخر تعبئة: '+fmtD(fa)+' · قبل '+Math.round(F.used)+' كم':'خزانك '+TANK()+' لتر · الفل يمشي '+RANGE()+' كم'}</span></div>
+ <div class="trWk"><div><div class="k">◎ هالأسبوع</div><div class="v">${Math.round(wKm)} <small>كم</small></div></div><div><div class="k">◷ وقت القيادة</div><div class="v">${Math.floor(wMin/60)}:${String(wMin%60).padStart(2,'0')}</div></div><div><div class="k">⛽ بنزين</div><div class="v">${Math.round(wKm/kmL)} <small>لتر</small></div></div></div>
+ <div class="trSp"><div class="k"><span>آخر 7 أيام</span><span>اليوم ${today.toFixed(today<10?1:0)} كم</span></div>
+  <svg viewBox="-8 -6 396 70" width="380" height="62"><defs><linearGradient id="trSa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9D6A5" stop-opacity=".35"/><stop offset="1" stop-color="#E9D6A5" stop-opacity="0"/></linearGradient></defs>
+  <g transform="translate(380 0) scale(-1 1)"><path d="M ${ln} L 380 60 L 0 60 Z" fill="url(#trSa)"/><path d="M ${ln}" fill="none" stroke="#E9D6A5" stroke-width="2"/>
+  <circle cx="${pts[6][0]}" cy="${pts[6][1]}" r="10" fill="#E9D6A5" opacity=".2"/><circle cx="${pts[6][0]}" cy="${pts[6][1]}" r="4.5" fill="#F7EDD3"/></g>
+  ${days[pk].km>0?`<text x="${380-pts[pk][0]}" y="${pts[pk][1]-8}" font-size="10" fill="#A89F8A" text-anchor="middle">${Math.round(days[pk].km)}</text>`:''}</svg>
+  <div class="dl">${days.map((x,i)=>`<span${i===6?' class="t"':''}>${i===6?'اليوم':new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory',{weekday:'short'}).format(x.d)}</span>`).join('')}</div></div>
+ <div class="trJl"><div class="ttl">آخر الرحلات</div><div class="line"></div>${list}</div>`};
+const open=()=>{if(!sh){sh=document.createElement('div');sh.id='trSheet';sh.innerHTML='<div class="trBg"></div><div class="trIn"></div>';($('stage')||document.body).appendChild(sh);
+  sh.addEventListener('click',e=>{const b=e.target.closest('[data-tr]');if(!b)return;if(b.dataset.tr==='x')sh.classList.remove('on');
+   else if(b.dataset.tr==='fill'){if(b.dataset.sure){doFill();b.textContent='✓ تم'}else{b.dataset.sure=1;b.textContent='متأكد؟ اضغط مرة ثانية';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;draw()}},4000)}}})}
+ sh.classList.add('on');draw()};
+window.obTrips=open;
+setInterval(draw,15000);
+// open from any trip card (all layouts), but not from the reset button
+document.addEventListener('click',e=>{if(e.target.closest('#tripReset,button,a,input,select,#trSheet,#ed'))return;
+ const el=e.target.closest('[id]');if(!el)return;const id=el.id;
+ if(/^(tDist|tTime|tAvg|tFuel|tFuelL)$|^[a-z]{2}T[DTA]$|^(sdTrip|skTrip)$/.test(id)||e.target.closest('.card .trip'))open()});
 })();
 }
 </script>
