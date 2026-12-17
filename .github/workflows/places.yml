@@ -15,6 +15,6 @@ jobs:
       - run: |
           mkdir -p /tmp/w && cd /tmp/w && npm init -y >/dev/null && npm i pmtiles@3 @mapbox/vector-tile@1 pbf@3 >/dev/null
           cd $GITHUB_WORKSPACE && node tools/offline-places.mjs /tmp/w
-          ls -la offline/places.json offline/roadpois.json
+          ls -la offline/places.json offline/roadpois.json offline/fuel.json
           git config user.name "Abdull2h90"; git config user.email "Abdull2h90@users.noreply.github.com"
-          git add offline/places.json offline/roadpois.json && (git diff --cached --quiet || (git commit -m "Places and road stops for the travel screens" && git pull --rebase --autostash -q && git push -q))
+          git add offline/places.json offline/roadpois.json offline/fuel.json && (git diff --cached --quiet || (git commit -m "Places and road stops for the travel screens" && git pull --rebase --autostash -q && git push -q))

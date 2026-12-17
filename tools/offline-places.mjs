@@ -30,13 +30,15 @@ const near=(pt)=>{let best=9;const u0=Math.floor(pt[0]/cell),v0=Math.floor(pt[1]
  const kx=Math.cos(pt[1]*Math.PI/180),ax=(B[0]-A[0])*kx,ay=B[1]-A[1],px=(pt[0]-A[0])*kx,py=pt[1]-A[1],L2=ax*ax+ay*ay,t=L2?Math.max(0,Math.min(1,(px*ax+py*ay)/L2)):0;
  const q=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];best=Math.min(best,km(pt,q))}}return best};
 // fuel and mosques
-const pois=new Map();
+const pois=new Map(),fuelAll=new Map();
 await each(15,(vt,x,y)=>{const L=vt.layers.pois;if(!L)return;for(let i=0;i<L.length;i++){const f=L.feature(i),p=f.properties;kinds['poi:'+p.kind]=(kinds['poi:'+p.kind]||0)+1;
  const t=p.kind==='fuel'?'f':(p.kind==='place_of_worship'&&(!p.religion||p.religion==='muslim'))||p.kind==='mosque'?'m':null;if(!t)continue;
  const g=f.toGeoJSON(x,y,15).geometry;let c=g.type==='Point'?g.coordinates:(g.type==='Polygon'?g.coordinates[0][0]:null);if(!c)continue;
+ if(t==='f'){const k2=c.map(v=>v.toFixed(4)).join(',');if(!fuelAll.has(k2))fuelAll.set(k2,[+c[0].toFixed(5),+c[1].toFixed(5)])}
  const d=near(c);if(d>0.3)continue;const k=t+c.map(v=>v.toFixed(4)).join(',');if(!pois.has(k))pois.set(k,{t,n:nm(p),lon:+c[0].toFixed(5),lat:+c[1].toFixed(5)})}});
 const top=Object.entries(kinds).sort((a,b)=>b[1]-a[1]).slice(0,60);console.log(JSON.stringify(top));
 const pl=[...places.values()];fs.writeFileSync('offline/places.json',JSON.stringify(pl));
+fs.writeFileSync('offline/fuel.json',JSON.stringify([...fuelAll.values()]));console.log('all fuel',fuelAll.size);
 const po=[...pois.values()];fs.writeFileSync('offline/roadpois.json',JSON.stringify(po));
 console.log('places',pl.length,'fuel',po.filter(p=>p.t==='f').length,'mosques',po.filter(p=>p.t==='m').length);
 console.log('sample',JSON.stringify(pl.filter(p=>/الطائف|تربة|الحوية|رنية|الخرمة|مكة|جدة/.test(p.n)).slice(0,20)));
