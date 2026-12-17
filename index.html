@@ -867,6 +867,7 @@ body.bgx:not(.light) #stage,body.bgx:not(.light) .mk,body.bgx:not(.light) .sk,bo
 
 /* travel road: day strip on the map + calm night screen */
 #tvStrip{position:absolute;left:262px;right:16px;bottom:16px;z-index:6;padding:12px 22px 10px;border-radius:20px;background:linear-gradient(180deg,rgba(14,20,40,.93),rgba(6,9,20,.95));border:1px solid color-mix(in srgb,var(--glow) 40%,transparent);box-shadow:0 12px 30px rgba(0,0,0,.5);color:#EFE9DC;cursor:pointer}
+#tvStrip .tno{font:inherit;font-size:13px;color:#A89F8A;background:none;border:1px solid rgba(201,179,126,.3);border-radius:14px;padding:4px 12px;margin-right:12px;min-height:30px}
 #tvStrip.narrow{left:12px;right:12px;bottom:104px}
 #tvStrip .th{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:#A89F8A}#tvStrip .th b{font-size:22px;color:#F7EDD3;font-weight:500}#tvStrip .th i{font-style:normal;color:var(--glow)}
 .tsl,.tvl{position:relative;height:2px;background:rgba(201,179,126,.2);margin:16px 8px 6px}
@@ -1063,6 +1064,8 @@ body:not(.day) #tvStrip{filter:brightness(.82)}
 <div class="grp"><div class="gt">طريق السفر</div><div class="hist">لين تطلع من مدينة لمدينة على طريق رئيسي، الشاشة تعرف لحالها (بدون نت) وتبين لك المدينة اللي قدامك وكم باقي ومتى توصل</div>
 <label class="chk"><input type="checkbox" id="tvOn" checked> شغّل ميزة طريق السفر</label>
 <label class="chk"><input type="checkbox" id="tvStripOn" checked> شريط السفر على الخريطة</label>
+<label class="chk" style="gap:10px">منطقتي (ما أعتبر مسافر داخلها): <select id="tvZone"><option value="15">15 كم</option><option value="25">25 كم</option><option value="30">30 كم</option><option value="40">40 كم</option><option value="60">60 كم</option></select></label>
+<div class="hist">تُحسب حول بيتك (زر «المنزل») وحول أقرب مدينة له. المشاوير داخلها ما تنحسب سفر، ولين تطلع منها على طريق رئيسي يبدأ يحسب. وإذا طلع لك غلط اضغط «مو مسافر»</div>
 <div class="hist">بالليل يسألك إذا تبي شاشة الطريق الكاملة، وتبدّل بين شكل «الخريطة» و«الأفق» بالأسهم تحت</div></div>
 <div class="grp"><div class="gt">أثناء السواقة</div><label for="limIn">تنبيه السرعة (كم/س) — 0 يوقفه</label><input id="limIn" class="fld" type="number" inputmode="numeric" min="0" max="250" step="10"><label class="chk"><input type="checkbox" id="restOn" checked> تذكير بالاستراحة بعد كل ساعتين سواقة متواصلة</label><label class="chk"><input type="checkbox" id="dustOn" checked> تنبيه إذا فيه غبار أو ضباب والرؤية ضعيفة</label></div>
 <div class="grp"><div class="gt">وضع الحارس</div><div class="hist">لما تعطي السيارة للمغسلة أو الفاليه: يخفي معلوماتك، ويقفل الإعدادات برمز، ويسجّل لك المسافة وأعلى سرعة والوقفات</div><button id="valGo" class="chip" style="height:48px;padding:0 22px;border-radius:24px;margin-top:10px">فعّل وضع الحارس</button></div>
@@ -1796,7 +1799,7 @@ $('offDel').addEventListener('click',async()=>{try{await (await caches.open(OMAP
 try{if(window.ObsSys&&ObsSys.size&&+ObsSys.size('west.pmtiles')>0)ObsSys.remove('west.pmtiles')}catch(e){}
 offProbe().then(()=>{offUI();mapFollow()});
 $('mapTh').checked=mapThemed();$('mapTh').addEventListener('change',e=>{store.set('ob_mapth',e.target.checked?'1':'0');retuneMap()});
-$('tvOn').checked=store.get('ob_tv','1')==='1';$('tvOn').addEventListener('change',e=>store.set('ob_tv',e.target.checked?'1':'0'));$('tvStripOn').checked=store.get('ob_tvstrip','1')==='1';$('tvStripOn').addEventListener('change',e=>store.set('ob_tvstrip',e.target.checked?'1':'0'));
+$('tvOn').checked=store.get('ob_tv','1')==='1';$('tvOn').addEventListener('change',e=>store.set('ob_tv',e.target.checked?'1':'0'));$('tvZone').value=store.get('ob_tvzone','30');$('tvZone').addEventListener('change',e=>store.set('ob_tvzone',e.target.value));$('tvStripOn').checked=store.get('ob_tvstrip','1')==='1';$('tvStripOn').addEventListener('change',e=>store.set('ob_tvstrip',e.target.checked?'1':'0'));
 $('mapAuto').checked=store.get('ob_mapauto','1')==='1';$('mapAuto').addEventListener('change',e=>{store.set('ob_mapauto',e.target.checked?'1':'0');mapFollow()});
 
 
@@ -2464,7 +2467,7 @@ $('setBtn').addEventListener('click',showHist);
   if(show){$('mapMsgT').textContent=navigator.onLine?'الخريطة ما حمّلت':'ما فيه نت';setTimeout(()=>{try{$('mapMsgS').textContent+=' · ['+[navigator.onLine?'ن1':'ن0',offHas()?'م1':'م0',OMAP.ok?'ق1':'ق0',OMAP.ready?'ج1':'ج0',gmapOff?'مح':'نت',OMAP.force?'ف1':'ف0',OMAP.bad?'خ1':'خ0','ط'+gTilesN,'أ'+gErrOff].join(' ')+'] '+(window.__mapErr||'')}catch(e){}},0);$('mapMsgS').textContent=(!OMAP.ok)?'شغّل نقطة اتصال الجوال، أو حمّل خريطة منطقتك من الإعدادات ← الخريطة':(OMAP.ok&&gPos&&!offIn(gPos[0],gPos[1]))?'أنت برا منطقة الخريطة المحفوظة · تحتاج نت هنا':'تحتاج نت: تأكد إن نقطة اتصال الجوال شغالة';m.style.left=((r.left+r.width/2-st.left)/f)+'px';m.style.top=((r.top+r.height/2-st.top)/f)+'px'}
   m.classList.toggle('on',show)},4000)})();
 // self-update: the screen can stay open for days, so it checks for a newer version and reloads itself while parked
-const APPV='93';
+const APPV='94';
 const checkUpdate=()=>{if(!navigator.onLine||lastKmh>5||$('panel').classList.contains('open'))return;
  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(v&&v!==APPV)obReload()}).catch(()=>{})};
 setTimeout(checkUpdate,20000);setInterval(checkUpdate,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
@@ -2511,6 +2514,11 @@ const ahead=(la,ln)=>{if(!PL||!PL.length||head==null)return null;
    .filter(p=>p.t===t&&p.d>.4&&p.d<dest.d+2&&p.a<(p.d<5?40:20)).sort((a,b)=>a.d-b.d)[0]||null;
  return {dest,mid,fuel:stop('f'),mosque:stop('m')}};
 const nearestTown=(la,ln)=>{if(!PL||!PL.length)return null;let b=null;for(const p of PL){if(p.r<5)continue;const d=km(la,ln,p.lat,p.lon)-(p.r-5)*2;if(!b||d<b.d)b={...p,d}}return b&&b.d<30?b:null};
+const zoneR=()=>+store.get('ob_tvzone','30')||30;
+const zoneCenters=()=>{const c=[],h=store.get('ob_home','').split(',').map(Number);if(h.length===2&&!isNaN(h[0]))c.push(h);
+ const ref=c[0]||drive0;if(ref){const t=nearestTown(ref[0],ref[1]);if(t)c.push([t.lat,t.lon])}return c};
+const inZone=(la,ln)=>zoneCenters().some(z=>km(la,ln,z[0],z[1])<zoneR());
+let notTrip=false;                                       // «مو مسافر» pressed: quiet until this drive ends
 const isNight=()=>{if(window.__tvNight!=null)return window.__tvNight;try{const P=P5(new Date()),r=P.raw;return P.now>=r[4][1]||P.now<r[0][1]}catch(e){const h=new Date().getHours();return h>=18||h<5}};
 // state of the current trip
 let T=null,samples=[],offered=false,refused=false,slowSince=0,full=false,view=store.get('ob_tvview','map');
@@ -2520,12 +2528,13 @@ const clock=d=>{let h=d.getHours()%12||12;return h+':'+String(d.getMinutes()).pa
 const avg=()=>{if(!T)return 90;const h=(Date.now()-T.t0)/3600e3,v=h>.05?T.dist/h:lastKmh;return Math.max(60,Math.min(130,v||90))};
 let lastPt=null,drive0=null,idle=0;
 const step=()=>{if(!on()||!coords)return;loadData();const la=coords.latitude,ln=coords.longitude,v=lastKmh;track(la,ln);
- if(v<5){idle++;if(idle>600&&!T)drive0=null}else idle=0;if(!drive0&&v>10)drive0=[la,ln];
+ if(v<5){idle++;if(idle>600){drive0=null;notTrip=false;if(T)reset()}}else idle=0;if(!drive0&&v>10)drive0=[la,ln];
+ if(notTrip){if(T)reset();return}
  if(T&&lastPt){const d=km(lastPt[0],lastPt[1],la,ln);if(d<3)T.dist+=d}lastPt=[la,ln];
  if(!T){samples.push([Date.now(),v,onMain(la,ln)]);samples=samples.filter(s=>Date.now()-s[0]<130e3);
   const fast=samples.length>=10&&samples.every(s=>s[1]>=70)&&Date.now()-samples[0][0]>=110e3,
    main=samples.filter(s=>s[2]===true).length>=samples.length*.5;
-  if(fast&&main){const A=ahead(la,ln);if(A&&A.dest.d>12){const o=(drive0&&nearestTown(drive0[0],drive0[1]))||nearestTown(la,ln)||{n:'',lat:la,lon:ln};
+  if(fast&&main&&!inZone(la,ln)){const A=ahead(la,ln);if(A&&A.dest.d>12){const zc=zoneCenters(),zt=zc.length&&nearestTown(zc[zc.length-1][0],zc[zc.length-1][1]);const o=(drive0&&inZone(drive0[0],drive0[1])&&zt)||(drive0&&nearestTown(drive0[0],drive0[1]))||nearestTown(la,ln)||{n:'',lat:la,lon:ln};
    T={t0:Date.now(),from:o,start:[la,ln],dist:o.n?km(o.lat,o.lon,la,ln)*ROAD:0,dest:A.dest,A}}}
   return}
  // during the trip
@@ -2552,11 +2561,11 @@ const tripLine=(cls)=>{const A=T.A,done=T.dist,left=A.dest.d*ROAD,tot=done+left,
 // ── day strip on the main map ──
 let strip=null;
 const showStrip=()=>{if(store.get('ob_tvstrip','1')!=='1'){hideStrip();return}const lv=$('live'),host=lv&&lv.parentElement;if(!host)return;
- if(!strip){strip=document.createElement('div');strip.id='tvStrip';strip.addEventListener('click',()=>openFull())}
+ if(!strip){strip=document.createElement('div');strip.id='tvStrip';strip.addEventListener('click',e=>{if(e.target.closest('.tno')){e.stopPropagation();notTrip=true;reset();return}openFull()})}
  if(strip.parentElement!==host)host.appendChild(strip);
  const w=host.getBoundingClientRect().width;strip.classList.toggle('narrow',w<700);
  const left=T.A.dest.d*ROAD,eta=new Date(Date.now()+left/avg()*3600e3);
- strip.innerHTML=`<div class="th"><span>طريق سفر · <b>${T.dest.n}</b></span><span><b>${Math.round(left)}</b> كم · <i>توصل ${clock(eta)}</i></span></div>`+tripLine('ts')};
+ strip.innerHTML=`<div class="th"><span>طريق سفر · <b>${T.dest.n}</b></span><span><b>${Math.round(left)}</b> كم · <i>توصل ${clock(eta)}</i><button class="tno">✕ مو مسافر</button></span></div>`+tripLine('ts')};
 const hideStrip=()=>{if(strip&&strip.parentElement)strip.remove()};
 // ── full screen (night) ──
 let ov=null,home=null;
@@ -2564,7 +2573,7 @@ const VIEWS=['map','horizon'],VN={map:'الخريطة',horizon:'الأفق'};
 const openFull=()=>{if(!T)return;full=true;hideStrip();
  if(!ov){ov=document.createElement('div');ov.id='tvFull';ov.innerHTML='<div class="tvbg"></div><div class="tvstars"></div><div class="tvm"></div><div class="tvui"></div>';($('stage')||document.body).appendChild(ov);
   ov.addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(!b)return;const k=b.dataset.tv;
-   if(k==='x'){refused=true;closeFull()}else{const i=VIEWS.indexOf(view);view=VIEWS[(i+(k==='n'?1:VIEWS.length-1))%VIEWS.length];store.set('ob_tvview',view);setView()}})}
+   if(k==='x'){refused=true;closeFull()}else if(k==='no'){notTrip=true;reset()}else{const i=VIEWS.indexOf(view);view=VIEWS[(i+(k==='n'?1:VIEWS.length-1))%VIEWS.length];store.set('ob_tvview',view);setView()}})}
  ov.classList.add('on');setView();drawFull();try{if(isNight()&&window.ObsSys&&ObsSys.bright)ObsSys.bright(+store.get('ob_tvbright','0.35'))}catch(e){}};
 const setView=()=>{ov.dataset.v=view;const lv=$('live');
  if(view==='map'&&window.obGmap&&obGmap()){if(!home)home=[lv.parentElement,lv.nextSibling];const slot=ov.querySelector('.tvm');if(lv.parentElement!==slot)slot.appendChild(lv);
@@ -2587,14 +2596,14 @@ const drawFull=()=>{if(!ov||!T||!T.A)return;window.tvBrg=head||window.tvBrg||0;
  const lim=+store.get('ob_lim','120')||120,v=lastKmh,fk=typeof fuelK==='function'?fuelK():0,dur=(Date.now()-T.t0)/60e3;
  const stat=(k,val)=>`<div class="tq"><div class="k">${k}</div><div class="v">${val}</div></div>`;
  ov.querySelector('.tvui').innerHTML=`${view==='horizon'?'<div class="tvmoon"></div><svg class="tvd" viewBox="0 0 1280 260" preserveAspectRatio="none"><path d="M0 120 C160 80,300 70,460 104 S760 150,900 110 S1150 60,1280 96 L1280 260 L0 260Z" fill="#0b1330"/><path d="M0 120 C160 80,300 70,460 104 S760 150,900 110 S1150 60,1280 96" stroke="rgba(201,179,126,.25)" fill="none"/><path d="M0 190 C200 150,380 150,560 178 S900 210,1080 170 S1220 150,1280 160 L1280 260 L0 260Z" fill="#050916"/><path d="M0 190 C200 150,380 150,560 178 S900 210,1080 170 S1220 150,1280 160" stroke="rgba(201,179,126,.15)" fill="none"/></svg>':'<div class="tvfade"></div>'}
- <div class="tvtop"><span>${pr}</span><span class="tvclk">${clock(d)}</span><span><button data-tv="x">✕ الرئيسية</button></span></div>
+ <div class="tvtop"><span>${pr}</span><span class="tvclk">${clock(d)}</span><span><button data-tv="no">مو مسافر</button> <button data-tv="x">✕ الرئيسية</button></span></div>
  <div class="tvhead">${view==='horizon'?'<div class="k">متّجه إلى</div>':''}<div class="c">${A.dest.n}</div><div class="s"><span><b>${Math.round(left)}</b> كم</span><span><b>${Math.round(mins)}</b> دقيقة</span><span>توصل <b>${clock(eta)}</b></span></div></div>
  <div class="tvtrip">${tripLine('tv')}</div>
  <div class="tvbot">${stat('محطة البنزين الجاية',A.fuel?Math.round(A.fuel.d*1.1)+' <small>كم</small>':'—')}${stat('المسجد الجاي',A.mosque?Math.round(A.mosque.d*1.1)+' <small>كم</small>':'—')}
  <div class="tvspd${v>lim?' over':''}"><div class="n">${v}</div><div class="u">كم/س</div></div>
  ${stat('حد السرعة','<span class="tvlim">'+lim+'</span>')}${stat(fk?'البنزين للوصول':'مدة الطريق',fk?(left/fk).toFixed(1)+' <small>لتر</small>':Math.floor(dur/60)+':'+String(Math.round(dur%60)).padStart(2,'0'))}</div>
  <div class="tvsw"><button data-tv="p">‹</button><span>${VN[view]}</span><button data-tv="n">›</button></div>`;};
-window.obTravel={state:()=>({kmh:lastKmh,T:T&&{dest:T.dest.n,from:T.from.n,dist:T.dist,A:T.A&&{d:T.A.dest.d,mid:T.A.mid&&T.A.mid.n,fuel:T.A.fuel&&T.A.fuel.d,mos:T.A.mosque&&T.A.mosque.d}},head,full,view,samples:samples.length}),open:openFull,close:closeFull};
+window.obTravel={zone:()=>({c:zoneCenters(),r:zoneR()}),state:()=>({kmh:lastKmh,notTrip,T:T&&{dest:T.dest.n,from:T.from.n,dist:T.dist,A:T.A&&{d:T.A.dest.d,mid:T.A.mid&&T.A.mid.n,fuel:T.A.fuel&&T.A.fuel.d,mos:T.A.mosque&&T.A.mosque.d}},head,full,view,samples:samples.length}),open:openFull,close:closeFull};
 })();
 }
 </script>
